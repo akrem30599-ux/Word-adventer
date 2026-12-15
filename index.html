@@ -274,7 +274,7 @@ function buildQ(){
    const fb=document.getElementById("fb");
    if(b.dataset.ch===letters[pos]){
      slots[pos].textContent=b.dataset.ch;slots[pos].classList.add("filled");
-     b.classList.add("used");pos++;
+     b.classList.add("used");b.disabled=true;pos++;
      if(pos===letters.length){
        app.querySelectorAll(".tile").forEach(x=>x.disabled=true);
        fb.className="feedback good";fb.textContent=`رائع! ${w.en} 🎉`;speak(w.en);
@@ -363,7 +363,13 @@ function completedWords(){
  return pool;
 }
 function startMixed(){
- mixedQs=shuffle(completedWords()).slice(0,10);
+ const pool=completedWords();mixedQs=[];
+ while(mixedQs.length<10){
+  let roundQs=shuffle(pool);
+  if(mixedQs.length&&roundQs.length>1&&roundQs[0].en===mixedQs[mixedQs.length-1].en)roundQs.push(roundQs.shift());
+  mixedQs.push(...roundQs);
+ }
+ mixedQs=mixedQs.slice(0,10);
  mixedIdx=0;mixedWrong=[];mixedQ();
 }
 function mixedQ(){
@@ -380,7 +386,10 @@ function mixedQ(){
  <div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}"><span class="emo">${o.emo}</span>${esc(o.ar)}</button>`).join("")}</div>`;
  document.getElementById("spk").onclick=()=>speak(w.en);
  setTimeout(()=>speak(w.en),300);
+ let answered=false;
  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+   if(answered)return;answered=true;
+   app.querySelectorAll(".opt").forEach(x=>x.disabled=true);
    if(b.dataset.en!==w.en)mixedWrong.push(w);
    mixedIdx++;mixedQ();
  });
@@ -452,7 +461,7 @@ function winStage(){
  if(stars>(save.stars[stageIdx]||0))save.stars[stageIdx]=stars;
  persist();
  const last=stageIdx+1>=STAGES.length;
- const passed=stars>=2;
+ const passed=(save.stars[stageIdx]||0)>=2;
  app.innerHTML=`<div class="win">
   <div class="trophy">🏆</div>
   <div class="roundtag">أنهيت مرحلة ${esc(STAGES[stageIdx].name)}!</div>
