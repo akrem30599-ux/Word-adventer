@@ -368,7 +368,7 @@ body.in-stage .wrap{padding-bottom:24px}
   <p class="sub">Word Adventure — تعلّم الإنجليزية باللعب</p>
   <div class="goal">🎯 الهدف: تقدّم من المبتدئ إلى المتقدم واجمع النجوم ⭐</div>
   <div id="app" class="card" aria-live="polite"></div>
-  <footer>كل مرحلة فيها 3 جولات: 🔊 استمع واختر · 🔤 ابنِ الكلمة · 🃏 طابق البطاقات</footer>
+  <footer>كل مرحلة فيها 4 جولات: 🔊 استمع واختر · 🔤 ابنِ الكلمة · 🔗 صِل بسهم · 🧩 رتّب الجملة</footer>
 </div>
 <nav class="bottomnav" aria-label="التنقل الرئيسي">
  <button id="navHome"><span class="ic">🗺️</span>الخريطة</button>
@@ -946,7 +946,7 @@ function showHome(){
  });
  const anyDone=Object.keys(save.stars).length>0;
  app.innerHTML=buddyHTML(msg)+`<button class="btn continue-btn" id="continueStage">▶️ تابع مرحلتك التالية</button>
- <div class="topstats"><span>⭐ ${total}</span><span>💎 ${save.gems||0}</span><span>🔥 ${save.learnStreak?save.learnStreak.count:0} يوم</span><span>🧊 ${save.freezes||0}</span><span>❤️ ${(()=>{ensureHearts();return save.hearts.count;})()}</span><span>✨ ${levelInfo().xp} XP</span></div>
+ <div class="topstats"><span>⭐ ${total}</span><span>💎 ${save.gems||0}</span><span>🔥 ${save.learnStreak?save.learnStreak.count:0} يوم</span><span title="تجميد السلسلة: يحمي سلسلتك يومًا تنقطع فيه">🧊 ${save.freezes||0} تجميد</span><span>❤️ ${(()=>{ensureHearts();return save.hearts.count;})()}</span><span>✨ ${levelInfo().xp} XP</span></div>
  <div class="xpwrap"><div class="lvl">${levelInfo().cur.name}${levelInfo().next?` · التالي: ${levelInfo().next.name} عند ${levelInfo().next.xp} XP`:" · أعلى مستوى!"}</div>
  <div class="bar"><i style="width:${levelInfo().pct}%"></i></div></div>
  <div class="missions"><h3>🎯 مهام فوكس اليومية</h3>
@@ -1192,7 +1192,7 @@ function listenQ(){
  const w=words()[qIdx];
  const opts=shuffle([w,...shuffle(words().filter(x=>x!==w)).slice(0,3)]);
  app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · السؤال ${qIdx+1} من 5`)+
- buddyHTML("استمع جيدًا واختر الصورة الصحيحة! 🦊","think")+`
+ buddyHTML("ركّز يا بطل، أنا معك! 🦊","think")+`
  <div class="roundtag">🔊 الجولة 1: استمع واختر الصورة الصحيحة</div>${heartsHTML()}${comboHTML()}
  <button class="speaker" id="spk" aria-label="استمع إلى الكلمة">🔊</button>
  <p class="hintline">اضغط مكبر الصوت واستمع، ثم اختر الصورة</p>${replayHTML(w.en)}
