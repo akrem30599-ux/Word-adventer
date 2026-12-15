@@ -491,6 +491,21 @@ body.home-screen .bottomnav button:active{color:#27a982;background:#e8f8f1}
  .home-dashboard .continue-btn{min-height:46px;font-size:16px}
  .home-map-link{min-height:32px;padding:3px}
 }
+
+/* Correct return-to-home scroll position and use the full phone viewport */
+body.home-screen{overflow-x:hidden;overflow-y:hidden}
+body.home-screen .wrap{
+ min-height:calc(100dvh - 86px - env(safe-area-inset-bottom));
+ box-sizing:border-box;display:flex;flex-direction:column;
+}
+body.home-screen #app{flex:1;display:flex;flex-direction:column;justify-content:center}
+body.home-screen .home-dashboard{flex:1;justify-content:space-evenly}
+body.home-screen .home-stage{flex-shrink:0}
+@media(max-height:760px){
+ body.home-screen .wrap{min-height:calc(100dvh - 82px - env(safe-area-inset-bottom))}
+ body.home-screen #app{padding:8px}
+ body.home-screen .home-dashboard{gap:5px;justify-content:space-around}
+}
 </style>
 </head>
 <body>
@@ -1040,6 +1055,7 @@ function foxArmIdle(){
 
 function showHome(){
  document.body.classList.add("home-screen");
+ window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
  foxArmIdle();
  if(!foxEntered){foxEntered=true;setTimeout(()=>foxReact("cheer","cheer",1800),350);}
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
@@ -1081,6 +1097,7 @@ function showHome(){
  const cs=document.getElementById("continueStage");
  if(cs)cs.onclick=()=>{const i=STAGES.findIndex((_,j)=>isUnlocked(j)&&(save.stars[j]||0)<2);if(i<0)startReviewMatch();else startStage(i);};
  document.getElementById("openFullMap").onclick=showMap;
+ requestAnimationFrame(()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;});
 }
 function showMap(){
  document.body.classList.remove("home-screen");
