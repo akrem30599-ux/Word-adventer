@@ -234,7 +234,9 @@ app.addEventListener("click",event=>{
 });
 let save={unlocked:1,stars:{}};
 try{
- const stored=JSON.parse(localStorage.getItem("wordAdventure")||"null");
+ let stored=null;
+ try{stored=JSON.parse(localStorage.getItem("wordAdventure")||"null");}
+ catch(e){try{stored=JSON.parse(localStorage.getItem("wordAdventureBackup")||"null");}catch(e2){}}
  if(stored&&typeof stored==="object"&&!Array.isArray(stored)){
   const source=stored.stars&&typeof stored.stars==="object"&&!Array.isArray(stored.stars)?stored.stars:{};
   const safeStars={};
@@ -245,7 +247,22 @@ try{
   save={...stored,stars:safeStars};
  }
 }catch(e){}
-function persist(){try{localStorage.setItem("wordAdventure",JSON.stringify(save));}catch(e){}}
+let saveWarned=false;
+function persist(){
+ save.version=2;
+ try{
+  const prev=localStorage.getItem("wordAdventure");
+  if(prev)localStorage.setItem("wordAdventureBackup",prev);
+  localStorage.setItem("wordAdventure",JSON.stringify(save));
+ }catch(e){
+  if(!saveWarned){saveWarned=true;
+   const d=document.createElement("div");
+   d.textContent="⚠️ تعذّر حفظ التقدم على هذا الجهاز. تحقق من مساحة التخزين أو إعدادات المتصفح.";
+   d.style.cssText="position:fixed;bottom:14px;right:14px;left:14px;background:#7a1020;color:#fff;padding:12px;border-radius:14px;font-weight:800;text-align:center;z-index:99";
+   document.body.appendChild(d);setTimeout(()=>d.remove(),6000);
+  }
+ }
+}
 let enVoice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();enVoice=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}catch(e){}}
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
@@ -262,7 +279,7 @@ function speak(text,rate){
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 let stageIdx=0,round=0,qIdx=0,mistakes=0,totalSteps=0,doneSteps=0,mistakeWords=new Set(),reviewQueue=[];
-let screenGen=0;
+let screenGen=0,inReview=false;
 function later(fn,ms){const g=screenGen;setTimeout(()=>{if(g===screenGen)fn();},ms);}
 
 function progressHTML(label){
@@ -271,7 +288,7 @@ function progressHTML(label){
  <div class="bar"><i style="width:${pct}%"></i></div>`;
 }
 function showHome(){
- screenGen++;
+ screenGen++;inReview=false;
  const total=Object.values(save.stars).reduce((a,b)=>a+b,0);
  const learned=Object.keys(save.stars).length*5;
  const current=STAGES.findIndex((_,i)=>isUnlocked(i)&&(save.stars[i]||0)<2);
@@ -377,7 +394,7 @@ function recordWord(en,ok){
  const st=save.wordStats[en]=save.wordStats[en]||{wrong:0,correct:0};
  if(ok)st.correct++;else st.wrong++;
  const m=missionsToday();m.answers++;
- if(ok&&wasWeak)m.hard++;
+ if(ok&&wasWeak&&inReview)m.hard++;
  touchLearnDay();persist();
 }
 function weakness(en){const st=(save.wordStats||{})[en];return st?st.wrong*2-st.correct:0;}
@@ -409,9 +426,20 @@ function missionsToday(){
  return save.missions;
 }
 function missionDone(){const m=missionsToday();return m.answers>=10&&m.hard>=3&&m.activities>=2;}
-function completeActivity(xp){
- touchLearnDay();missionsToday().activities++;persist();
- if(xp)addXP(xp);
+function completeActivity(xp,kind){
+ touchLearnDay();missionsToday().activities++;
+ let award=xp||0;
+ if(kind&&award>0){
+  const today=todayStr();
+  if(!save.xpDaily||save.xpDaily.date!==today)save.xpDaily={date:today,counts:{}};
+  const n=save.xpDaily.counts[kind]||0;
+  save.xpDaily.counts[kind]=n+1;
+  if(n===1)award=Math.ceil(award/2);
+  else if(n>=2)award=Math.min(award,2);
+ }
+ persist();
+ if(award)addXP(award);
+ return award;
 }
 function foxHTML(){const acc=save.shop&&save.shop.equipped?SHOP.find(x=>x.id===save.shop.equipped):null;
  return `<span class="foxwrap"><span class="fox">🦊</span>${acc?`<span class="acc">${acc.ic}</span>`:""}</span>`;}
@@ -526,6 +554,7 @@ function memoryRound(){
 
 /* ---- Review mistakes ---- */
 function reviewQ(){
+ inReview=true;
  if(!reviewQueue.length){winStage();return;}
  const en=reviewQueue[0];
  const w=words().find(x=>x.en===en)||STAGES.flatMap(s=>s.words).find(x=>x.en===en);
@@ -566,14 +595,30 @@ function smartPool(){
 }
 function startMixed(){startTest(smartPool(),"🏆 اختبار مختلط 🧠",null);}
 function startTest(pool,title,onEnd,exactQs){
- screenGen++;
- testTitle=title;testPool=pool;testOnEnd=onEnd;mixedQs=exactQs?shuffle(exactQs):[];
- while(!exactQs&&mixedQs.length<10){
-  let roundQs=shuffle(pool);
-  if(mixedQs.length&&roundQs.length>1&&roundQs[0].en===mixedQs[mixedQs.length-1].en)roundQs.push(roundQs.shift());
-  mixedQs.push(...roundQs);
+ screenGen++;inReview=true;
+ testTitle=title;testOnEnd=onEnd;
+ // options pool is always unique; question selection is weighted but without repeats
+ const uniq=[...new Map(pool.map(w=>[w.en,w])).values()];
+ testPool=uniq;
+ if(exactQs){mixedQs=shuffle(exactQs);}
+ else{
+  const weights=new Map();
+  pool.forEach(w=>weights.set(w.en,(weights.get(w.en)||0)+1));
+  const bag=uniq.slice();mixedQs=[];
+  while(bag.length&&mixedQs.length<10){
+   const total=bag.reduce((a,w)=>a+(weights.get(w.en)||1),0);
+   let r=Math.random()*total,idx=0;
+   while(idx<bag.length-1&&(r-=(weights.get(bag[idx].en)||1))>0)idx++;
+   mixedQs.push(bag.splice(idx,1)[0]);
+  }
+  // fewer than 10 unique words: top up in a second shuffled pass, never adjacent repeats
+  while(mixedQs.length<10){
+   const pass=shuffle(uniq);
+   if(pass.length>1&&pass[0].en===mixedQs[mixedQs.length-1].en)pass.push(pass.shift());
+   mixedQs.push(...pass);
+  }
+  mixedQs=mixedQs.slice(0,10);
  }
- if(!exactQs)mixedQs=mixedQs.slice(0,10);
  mixedIdx=0;mixedWrong=[];mixedQ();
 }
 function mixedQ(){
@@ -602,10 +647,10 @@ function mixedEnd(){
  const score=mixedQs.length-mixedWrong.length;
  if(testTitle.includes("اختبار")&&testTitle.includes("مستوى")&&!testTitle.includes("تحديد")){
    const passed=score>=8;
-   completeActivity(passed?40:10);
- }else if(testTitle.includes("اليومي"))completeActivity(15);
- else if(testTitle.includes("تحديد"))completeActivity(10);
- else completeActivity(10);
+   completeActivity(passed?40:10,'tierTest');
+ }else if(testTitle.includes("اليومي"))completeActivity(15,"daily");
+ else if(testTitle.includes("تحديد"))completeActivity(10,"placement");
+ else completeActivity(10,'mixed');
  const extra=testOnEnd?testOnEnd(score,mixedQs.length):"";
  if(score===mixedQs.length)confetti();
  app.innerHTML=`<div class="win"><div class="trophy">${score===mixedQs.length?"🏆":score>=mixedQs.length*0.7?"🌟":"💪"}</div>
@@ -622,7 +667,7 @@ function mixedEnd(){
 
 /* ---- Word notebook ---- */
 function showNotebook(){
- screenGen++;
+ screenGen++;inReview=false;
  const learnedStages=STAGES.map((st,i)=>({st,i})).filter(({i})=>(save.stars[i]||0)>0);
  const total=learnedStages.length*5;
  let body="";
@@ -649,12 +694,12 @@ function showNotebook(){
 
 /* ---- Phase 2: listen & write, sentences, daily, achievements ---- */
 function dailyLabel(){
- const today=new Date().toISOString().slice(0,10);
+ const today=todayStr();
  if(save.daily&&save.daily.date===today)return `أنجزته اليوم: ${save.daily.score}/5 · سلسلة ${save.daily.streak||1} 🔥`;
  return "5 أسئلة جديدة كل يوم";
 }
 function startDaily(){
- const today=new Date().toISOString().slice(0,10);
+ const today=todayStr();
  if(save.daily&&save.daily.date===today){
    screenGen++;
    app.innerHTML=buddyHTML(`أنجزت تحدي اليوم بنتيجة <b>${save.daily.score} من 5</b> 🔥 سلسلتك: ${save.daily.streak||1} يوم. عد غدًا لتحدٍّ جديد! 🦊`)+
@@ -663,7 +708,7 @@ function startDaily(){
  }
  const pool=smartPool();
  startTest(pool,"📅 التحدي اليومي",(score)=>{
-   const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+   const y=new Date(Date.now()-864e5).toLocaleDateString("en-CA");
    const streak=save.daily&&save.daily.date===y?(save.daily.streak||1)+1:1;
    save.daily={date:today,score,streak};persist();
    return `<p>🔥 سلسلة التحدي اليومي: <b>${streak} ${streak===1?"يوم":"أيام"}</b> — عد غدًا للحفاظ عليها!</p>`;
@@ -671,14 +716,14 @@ function startDaily(){
 }
 let lwQs=[],lwIdx=0,lwScore=0;
 function startListenWrite(){
- screenGen++;
+ screenGen++;inReview=false;
  lwQs=shuffle(completedWords()).sort((a,b)=>weakness(b.en)-weakness(a.en)).slice(0,5);
  lwIdx=0;lwScore=0;lwQ();
 }
 function lwQ(){
  if(lwIdx>=lwQs.length){
    if(lwScore===lwQs.length)confetti();
-   completeActivity(10);
+   completeActivity(10,'write');
    app.innerHTML=`<div class="win"><div class="trophy">${lwScore===lwQs.length?"🏆":"✍️"}</div>
    <div class="roundtag">نتيجتك في اسمع واكتب: ${lwScore} من ${lwQs.length}</div>
    <button class="btn" id="again">العب مجددًا ✍️</button>
@@ -719,13 +764,13 @@ function lwQ(){
 const SENTENCES=["I see a ___ .","This is a ___ .","I like the ___ .","Where is the ___ ?","Look at the ___ !"];
 let sentQs=[],sentIdx=0,sentScore=0;
 function startSentence(){
- screenGen++;
+ screenGen++;inReview=false;
  sentQs=shuffle(completedWords()).slice(0,5);sentIdx=0;sentScore=0;sentQ();
 }
 function sentQ(){
  if(sentIdx>=sentQs.length){
    if(sentScore===sentQs.length)confetti();
-   completeActivity(10);
+   completeActivity(10,'sentence');
    app.innerHTML=`<div class="win"><div class="trophy">${sentScore===sentQs.length?"🏆":"🧩"}</div>
    <div class="roundtag">نتيجتك في أكمل الجملة: ${sentScore} من ${sentQs.length}</div>
    <button class="btn" id="again">العب مجددًا 🧩</button>
@@ -777,7 +822,7 @@ function achievements(){
  ];
 }
 function showAchievements(){
- screenGen++;
+ screenGen++;inReview=false;
  const list=achievements();
  app.innerHTML=`<div class="roundtag">🏅 إنجازاتي · ${list.filter(a=>a.done).length} من ${list.length}</div>`+
  buddyHTML("كل إنجاز خطوة في مغامرتك 🦊 واصل اللعب لفتحها كلها!")+
@@ -800,7 +845,7 @@ const SHOP=[
  {id:"crown",ic:"👑",name:"تاج أسطورة فوكس",price:150}
 ];
 function showShop(){
- screenGen++;
+ screenGen++;inReview=false;
  save.shop=save.shop||{owned:[],equipped:null};
  app.innerHTML=`<div class="roundtag">🛍️ متجر فوكس · جواهرك 💎 ${save.gems||0}</div>`+
  buddyHTML("اختر لي إكسسوارًا جديدًا! 🦊 الجواهر تُكسب من المهام اليومية والتعلّم، لا بالدفع.")+
@@ -826,7 +871,7 @@ function showShop(){
 }
 let speedScore=0,speedEnd=0,speedTimer=null;
 function startSpeed(){
- screenGen++;speedScore=0;speedEnd=Date.now()+30000;
+ screenGen++;inReview=false;speedScore=0;speedEnd=Date.now()+30000;
  speedQ();
 }
 function speedQ(){
@@ -856,11 +901,11 @@ function speedQ(){
 }
 function speedDone(){
  clearTimeout(speedTimer);screenGen++;
- completeActivity(speedScore);
+ completeActivity(Math.min(speedScore,10),'speed');
  if(speedScore>=10)confetti();
  app.innerHTML=`<div class="win"><div class="trophy">${speedScore>=10?"⚡":"💪"}</div>
  <div class="roundtag">انتهى الوقت! أجبت عن ${speedScore} ${speedScore===1?"كلمة":"كلمات"} صحيحة</div>
- <p>حصلت على ✨ ${speedScore} XP</p>
+ <p>حصلت على نقاط خبرة حسب أدائك اليوم ✨</p>
  <button class="btn" id="again">تحدٍّ جديد ⚡</button>
  <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button></div>`;
  document.getElementById("again").onclick=startSpeed;
@@ -896,7 +941,7 @@ function startTierTest(t){
 
 /* ---- Review match challenge ---- */
 function startReviewMatch(){
- screenGen++;
+ screenGen++;inReview=true;
  const picked=shuffle(completedWords()).sort((a,b)=>weakness(b.en)-weakness(a.en)).slice(0,5);
  const cards=shuffle(picked.flatMap((w,i)=>[
    {pair:i,kind:"ar",label:w.ar,emo:w.emo,en:w.en},
@@ -924,7 +969,7 @@ function startReviewMatch(){
      later(()=>{a.el.classList.add("done");b.el.classList.add("done");speak(a.c.en);matched++;lock=false;
        const fb=document.getElementById("fb");fb.className="feedback good";
        fb.textContent=matched===5?"أنهيت المراجعة! ذاكرتك قوية 🎉 +10 XP":`تطابق! ${a.c.en} (${matched} من 5)`;
-       if(matched===5){confetti();completeActivity(10);}
+       if(matched===5){confetti();completeActivity(10,'review');}
      },450);
    }else{
      later(()=>{[a,b].forEach(x=>{x.el.classList.remove("open");x.el.innerHTML='<span class="q">؟</span>';});lock=false;},850);
@@ -949,7 +994,7 @@ function winStage(){
  const firstTime=!(save.xpStages&&save.xpStages[stageIdx]);
  save.xpStages=save.xpStages||{};save.xpStages[stageIdx]=true;
  const starsNow=mistakes<=2?3:mistakes<=6?2:1;
- completeActivity(firstTime?20+(starsNow===3?10:0):5);
+ completeActivity(firstTime?20+(starsNow===3?10:0):5,'stage');
  const stars=mistakes<=2?3:mistakes<=6?2:1;
  if(stars>(save.stars[stageIdx]||0))save.stars[stageIdx]=stars;
  persist();
