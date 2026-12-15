@@ -565,6 +565,31 @@ body.home-screen .home-map-link{
  body.home-screen .home-stage{gap:8px}
  body.home-screen .home-dashboard .continue-btn{min-height:50px}
 }
+
+/* Make Fox more prominent on the home welcome card */
+body.home-screen .home-dashboard .buddy{
+ gap:12px;
+ align-items:center;
+}
+body.home-screen .home-dashboard .buddy>div:first-child{
+ flex:0 0 auto;
+}
+body.home-screen .home-dashboard .buddy .foximg{
+ width:clamp(108px,29vw,132px);
+ height:clamp(108px,29vw,132px);
+ border-radius:25px;
+ object-fit:contain;
+}
+body.home-screen .home-dashboard .buddy .bubble{
+ flex:1 1 0;
+ min-width:0;
+}
+@media(max-height:760px){
+ body.home-screen .home-dashboard .buddy .foximg{
+  width:clamp(100px,26vw,118px);
+  height:clamp(100px,26vw,118px);
+ }
+}
 </style>
 </head>
 <body>
