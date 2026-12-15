@@ -1075,6 +1075,39 @@ body.home-screen .home-stats .home-heart-stat .stat-icon{width:19px!important;he
  body.home-screen .home-stats .home-heart-stat .home-heart-timer{font-size:9px!important}
 }
 
+
+/* Stage viewport refinement based on real mobile screenshots */
+body.in-stage .wrap{
+ min-height:100dvh!important;
+ padding-bottom:calc(18px + env(safe-area-inset-bottom))!important;
+}
+body.in-stage #app{
+ padding-bottom:calc(28px + env(safe-area-inset-bottom))!important;
+ scroll-padding-bottom:24px;
+}
+body.in-stage #app .topbar{margin-bottom:4px!important;font-size:12px!important}
+body.in-stage #app .bar{margin-bottom:5px!important;height:8px!important}
+body.in-stage #app .buddy{margin:2px 0 5px!important;gap:7px!important}
+body.in-stage #app .buddy .foximg{width:44px!important;height:44px!important}
+body.in-stage #app .buddy .bubble{font-size:12px!important;line-height:1.25!important;padding:6px 8px!important}
+body.in-stage #app .roundtag{font-size:14px!important;line-height:1.25!important;margin:4px 0 5px!important;padding:7px 9px!important}
+body.in-stage #app .hearts{font-size:19px!important;line-height:1.15;margin:2px 0!important}
+body.in-stage #app .hearttimer{font-size:12px!important;margin-top:2px}
+body.in-stage #app .speaker{width:52px!important;height:52px!important;font-size:26px!important;margin:3px auto!important}
+body.in-stage #app .hintline{font-size:11px!important;line-height:1.2;margin:0 0 4px!important}
+body.in-stage #app .replay{gap:7px!important;margin:2px 0 6px!important}
+body.in-stage #app .replay button{font-size:12px!important;padding:6px 10px!important}
+body.in-stage #app .opts{gap:7px!important}
+body.in-stage #app .opt{min-height:104px!important;padding:6px 5px!important;gap:3px!important;font-size:15px!important;border-radius:13px!important}
+body.in-stage #app .opt .wordimg{width:58px!important;height:58px!important;margin:0 auto 2px!important}
+body.in-stage #app .opt .emo{font-size:32px!important}
+body.in-stage #app .feedback{margin-top:5px!important;padding:6px 8px!important;font-size:12px!important}
+@media(max-height:720px){
+ body.in-stage #app .opt{min-height:88px!important}
+ body.in-stage #app .opt .wordimg{width:48px!important;height:48px!important}
+ body.in-stage #app .speaker{width:46px!important;height:46px!important}
+}
+
 </style>
 </head>
 <body>
@@ -1809,7 +1842,7 @@ function nextHeartIn(){
  if(!save.hearts||save.hearts.count>=CONFIG.MAX_HEARTS)return "";
  const ms=CONFIG.HEART_REGEN_MIN*60000-(Date.now()-(save.hearts.lastRegen||Date.now()));
  const m=Math.max(1,Math.ceil(ms/60000));
- return `قلب جديد بعد ${m} دقيقة ⏳`;
+ return `قلب جديد بعد ${m} دقيقة`;
 }
 function heartsHTML(){
  ensureHearts();
