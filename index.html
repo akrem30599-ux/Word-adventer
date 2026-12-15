@@ -590,7 +590,7 @@ function weeklyBoard(){
  const names=["سارة 🦉","يوسف 🐼","مريم 🦋","عمر 🐯","ليلى 🌸","خالد 🦁","نور ⭐","آدم 🚀","هبة 🌈"];
  const bots=names.map(name=>({name,xp:40+Math.floor(rnd()*260)}));
  const myWeekXP=Object.entries(save.activityLog||{})
-  .filter(([date])=>date>=wk).reduce((a,[,xp])=>a+xp,0);
+  .filter(([date])=>date>=wk).reduce((a,[,e])=>a+(typeof e==="number"?e:(e?e.xp||0:0)),0);
  const board=[...bots,{name:"أنت 🦊",xp:myWeekXP,me:true}].sort((a,b)=>b.xp-a.xp);
  return {wk,board,myWeekXP};
 }
@@ -599,11 +599,11 @@ function showProfile(){
  const log=save.activityLog||{};
  const days=[];for(let i=29;i>=0;i--){
   const d=new Date(Date.now()-i*86400000).toLocaleDateString("en-CA");
-  days.push({d,xp:log[d]||0});
+  const e=log[d];days.push({d,xp:typeof e==="number"?e:(e?e.xp||0:0),mistakes:e&&typeof e==="object"?e.mistakes||0:0});
  }
  const learned=completedWords();
  const mastered=learned.filter(w=>weakness(w.en)<0).length;
- const weakest=[...learned].sort((a,b)=>weakness(b.en)-weakness(a.en)).slice(0,5).filter(w=>weakness(w.en)>0);
+ const weakest=learned.filter(w=>weakness(w.en)>0).sort((a,b)=>weakness(b.en)-weakness(a.en)).slice(0,5);
  const {wk,board}=weeklyBoard();
  const myRank=board.findIndex(b=>b.me)+1;
  const exportDue=(save.playDays||0)-(save.lastExportPlayDays||0)>=CONFIG.EXPORT_REMIND_PLAY_DAYS;
@@ -613,8 +613,9 @@ function showProfile(){
  ${board.map((b,i)=>`<p class="${b.me?"me-row":""}">${i+1}. ${b.name} — ✨ ${b.xp} XP</p>`).join("")}
  <p>المكافأة نهاية الأسبوع: الأول 💎50 · الثاني 💎30 · الثالث 💎20</p></div>
  <div class="missions"><p>📊 <b>نشاط آخر 30 يومًا</b></p>
- <div class="actgrid">${days.map(x=>`<span class="actcell" title="${x.d}: ${x.xp} XP" style="opacity:${x.xp?Math.min(1,.35+x.xp/60):.12}"></span>`).join("")}</div>
+ <div class="actgrid">${days.map(x=>`<span class="actcell" title="${x.d}: ${x.xp} XP · ${x.mistakes} أخطاء" style="opacity:${x.xp?Math.min(1,.35+x.xp/60):.12}"></span>`).join("")}</div>
  <p>كلمات تعلمتها: ${learned.length} من 110 · متقنة: ${mastered}</p>
+ <p>أخطاء آخر 30 يومًا: ${days.reduce((a,x)=>a+x.mistakes,0)} · أخطاء اليوم: ${days[days.length-1].mistakes}</p>
  ${weakest.length?`<p>أضعف كلماتك: ${weakest.map(w=>`${wordPic(w,"wordimg chip")} ${esc(w.ar)}`).join(" · ")}</p>`:""}
  </div>
  <div class="missions"><p>💾 <b>النسخ الاحتياطي</b>${exportDue?" — مرّ وقت على آخر تصدير، احمِ تقدمك!":""}</p>
@@ -875,6 +876,7 @@ function isUnlocked(i){
 function replayHTML(en){return `<div class="replay"><button data-speak="${esc(en)}" data-rate="0.6">🐢 نطق بطيء</button><button data-speak="${esc(en)}" data-rate="1">🔊 نطق طبيعي</button></div>`;}
 function recordWord(en,ok){
  resultSound(ok);
+ if(!ok){activityEntry(todayStr()).mistakes++;}
  if(inStage){combo=ok?combo+1:0;maxCombo=Math.max(maxCombo,combo);refreshCombo();}
  const wasWeak=weakness(en)>0;
  save.wordStats=save.wordStats||{};
@@ -892,14 +894,25 @@ function levelInfo(){
  const pct=next?Math.round((xp-cur.xp)/(next.xp-cur.xp)*100):100;
  return {xp,cur,next,pct};
 }
+
+function activityEntry(date){
+ save.activityLog=save.activityLog||{};
+ let e=save.activityLog[date];
+ if(typeof e==="number")e={xp:e,mistakes:0};
+ if(!e||typeof e!=="object")e={xp:0,mistakes:0};
+ e.xp=Number(e.xp)||0;e.mistakes=Number(e.mistakes)||0;
+ save.activityLog[date]=e;
+ const keys=Object.keys(save.activityLog).sort();
+ while(keys.length>90)delete save.activityLog[keys.shift()];
+ return e;
+}
+
 function addXP(n){
  const today=todayStr();
  if(save.dailyGoalNext&&(!save.xpToday||save.xpToday.date!==today)){save.dailyGoal=save.dailyGoalNext;save.dailyGoalNext=null;}
  if(!save.xpToday||save.xpToday.date!==today)save.xpToday={date:today,xp:0,goalCelebrated:false};
  save.xpToday.xp+=n;
- save.activityLog=save.activityLog||{};save.activityLog[today]=(save.activityLog[today]||0)+n;
- const logKeys=Object.keys(save.activityLog).sort();
- while(logKeys.length>90)delete save.activityLog[logKeys.shift()];
+ activityEntry(today).xp+=n;
  if(save.dailyGoal&&save.xpToday.xp>=save.dailyGoal&&!save.xpToday.goalCelebrated){
   save.xpToday.goalCelebrated=true;confetti();
  }
