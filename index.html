@@ -234,7 +234,7 @@ footer{color:var(--muted)}
 .actcell{height:22px;border-radius:6px;background:#58cc02}
 .me-row{font-weight:900;color:#5b3df0;background:#eaf6ff;border-radius:10px;padding:4px 8px}
 .story-line{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;text-align:left}
-.sword{background:none;border:none;font:inherit;font-weight:800;font-size:20px;color:#24304d;cursor:pointer;padding:2px 3px;border-radius:8px}
+.sword{background:none;border:none;font:inherit;font-weight:800;font-size:20px;color:#24304d;cursor:pointer;padding:10px 6px;min-height:44px;border-radius:8px}
 .sword:active{background:#eaf6ff;color:#5b3df0}
 .story-ar{color:var(--muted);font-size:15px;margin-top:6px;text-align:right}
 .story-q{font-size:22px;font-weight:900;text-align:center}
@@ -654,7 +654,7 @@ function showProfile(){
  impFile.onchange=()=>{if(impFile.files[0])importProgress(impFile.files[0]);};
 }
 /* ---- Stories ---- */
-const STORY_DICT={fox:"ثعلب",sees:"يرى",a:"أداة نكرة",the:"الـ التعريف",is:"يكون",happy:"سعيد",loves:"يحب",they:"هم",play:"يلعبون",in:"في",i:"أنا",big:"كبير",we:"نحن",today:"اليوم"};
+const STORY_DICT={fox:"ثعلب",sees:"يرى",a:"أداة نكرة",the:"الـ التعريف",is:"يكون",happy:"سعيد",loves:"يحب",they:"هم",play:"يلعبون",in:"في",i:"أنا",big:"كبير",we:"نحن",today:"اليوم",see:"يرى",city:"مدينة",love:"يحب",cat:"قطة",house:"بيت",train:"قطار",park:"حديقة",sun:"شمس",fast:"سريع"};
 const STORIES=[
  {title:"فوكس والقطة",emo:"🦊",sentences:[
    {en:"Fox sees a cat.",ar:"يرى فوكس قطة."},
@@ -706,9 +706,12 @@ function readStory(){
 function storyQuestion(){
  const st=STORIES[storyIdx];
  if(storyQ>=st.questions.length){
-  completeActivity(Math.round(CONFIG.STORY_XP*storyScore/Math.max(1,st.questions.length)),'story');
+  save.storyDone=save.storyDone||{};
+  const alreadyRewarded=save.storyDone[storyIdx]===todayStr();
+  if(!alreadyRewarded){save.storyDone[storyIdx]=todayStr();persist();
+   completeActivity(Math.round(CONFIG.STORY_XP*storyScore/Math.max(1,st.questions.length)),'story');}
   app.innerHTML=`<div class="roundtag">📖 انتهت القصة</div>
-  ${buddyHTML(`أجبت عن ${storyScore} من ${st.questions.length} أسئلة صحيحة 🦊`,"proud")}
+  ${buddyHTML(`أجبت عن ${storyScore} من ${st.questions.length} أسئلة صحيحة 🦊${alreadyRewarded?" (مكافأة اليوم أُخذت، عد غدًا لمكافأة جديدة)":""}`,"proud")}
   <button class="btn" id="again">قصص أخرى 📖</button>
   <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
   document.getElementById("again").onclick=showStories;
