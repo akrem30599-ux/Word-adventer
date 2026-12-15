@@ -526,6 +526,45 @@ body.home-screen .home-dashboard .continue-btn:active{transform:translateY(3px);
  .bottomnav button .ic{transition:none}
  body.home-screen .home-progress .bar i{transition:none}
 }
+
+/* Final home-screen balance: use the available height, remove excess bottom void */
+body.home-screen .wrap{
+ padding-bottom:8px!important;
+}
+body.home-screen #app{
+ min-height:0;
+ padding-bottom:10px;
+}
+body.home-screen .home-dashboard{
+ justify-content:space-between;
+ gap:clamp(10px,2vh,18px);
+}
+body.home-screen .home-stage{
+ gap:12px;
+}
+body.home-screen .home-dashboard .continue-btn{
+ border:0!important;
+ border-bottom:0!important;
+ min-height:60px;
+ padding:13px 16px;
+ background:linear-gradient(180deg,#55c6a4 0%,#39b58f 100%)!important;
+ box-shadow:0 4px 0 #279b78!important;
+ color:#fff!important;
+ transform:none;
+}
+body.home-screen .home-dashboard .continue-btn:active{
+ transform:translateY(3px);
+ box-shadow:0 1px 0 #279b78!important;
+}
+body.home-screen .home-map-link{
+ min-height:42px;
+}
+@media(max-height:760px){
+ body.home-screen .wrap{padding-bottom:6px!important}
+ body.home-screen .home-dashboard{gap:8px}
+ body.home-screen .home-stage{gap:8px}
+ body.home-screen .home-dashboard .continue-btn{min-height:50px}
+}
 </style>
 </head>
 <body>
