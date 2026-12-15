@@ -1303,7 +1303,7 @@ body.map-screen .map-stats{display:grid;grid-template-columns:repeat(4,minmax(0,
 body.map-screen #app .map-landscape{height:76px;overflow:hidden;border-radius:16px;margin:5px 0 7px}body.map-screen #app .banner{height:76px!important;width:100%;margin:0!important;border:0;border-radius:16px;object-fit:cover}body.map-screen #app>.world{margin:5px 0 7px!important;padding:7px 10px;font-size:16px!important}
 body.map-screen #app .worldsec{margin:8px 0 12px!important;padding:8px 7px 12px!important;border-radius:20px}body.map-screen #app .worldsec>.world{margin:0 2px 5px!important;padding:7px 9px;font-size:15px!important}body.map-screen #app .world-progress{font-size:11px;color:#8491a5}
 body.map-screen #app .map{position:relative;isolation:isolate;padding:3px 0!important}body.map-screen #app .map::before{display:none!important}body.map-screen #app .map-route{position:absolute;z-index:0;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}body.map-screen #app .map-route path{fill:none;stroke-linecap:round;stroke-linejoin:round}body.map-screen #app .route-base{stroke:#dfc99e;stroke-width:8;opacity:.85}body.map-screen #app .route-done{stroke:#67c98c;stroke-width:8}
-body.map-screen #app .node-row{z-index:1;min-height:88px!important;margin:3px 0!important;display:flex;align-items:center}body.map-screen #app .node-row.r{justify-content:flex-start;padding-inline-start:10%!important}body.map-screen #app .node-row.l{justify-content:flex-end;padding-inline-end:10%!important}
+body.map-screen #app .node-row{z-index:1;min-height:106px!important;margin:3px 0!important;display:flex;align-items:center}body.map-screen #app .node-row.r{justify-content:flex-start;padding-inline-start:10%!important}body.map-screen #app .node-row.l{justify-content:flex-end;padding-inline-end:10%!important}
 body.map-screen #app .node{width:74px!important;height:74px!important;min-height:74px!important;max-height:74px!important;flex:0 0 74px;box-sizing:border-box;padding:3px!important;gap:1px!important;border:2px solid #dce6ef!important;border-radius:50%!important;background:linear-gradient(180deg,#fff,#f0f6fb)!important;box-shadow:0 5px 0 #cbd8e5,0 8px 13px #455b781c!important;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#293b59!important;overflow:visible}
 body.map-screen #app .topic-icon{display:block!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px!important;overflow:visible}body.map-screen #app .node-name{display:block;max-width:68px;font-size:9px;line-height:1.1;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.map-screen #app .node .stars{display:block;margin:0!important;font-size:9px!important;line-height:1;letter-spacing:0;color:#e9ae28}
 body.map-screen #app .node.done{border-color:#8bdc9b!important;background:linear-gradient(180deg,#f5fff6,#ddf8e3)!important;box-shadow:0 5px 0 #9ad7a6,0 8px 13px #4a9b5c1c!important}body.map-screen #app .node.current{border:3px solid #42c77a!important;background:linear-gradient(180deg,#eafff1,#c9f6d9)!important;box-shadow:0 5px 0 #269e5a,0 0 0 4px #42c77a20!important;animation:mapNodePulse 1.9s ease-in-out infinite}@keyframes mapNodePulse{50%{transform:scale(1.045)}}
@@ -2124,7 +2124,7 @@ function stageIcon(i,locked){return `<span class="nodeicwrap${locked?" locked":"
 function drawMapPath(){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
  document.querySelectorAll(".worldsec").forEach((wrap,worldIndex)=>{
-  const nodes=[...wrap.querySelectorAll(".node")];if(nodes.length<2)return;
+  if(wrap.querySelector(".map-route"))return;const nodes=[...wrap.querySelectorAll(".node")];if(nodes.length<2)return;
   const c=wrap.getBoundingClientRect();
   const pts=nodes.map(n=>{const r=n.getBoundingClientRect();
    return{x:r.left-c.left+r.width/2,y:r.top-c.top+r.height/2,done:n.classList.contains("done")};});
@@ -2256,7 +2256,7 @@ function showMap(){
   map+=`<div class="worldsec" style="--world-hue:${hues[wi%hues.length]}">${tierHead}<div class="world">${w.name} <span class="world-progress">· إتقان ${Math.round(wDone/wTotal*100)}%</span></div><div class="map">`;
   const count=w.to-w.from+1;let routeD="",doneD="";
   for(let k=0;k<count;k++){
-   const i=w.from+k,st=save.stars[i]||0,unlocked=isUnlocked(i),x=k%2===0?27:73,y=48+k*112;
+   const i=w.from+k,st=save.stars[i]||0,unlocked=isUnlocked(i),x=k%2===0?27:73,y=56+k*112;
    if(k===0)routeD=`M ${x} ${y}`;else routeD+=` C ${k%2===0?73:27} ${y-42}, ${x} ${y-42}, ${x} ${y}`;
    if(st>=2){if(!doneD)doneD=`M ${x} ${y}`;else doneD+=` L ${x} ${y}`;}
    const icon=STAGE_ICONS[i]||"star";
