@@ -612,6 +612,45 @@ body.home-screen .home-stats .home-heart-stat.empty{background:#8f1727;border-co
 .home-stats .home-heart-stat.empty .stat-icon{filter:grayscale(1);opacity:.55}
 .home-stats .home-streak-stat .stat-icon{width:1.2em;height:1.2em}
 @media(max-width:370px){.home-stats .stat-icon{width:1.15em;height:1.15em}}
+
+/* Premium 3D player-stat chips */
+body.home-screen .home-stats{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;
+ align-items:stretch;margin:0 0 2px;
+}
+body.home-screen .home-stats .stat-chip{
+ min-width:0;min-height:52px;padding:6px 2px;border-radius:16px;
+ display:flex;align-items:center;justify-content:center;gap:4px;
+ border:1px solid rgba(70,100,140,.13);font:inherit;font-size:clamp(11px,3vw,14px);
+ font-weight:900;line-height:1.05;white-space:nowrap;
+ box-shadow:0 3px 0 rgba(37,59,91,.10),0 7px 14px rgba(43,72,112,.07);
+}
+body.home-screen .home-stats .stat-chip b{display:inline-flex;align-items:baseline;gap:2px;font-size:1.08em}
+body.home-screen .home-stats .stat-chip b small{font-size:.68em;opacity:.8}
+body.home-screen .home-stats .stat-icon{
+ width:clamp(21px,6vw,29px);height:clamp(21px,6vw,29px);
+ flex:0 0 auto;overflow:visible;vertical-align:middle;
+ filter:drop-shadow(0 2px 1px rgba(24,45,75,.24));
+}
+body.home-screen .home-stats .stat-xp{background:linear-gradient(180deg,#fffdf1,#fff4cb);color:#76500b;border-color:#f1dfa0}
+body.home-screen .home-stats .stat-stars{background:linear-gradient(180deg,#fffef2,#fff6d9);color:#79530a;border-color:#f3e2a8}
+body.home-screen .home-stats .stat-gems{background:linear-gradient(180deg,#f0fcff,#dff5ff);color:#145d91;border-color:#bce8f8}
+body.home-screen .home-stats .stat-hearts{background:linear-gradient(180deg,#fff3f3,#ffe3e6);color:#a51f37;border-color:#ffc6ce;cursor:pointer}
+body.home-screen .home-stats .stat-hearts.empty{background:linear-gradient(180deg,#a9233a,#781629);color:#fff;border-color:#681326;box-shadow:0 3px 0 #59101f,0 7px 14px rgba(95,16,31,.18)}
+body.home-screen .home-stats .stat-hearts.empty .stat-icon{filter:drop-shadow(0 2px 2px rgba(0,0,0,.3)) saturate(1.2)}
+body.home-screen .home-stats .stat-hearts small{font-size:8px;line-height:1.05;white-space:normal}
+body.home-screen .home-stats .stat-streak{background:linear-gradient(180deg,#fff9ec,#ffefd1);color:#80500b;border-color:#f5dfb4;gap:5px}
+body.home-screen .home-stats .streak-part{display:inline-flex;align-items:center;gap:1px;min-width:0}
+body.home-screen .home-stats .streak-part .stat-icon{width:clamp(17px,4.7vw,23px);height:clamp(17px,4.7vw,23px)}
+body.home-screen .home-stats .stat-chip:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(37,59,91,.12)}
+@media(max-width:370px){
+ body.home-screen .home-stats{gap:4px}
+ body.home-screen .home-stats .stat-chip{min-height:47px;padding:5px 1px;border-radius:13px;font-size:10px;gap:2px}
+ body.home-screen .home-stats .stat-icon{width:19px;height:19px}
+ body.home-screen .home-stats .streak-part .stat-icon{width:15px;height:15px}
+}
+@media(prefers-reduced-motion:reduce){body.home-screen .home-stats .stat-chip{transition:none}}
+
 </style>
 </head>
 <body>
@@ -1200,12 +1239,15 @@ function showHome(){
  const stageEmo=current>=0?STAGES[current].emo:"🏆";
  app.innerHTML=`
   <div class="home-dashboard">
-   <div class="home-stats">
-    <span><svg class="stat-icon" aria-hidden="true"><use href="#i-xp"/></svg> ${levelInfo().xp} XP</span>
-    <span><svg class="stat-icon" aria-hidden="true"><use href="#i-star"/></svg> ${total}</span>
-    <span><svg class="stat-icon" aria-hidden="true"><use href="#i-gem"/></svg> ${save.gems||0}</span>
-    <button type="button" class="home-heart-stat ${save.hearts.count===0?"empty":""}" id="homeHeartAction" aria-label="القلوب المتبقية ${save.hearts.count}"><svg class="stat-icon" aria-hidden="true"><use href="#i-heart"/></svg> ${save.hearts.count}${save.hearts.count===0?'<small>'+nextHeartIn()+'</small>':""}</button>
-    <span class="home-streak-stat" aria-label="السلسلة ${save.learnStreak?.count||0} يوم، تجميد ${save.freezes||0}"><svg class="stat-icon" aria-hidden="true"><use href="#i-fire"/></svg> ${save.learnStreak?.count||0} · <svg class="stat-icon" aria-hidden="true"><use href="#i-ice"/></svg> ${save.freezes||0}</span>
+   <div class="home-stats" aria-label="إحصائيات اللاعب">
+    <span class="stat-chip stat-xp" aria-label="نقاط الخبرة ${levelInfo().xp}"><svg class="stat-icon" aria-hidden="true"><use href="#i-xp"/></svg><b>${levelInfo().xp}<small>XP</small></b></span>
+    <span class="stat-chip stat-stars" aria-label="النجوم ${total}"><svg class="stat-icon" aria-hidden="true"><use href="#i-star"/></svg><b>${total}</b></span>
+    <span class="stat-chip stat-gems" aria-label="الجواهر ${save.gems||0}"><svg class="stat-icon" aria-hidden="true"><use href="#i-gem"/></svg><b>${save.gems||0}</b></span>
+    <button type="button" class="stat-chip stat-hearts home-heart-stat ${save.hearts.count===0?"empty":""}" id="homeHeartAction" aria-label="القلوب المتبقية ${save.hearts.count}"><svg class="stat-icon" aria-hidden="true"><use href="#i-heart"/></svg><b>${save.hearts.count}</b>${save.hearts.count===0?'<small>'+nextHeartIn()+'</small>':""}</button>
+    <span class="stat-chip stat-streak home-streak-stat" aria-label="السلسلة ${save.learnStreak?.count||0} يوم، تجميد ${save.freezes||0}">
+     <span class="streak-part"><svg class="stat-icon" aria-hidden="true"><use href="#i-fire"/></svg><b>${save.learnStreak?.count||0}</b></span>
+     <span class="streak-part"><svg class="stat-icon" aria-hidden="true"><use href="#i-ice"/></svg><b>${save.freezes||0}</b></span>
+    </span>
    </div>
    ${buddyHTML(msg,"cheer")}
    <section class="home-progress">
