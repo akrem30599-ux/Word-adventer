@@ -2254,11 +2254,10 @@ function showMap(){
    tierHead=`<div class="map-landscape tier-${tierOf(w.from)}">${landscapeSVG(tierOf(w.from))}<span class="tier-badge">${tier.name}${locked?" 🔒":""}${badge?`<small>${badge}</small>`:""}</span></div>${locked?`<p class="hintline">يُفتح بإنهاء المستوى السابق أو باجتياز اختبار تحديد المستوى.</p>`:""}`;}
   const wTotal=w.to-w.from+1,wDone=STAGES.slice(w.from,w.to+1).filter((_,k)=>(save.stars[w.from+k]||0)>=2).length,hues=[150,210,280,20,190,320,45];
   map+=`<div class="worldsec" style="--world-hue:${hues[wi%hues.length]}">${tierHead}<div class="world">${w.name} <span class="world-progress">· إتقان ${Math.round(wDone/wTotal*100)}%</span></div><div class="map">`;
-  const count=w.to-w.from+1;let routeD="",doneD="";
+  const count=w.to-w.from+1;let routeD="";
   for(let k=0;k<count;k++){
    const i=w.from+k,st=save.stars[i]||0,unlocked=isUnlocked(i),x=k%2===0?27:73,y=56+k*112;
    if(k===0)routeD=`M ${x} ${y}`;else routeD+=` C ${k%2===0?73:27} ${y-42}, ${x} ${y-42}, ${x} ${y}`;
-   if(st>=2){if(!doneD)doneD=`M ${x} ${y}`;else doneD+=` L ${x} ${y}`;}
    const icon=STAGE_ICONS[i]||"star";
    map+=`<div class="node-row ${k%2?"l":"r"}"><button class="node ${st>=2?"done":""} ${i===current?"current":""} ${i===current&&st===0?"no-stars":""}" data-stage="${i}" data-locked="${unlocked?"0":"1"}" aria-label="المرحلة ${esc(STAGES[i].name)}${unlocked?"":" مقفلة"}">${stageIcon(i,!unlocked)}<span class="node-name">${esc(STAGES[i].name)}</span>${unlocked&&st>0?`<span class="stars">${'<span class="star-earned">★</span>'.repeat(st)}${'<span class="star-empty">☆</span>'.repeat(3-st)}</span>`:""}</button>${i===current?`<div class="current-guide"><img src="${ASSETS.happy}" alt=""><span>ابدأ هنا!</span></div>`:""}${st>0&&(stageStrength(i)===null||stageStrength(i)<100)?`<button class="strengthen-btn" type="button" data-strengthen="${i}">💪 قوّها</button>`:""}</div>`;
   }
