@@ -262,6 +262,23 @@ footer{color:var(--muted)}
 .fox-victory{animation:foxClap .45s ease-in-out infinite}
 @keyframes foxClap{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.07) translateY(-6px) rotate(2deg)}}
 @media (prefers-reduced-motion: reduce){.foximg{animation:none!important}}
+
+/* Design system tokens (Step 1) - light friendly identity, no neon */
+:root{
+ --primary:#58cc02; --primary-dark:#46a302; --secondary:#1cb0f6; --secondary-dark:#1899d6;
+ --success:#58cc02; --error:#ff4b4b; --warning:#ffc800;
+ --bg-main:#f7f9ff; --surface:#ffffff; --card:#ffffff;
+ --text-main:#24304d; --text-muted:#5b6b8c; --border:#e5eaf5; --disabled:#cfd8ea;
+ --world-1:#58cc02; --world-2:#1cb0f6; --world-3:#ff9600; --world-4:#ce82ff;
+ --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+ --radius-sm:12px; --radius-md:16px; --radius-lg:20px; --radius-pill:999px;
+ --shadow-card:0 2px 0 var(--border); --shadow-btn:0 4px 0 rgba(0,0,0,.15);
+ --btn-h:52px; --touch:48px;
+ --dur-fast:150ms; --dur:220ms; --dur-slow:300ms;
+ --z-nav:50; --z-modal:100; --z-toast:200;
+ --font-main:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+}
+body{font-family:var(--font-main);color:var(--text-main)}
 </style>
 </head>
 <body>

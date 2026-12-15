@@ -1,4 +1,4 @@
-const CACHE = "word-adventure-v32";
+const CACHE = "word-adventure-v33";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
