@@ -1463,7 +1463,7 @@ body.map-sheet-open{overflow:hidden!important;overscroll-behavior:none}
  body.map-screen #app{max-width:760px;padding-top:8px!important}
  body.map-screen #app .map-landscape{height:78px!important}
  body.map-screen #app .worldsec{margin:12px 0 16px!important}
- body.map-screen #app .node-row{min-height:116px;margin:4px 0}
+ body.map-screen #app .node-row{min-height:var(--map-step);height:var(--map-step);margin:0}
 }
 @media(prefers-reduced-motion:reduce){
  body.map-screen #app .node.current{animation:none}
