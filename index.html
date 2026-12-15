@@ -1210,6 +1210,7 @@ body.map-screen #app .sheet-word small,
   body.home-screen .bottomnav button>span:last-child{font-size:12px!important}
 }
 
+.app-dialog-overlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(20,31,48,.48);backdrop-filter:blur(4px)}.app-dialog-card{width:min(100%,420px);padding:22px;border:1px solid #e0e8f1;border-radius:22px;background:linear-gradient(180deg,#fff,#f5f9fd);box-shadow:0 14px 40px rgba(31,55,83,.22);color:#263b59;text-align:center}.app-dialog-message{margin:0 0 18px;font-size:16px;font-weight:800;line-height:1.7;white-space:pre-line}.app-dialog-actions{display:flex;gap:10px;justify-content:center}.app-dialog-actions button{flex:1;min-height:46px;font-size:14px}
 </style>
 <script defer src="assets/lottie_light.min.js"></script>
 <style id="map-mobile-layout-fix">
@@ -1969,14 +1970,32 @@ function exportProgress(){
  a.click();URL.revokeObjectURL(a.href);
  save.lastExport=Date.now();save.lastExportPlayDays=save.playDays||0;persist();
 }
+/* Promise-based in-app dialogs; no native browser prompts. */
+let activeAppDialog=null;
+function openAppDialog(message,confirmMode){
+ if(activeAppDialog)activeAppDialog.finish(false);
+ const previous=document.activeElement,overlay=document.createElement("div");
+ overlay.className="app-dialog-overlay";
+ overlay.innerHTML=`<section class="app-dialog-card" role="dialog" aria-modal="true" aria-labelledby="appDialogMessage" dir="rtl"><p id="appDialogMessage" class="app-dialog-message"></p><div class="app-dialog-actions">${confirmMode?'<button type="button" class="btn ghost" data-dialog-cancel>إلغاء</button>':''}<button type="button" class="btn" data-dialog-ok>تأكيد</button></div></section>`;
+ overlay.querySelector(".app-dialog-message").textContent=String(message??"");
+ document.body.appendChild(overlay);
+ const card=overlay.querySelector(".app-dialog-card"),ok=overlay.querySelector("[data-dialog-ok]"),cancel=overlay.querySelector("[data-dialog-cancel]");
+ let settled=false,resolvePromise;
+ const promise=new Promise(resolve=>{resolvePromise=resolve;});
+ const finish=value=>{if(settled)return;settled=true;document.removeEventListener("keydown",onKey,true);overlay.remove();if(activeAppDialog?.overlay===overlay)activeAppDialog=null;if(previous?.isConnected&&typeof previous.focus==="function")previous.focus();resolvePromise(value);};
+ const onKey=e=>{if(e.key==="Escape"){e.preventDefault();finish(false);return;}if(e.key==="Tab"){const f=[...card.querySelectorAll("button:not(:disabled)")];if(!f.length)return;const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};
+ activeAppDialog={overlay,finish};ok.addEventListener("click",()=>finish(true));if(cancel)cancel.addEventListener("click",()=>finish(false));document.addEventListener("keydown",onKey,true);(cancel||ok).focus();return promise;
+}
+function showDialog(message){return openAppDialog(message,false).then(()=>undefined);}
+function showConfirm(message){return openAppDialog(message,true);}
 function importProgress(file){
  const reader=new FileReader();
- reader.onload=()=>{
+ reader.onload=async()=>{
   let imp=null;
   try{imp=validateImport(JSON.parse(reader.result));}catch(e){imp=null;}
-  if(!imp){alert("هذا الملف غير صالح أو من إصدار غير معروف، ولم يتغير تقدمك الحالي.");return;}
+  if(!imp){await showDialog("هذا الملف غير صالح أو من إصدار غير معروف، ولم يتغير تقدمك الحالي.");return;}
   const summary=`XP: ${imp.xp||0} · الجواهر: 💎 ${imp.gems||0} · السلسلة: ${imp.learnStreak?imp.learnStreak.count:0} يوم · مراحل منجزة: ${Object.keys(imp.stars||{}).length} · كلمات في الدفتر: ${Object.keys(imp.wordStats||{}).length}`;
-  if(!confirm(`استيراد هذا التقدم؟
+  if(!await showConfirm(`استيراد هذا التقدم؟
 ${summary}
 سيستبدل تقدمك الحالي.`))return;
   const prevSave=save,prevRaw=localStorage.getItem("wordAdventure");
@@ -1987,11 +2006,11 @@ ${summary}
    const check=migrateSave(JSON.parse(localStorage.getItem("wordAdventure")));
    if(!check||check.xp!==imp.xp||check.gems!==imp.gems)throw new Error("verify");
    saveCorrupt=false;showHome();
-   alert("تم استيراد تقدمك بنجاح 🎉");
+   await showDialog("تم استيراد تقدمك بنجاح 🎉");
   }catch(e){
    save=prevSave;
    try{if(prevRaw!==null)localStorage.setItem("wordAdventure",prevRaw);}catch(e2){}
-   alert("فشلت الاستعادة، وتمت إعادة بياناتك السابقة كما كانت.");
+   await showDialog("فشلت الاستعادة، وتمت إعادة بياناتك السابقة كما كانت.");
   }
  };
  reader.readAsText(file);
@@ -3213,13 +3232,13 @@ function showShop(){
  app.querySelectorAll("[data-equip]").forEach(b=>b.onclick=()=>{
    save.shop.equipped=b.dataset.equip;persist();showShop();
  });
- app.querySelectorAll("[data-scarf]").forEach(b=>b.onclick=()=>{
+ app.querySelectorAll("[data-scarf]").forEach(b=>b.onclick=async()=>{
   const sc=SCARVES.find(x=>x.id===b.dataset.scarf);
   save.scarfOwned=save.scarfOwned||[];
   const owned=sc.price===0||save.scarfOwned.includes(sc.id);
   if(!owned){
-   if((save.gems||0)<sc.price){alert("جواهرك لا تكفي بعد 💎");return;}
-   if(!confirm("شراء وتجهيز وشاح "+sc.name+"؟"))return;
+   if((save.gems||0)<sc.price){await showDialog("جواهرك لا تكفي بعد 💎");return;}
+   if(!await showConfirm("شراء وتجهيز وشاح "+sc.name+"؟"))return;
    save.gems-=sc.price;save.scarfOwned.push(sc.id);
   }
   save.scarf=sc.id;persist();confetti();showShop();
