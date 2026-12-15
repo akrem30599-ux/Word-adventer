@@ -209,6 +209,8 @@ footer{color:var(--muted)}
 @media (prefers-reduced-motion: reduce){
  .opt.bad,.opt.good,.buddy .foximg,.node.current{animation:none!important}
 }
+
+.hearttimer{font-size:13px;color:var(--muted);letter-spacing:0}
 </style>
 </head>
 <body>
@@ -227,7 +229,7 @@ footer{color:var(--muted)}
 </nav>
 <script>
 "use strict";
-const CONFIG={HEARTS_PER_STAGE:5,HEART_PRICE:20,FREEZE_PRICE:50,MAX_FREEZES:2};
+const CONFIG={MAX_HEARTS:5,HEART_PRICE:20,HEART_REGEN_MIN:30,FREEZE_PRICE:50,MAX_FREEZES:2};
 const STAGES=[
  {name:"الحيوانات",emo:"🦁",words:[
   {ar:"قطة",en:"Cat",emo:"🐱"},{ar:"كلب",en:"Dog",emo:"🐶"},{ar:"طائر",en:"Bird",emo:"🐦"},
@@ -484,7 +486,7 @@ function showHome(){
  });
  const anyDone=Object.keys(save.stars).length>0;
  app.innerHTML=buddyHTML(msg)+`
- <div class="topstats"><span>⭐ ${total}</span><span>💎 ${save.gems||0}</span><span>🔥 ${save.learnStreak?save.learnStreak.count:0} يوم</span><span>🧊 ${save.freezes||0}</span><span>✨ ${levelInfo().xp} XP</span></div>
+ <div class="topstats"><span>⭐ ${total}</span><span>💎 ${save.gems||0}</span><span>🔥 ${save.learnStreak?save.learnStreak.count:0} يوم</span><span>🧊 ${save.freezes||0}</span><span>❤️ ${(()=>{ensureHearts();return save.hearts.count;})()}</span><span>✨ ${levelInfo().xp} XP</span></div>
  <div class="xpwrap"><div class="lvl">${levelInfo().cur.name}${levelInfo().next?` · التالي: ${levelInfo().next.name} عند ${levelInfo().next.xp} XP`:" · أعلى مستوى!"}</div>
  <div class="bar"><i style="width:${levelInfo().pct}%"></i></div></div>
  <div class="missions"><h3>🎯 مهام فوكس اليومية</h3>
@@ -535,16 +537,41 @@ function showHome(){
 
 /* ---- Phase 1: hearts ---- */
 let inStage=false;
+function ensureHearts(){
+ if(!save.hearts||typeof save.hearts.count!=="number")
+  save.hearts={count:CONFIG.MAX_HEARTS,lastRegen:Date.now()};
+ if(save.hearts.stage!==undefined)delete save.hearts.stage; // migrate per-stage hearts to shared
+ regenHearts();
+}
+function regenHearts(){
+ if(!save.hearts)return;
+ const step=CONFIG.HEART_REGEN_MIN*60000,now=Date.now();
+ if(save.hearts.count>=CONFIG.MAX_HEARTS){save.hearts.lastRegen=now;return;}
+ const gained=Math.floor((now-(save.hearts.lastRegen||now))/step);
+ if(gained>0){
+  save.hearts.count=Math.min(CONFIG.MAX_HEARTS,save.hearts.count+gained);
+  save.hearts.lastRegen=save.hearts.count>=CONFIG.MAX_HEARTS?now:(save.hearts.lastRegen||now)+gained*step;
+  persist();
+ }
+}
+function nextHeartIn(){
+ if(!save.hearts||save.hearts.count>=CONFIG.MAX_HEARTS)return "";
+ const ms=CONFIG.HEART_REGEN_MIN*60000-(Date.now()-(save.hearts.lastRegen||Date.now()));
+ const m=Math.max(1,Math.ceil(ms/60000));
+ return `قلب جديد بعد ${m} دقيقة ⏳`;
+}
 function heartsHTML(){
- if(!inStage||!save.hearts)return "";
+ ensureHearts();
  const n=save.hearts.count;
- return `<div class="hearts" aria-label="القلوب المتبقية ${n}">${"❤️".repeat(n)}${"🤍".repeat(Math.max(0,CONFIG.HEARTS_PER_STAGE-n))}</div>`;
+ return `<div class="hearts" aria-label="القلوب المتبقية ${n}">${"❤️".repeat(n)}${"🤍".repeat(Math.max(0,CONFIG.MAX_HEARTS-n))}${n<CONFIG.MAX_HEARTS?`<div class="hearttimer">${nextHeartIn()}</div>`:""}</div>`;
 }
 function refreshHearts(){
  document.querySelectorAll(".hearts").forEach(el=>{el.outerHTML=heartsHTML();});
 }
 function loseHeart(){
- if(!inStage||!save.hearts)return;
+ if(!inStage)return;
+ ensureHearts();
+ if(save.hearts.count>=CONFIG.MAX_HEARTS)save.hearts.lastRegen=Date.now();
  save.hearts.count=Math.max(0,save.hearts.count-1);persist();refreshHearts();
  if(save.hearts.count===0)showHeartsEmpty();
 }
@@ -554,16 +581,16 @@ function showHeartsEmpty(){
  d.innerHTML=`<div class="overlay-card">
   <img class="foximg" src="${ASSETS.sad}" alt="فوكس">
   <h2>انتهت قلوبك 💔</h2>
-  <p>لا بأس يا بطل! الأخطاء جزء من التعلم. ماذا تريد أن تفعل؟</p>
-  <button class="btn" id="hRetry">إعادة المرحلة من البداية 🔁</button>
+  <p>لا بأس يا بطل! الأخطاء جزء من التعلم، ونجومك وتقدمك محفوظان. ${nextHeartIn()}</p>
+  <button class="btn" id="hRetry" disabled>إعادة المرحلة تحتاج قلبًا ❤️</button>
   <button class="btn" id="hBuy" ${(save.gems||0)>=CONFIG.HEART_PRICE?"":"disabled"}>شراء قلب بـ 💎 ${CONFIG.HEART_PRICE} ومتابعة</button>
   <button class="btn ghost" id="hExit">الخروج إلى الخريطة 🗺️</button>
  </div>`;
  document.body.appendChild(d);
- document.getElementById("hRetry").onclick=()=>{d.remove();const i=save.hearts.stage;save.hearts=null;persist();startStage(i);};
+ document.getElementById("hRetry").onclick=()=>{};
  document.getElementById("hBuy").onclick=()=>{
    if((save.gems||0)<CONFIG.HEART_PRICE)return;
-   save.gems-=CONFIG.HEART_PRICE;save.hearts.count=1;persist();refreshHearts();d.remove();
+   save.gems-=CONFIG.HEART_PRICE;save.hearts.count=Math.min(CONFIG.MAX_HEARTS,save.hearts.count+1);persist();refreshHearts();d.remove();
  };
  document.getElementById("hExit").onclick=()=>{d.remove();inStage=false;showHome();};
 }
@@ -1238,7 +1265,7 @@ function confetti(){
  }
 }
 function winStage(){
- inStage=false;save.hearts=null;persist();
+ inStage=false;ensureHearts();persist();
  confetti();
  const firstTime=!(save.xpStages&&save.xpStages[stageIdx]);
  save.xpStages=save.xpStages||{};save.xpStages[stageIdx]=true;
