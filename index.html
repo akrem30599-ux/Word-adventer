@@ -392,6 +392,47 @@ body{background:linear-gradient(180deg,#bfe9ff 0%,#eaf7ff 30%,#fff6df 100%)}
 
 .goal{display:none}
 .buddy .foximg{width:110px;height:110px}
+
+/* ===== Responsive polish v48: home, Fox and navigation ===== */
+#app{min-width:0;overflow-wrap:anywhere}
+#app .buddy{align-items:center;gap:14px;margin:4px 0 18px}
+#app .buddy>div:first-child{flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+#app .buddy .bubble{min-width:0;font-size:clamp(15px,3.8vw,18px);line-height:1.55;padding:12px 14px;border-radius:22px}
+#app .buddy .foximg{width:86px;height:86px;object-fit:contain;border-radius:20px}
+body.in-stage #app .buddy .foximg{width:58px;height:58px;border-radius:14px}
+#app .topstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+#app .topstats span{min-width:0;text-align:center;padding:9px 5px;border-radius:15px;font-size:clamp(13px,3.4vw,16px);white-space:nowrap;background:#f5f8ff;border:1px solid #e3eaf7;box-shadow:0 2px 0 #e8edf7}
+#app .journey{margin:14px 0 10px;padding:16px;border-radius:22px;box-shadow:0 4px 0 #e3e8f5}
+#app .journey .stage-num{display:inline-block;margin:5px 8px 0 0}
+#app .continue-btn{min-height:54px;font-size:18px;letter-spacing:.1px}
+#app .xpwrap{padding:12px 14px;background:#f7f9ff;border:1px solid #e7ecf6;border-radius:18px}
+#app .missions{border-radius:20px}
+#app .worldsec{overflow:hidden}
+#app .node{max-width:min(150px,42vw);min-height:112px;padding:10px 7px}
+#app .node-row{align-items:center;gap:8px}
+#app .node .lockmsg{overflow-wrap:anywhere}
+.bottomnav{box-sizing:border-box;gap:2px;padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right));padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.bottomnav button{flex:1 1 0;min-width:0;padding:6px 2px;font-size:clamp(11px,3vw,13px);line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.bottomnav button .ic{font-size:clamp(21px,6vw,25px);line-height:1.25;margin-bottom:3px}
+body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+button{touch-action:manipulation}
+button:focus-visible{outline:3px solid #f0a900;outline-offset:3px}
+@media(max-width:380px){
+ .wrap{padding-left:10px;padding-right:10px}
+ #app .buddy{gap:9px}
+ #app .buddy .foximg{width:74px;height:74px}
+ body.in-stage #app .buddy .foximg{width:54px;height:54px}
+ #app .topstats{gap:6px}
+ #app .topstats span{font-size:12px;padding:8px 3px}
+ .bottomnav button{font-size:10px}
+}
+@media(min-width:520px){
+ #app .buddy .foximg{width:96px;height:96px}
+ body.in-stage #app .buddy .foximg{width:64px;height:64px}
+}
+@media(prefers-reduced-motion:reduce){
+ #app .buddy .foximg{animation:none!important}
+}
 </style>
 </head>
 <body>
