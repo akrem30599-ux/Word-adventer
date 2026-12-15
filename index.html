@@ -211,6 +211,15 @@ footer{color:var(--muted)}
 }
 
 .hearttimer{font-size:13px;color:var(--muted);letter-spacing:0}
+
+.connect-wrap{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:64px;margin:10px 0}
+.connect-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.connect-col{display:flex;flex-direction:column;gap:14px;z-index:1}
+.citem{background:#fff;border:3px solid var(--line);border-radius:16px;padding:14px 8px;font:inherit;font-weight:900;font-size:19px;color:var(--text);cursor:pointer;box-shadow:0 4px 0 #e3e8f5;touch-action:none;min-height:60px}
+.citem.en{color:#5b3df0}
+.citem.sel{border-color:var(--cyan);background:#eaf6ff;transform:scale(1.04)}
+.citem.done{border-color:var(--green);background:#d7ffb8;opacity:.85}
+.citem.bad{border-color:var(--red);background:#ffdfe0;animation:shake .3s}
 </style>
 </head>
 <body>
@@ -763,44 +772,87 @@ function buildQ(){
    }
  });
 }
-/* ---- Round 3: memory match ---- */
+/* ---- Round 3: connect with a line ---- */
 function memoryRound(){
- const cards=shuffle(words().flatMap((w,i)=>[
-   {pair:i,kind:"ar",label:w.ar,emo:w.emo,en:w.en},
-   {pair:i,kind:"en",label:w.en,emo:"",en:w.en}
- ]));
- let open=[],matched=0,lock=false;
- app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · طابق 5 أزواج`)+`
- <div class="roundtag">🃏 الجولة 3: طابق الكلمة العربية مع الإنجليزية</div>${heartsHTML()}${comboHTML()}
- <div class="mem">${cards.map((c,i)=>`<button class="mcard ${c.kind}" data-i="${i}"><span class="q">؟</span></button>`).join("")}</div>
+ const ws=words();
+ const arList=shuffle(ws.map((w,i)=>({w,i})));
+ const enList=shuffle(ws.map((w,i)=>({w,i})));
+ let selected=null,matched=0;
+ app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · صِل 5 أزواج`)+`
+ <div class="roundtag">🔗 الجولة 3: صِل الكلمة العربية بالإنجليزية بسهم</div>${heartsHTML()}${comboHTML()}
+ <p class="hintline">اسحب من كلمة إلى معناها، أو اضغط الكلمة ثم اضغط معناها 👆</p>
+ <div class="connect-wrap" id="cwrap">
+  <svg class="connect-svg" id="csvg"></svg>
+  <div class="connect-col">${arList.map(({w,i})=>`<button class="citem ar" data-pair="${i}" data-kind="ar">${wordPic(w,"wordimg chip")} ${esc(w.ar)}</button>`).join("")}</div>
+  <div class="connect-col">${enList.map(({w,i})=>`<button class="citem en" data-pair="${i}" data-kind="en" dir="ltr">${esc(w.en)}</button>`).join("")}</div>
+ </div>
  <div class="feedback" id="fb"></div>`;
- const els=app.querySelectorAll(".mcard");
- els.forEach(el=>el.onclick=()=>{
-   if(lock||el.classList.contains("open")||el.classList.contains("done"))return;
-   const c=cards[+el.dataset.i];
-   el.classList.add("open");
-   el.innerHTML=(c.emo?(WORDIMG[c.en]?`<img class="wordimg card" src="${WORDIMG[c.en]}" alt="">`:`<span class="emo">${c.emo}</span>`):"")+`<span>${esc(c.label)}</span>`;
-   if(c.kind==="en")speak(c.en);
-   open.push({el,c});
-   if(open.length<2)return;
-   lock=true;
-   const[a,b]=open;open=[];
-   if(a.c.pair===b.c.pair){
-     later(()=>{
-       a.el.classList.add("done");b.el.classList.add("done");
-       speak(a.c.en);recordWord(a.c.en,true);matched++;doneSteps++;
-       const fb=document.getElementById("fb");
-       fb.className="feedback good";fb.textContent=`تطابق! ${a.c.en} 🎉 (${matched} من 5)`;
-       lock=false;
-       if(matched===5){round=3;later(nextRound,1000);}
-     },450);
-   }else{
-     mistakes++;mistakeWords.add(a.c.en);mistakeWords.add(b.c.en);recordWord(a.c.en,false);recordWord(b.c.en,false);loseHeart();
-     later(()=>{
-       [a,b].forEach(x=>{x.el.classList.remove("open");x.el.innerHTML='<span class="q">؟</span>';});
-       lock=false;
-     },850);
-   }
+ const wrap=document.getElementById("cwrap"),svg=document.getElementById("csvg");
+ function center(el){const r=el.getBoundingClientRect(),wr=wrap.getBoundingClientRect();
+  return {x:r.left-wr.left+r.width/2,y:r.top-wr.top+r.height/2};}
+ function drawLine(a,b,color,dash){
+  const p1=center(a),p2=center(b);
+  const line=document.createElementNS("http://www.w3.org/2000/svg","line");
+  line.setAttribute("x1",p1.x);line.setAttribute("y1",p1.y);
+  line.setAttribute("x2",p2.x);line.setAttribute("y2",p2.y);
+  line.setAttribute("stroke",color);line.setAttribute("stroke-width","5");
+  line.setAttribute("stroke-linecap","round");
+  if(dash)line.setAttribute("stroke-dasharray","8 7");
+  svg.appendChild(line);return line;
+ }
+ let tempLine=null,dragFrom=null;
+ function tryConnect(a,b){
+  if(!a||!b||a===b||a.dataset.kind===b.dataset.kind)return;
+  const fb=document.getElementById("fb");
+  if(a.dataset.pair===b.dataset.pair){
+   drawLine(a,b,"#58cc02");
+   [a,b].forEach(el=>{el.classList.add("done");el.disabled=true;el.classList.remove("sel");});
+   const w=ws[+a.dataset.pair];
+   speak(w.en);recordWord(w.en,true);matched++;doneSteps++;
+   fb.className="feedback good";fb.textContent=`أحسنت! ${w.ar} = ${w.en} 🎉 (${matched} من 5)`;
+   if(matched===5){round=3;later(nextRound,1100);}
+  }else{
+   const line=drawLine(a,b,"#ff4b4b",true);
+   [a,b].forEach(el=>el.classList.add("bad"));
+   mistakes++;mistakeWords.add(ws[+a.dataset.pair].en);mistakeWords.add(ws[+b.dataset.pair].en);
+   recordWord(ws[+a.dataset.pair].en,false);loseHeart();
+   fb.className="feedback bad";fb.textContent="ليس هذا المعنى الصحيح، حاول مجددًا 💪";
+   later(()=>{line.remove();[a,b].forEach(el=>el.classList.remove("bad","sel"));},800);
+  }
+  selected=null;
+ }
+ wrap.querySelectorAll(".citem").forEach(el=>{
+  el.addEventListener("pointerdown",e=>{
+   if(el.disabled)return;
+   dragFrom=el;
+   if(tempLine)tempLine.remove();
+   tempLine=drawLine(el,el,"#1cb0f6",true);
+  });
+  el.addEventListener("click",()=>{
+   if(el.disabled)return;
+   if(el.dataset.kind==="en")speak(ws[+el.dataset.pair].en);
+   if(!selected){selected=el;el.classList.add("sel");return;}
+   if(selected===el){selected=null;el.classList.remove("sel");return;}
+   const a=selected;selected=null;a.classList.remove("sel");
+   tryConnect(a,el);
+  });
+ });
+ wrap.addEventListener("pointermove",e=>{
+  if(!dragFrom||!tempLine)return;
+  const wr=wrap.getBoundingClientRect();
+  tempLine.setAttribute("x2",e.clientX-wr.left);
+  tempLine.setAttribute("y2",e.clientY-wr.top);
+ });
+ wrap.addEventListener("pointerup",e=>{
+  if(tempLine){tempLine.remove();tempLine=null;}
+  if(!dragFrom)return;
+  const target=document.elementFromPoint(e.clientX,e.clientY);
+  const item=target&&target.closest?target.closest(".citem"):null;
+  const from=dragFrom;dragFrom=null;
+  if(item&&item!==from&&!item.disabled){
+   if(selected)selected.classList.remove("sel");selected=null;
+   tryConnect(from,item);
+  }
  });
 }
 
