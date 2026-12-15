@@ -2174,6 +2174,7 @@ const STAGE_IMG={"animals": "data:image/webp;base64,UklGRrwKAABXRUJQVlA4ILAKAADw
 function stageIcon(i,locked){return `<span class="nodeicwrap${locked?" locked":""}"><img class="nodeic" src="${STAGE_IMG[STAGE_ICONS[i]]}" alt="">${locked?'<span class="lockbadge">🔒</span>':""}</span>`;}
 
 function drawMapPath(){
+ observeMapLayout();
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   document.querySelectorAll(".worldsec .map").forEach(map=>{
    const svg=map.querySelector(".map-route");
