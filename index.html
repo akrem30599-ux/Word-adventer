@@ -1325,32 +1325,40 @@ body.map-screen #app .node:focus-visible{
 body.map-screen #app .node:active{
  transform:translateY(2px);box-shadow:0 3px 0 #cad9e5
 }
+/* Keep the title, artwork and star capsule in three separate bands inside each node. */
 body.map-screen #app .nodeicwrap{
- position:absolute;inset-block-start:19px;inline-size:42px;height:42px;display:grid;place-items:center
+ position:absolute;inset-block-start:26px;inset-inline-start:50%;
+ inline-size:32px;height:32px;display:grid;place-items:center;
+ transform:translateX(-50%);z-index:1
 }
-body.map-screen #app .node .nodeic{width:42px;height:42px;object-fit:contain;border-radius:50%;overflow:hidden;background:#dff5e7}
-body.map-screen #app .node-row.r .nodeicwrap{inset-inline-end:4px}
-body.map-screen #app .node-row.l .nodeicwrap{inset-inline-start:4px}
+body.map-screen #app .node .nodeic{
+ display:block;width:32px;height:32px;object-fit:contain;
+ border-radius:50%;overflow:hidden;background:#dff5e7
+}
 body.map-screen #app .node-name{
- position:absolute;inset-block-start:12px;z-index:2;inline-size:42px;max-width:42px;max-height:29px;
- padding:1px 2px;display:flex;align-items:center;justify-content:center;overflow:hidden;
- border-radius:6px;background:rgba(255,255,255,.88);color:#344762;
- font-size:9px;font-weight:900;line-height:1.05;text-align:center;white-space:normal;overflow-wrap:anywhere
+ position:absolute;inset-block-start:6px;inset-inline:4px;z-index:2;
+ display:flex;align-items:center;justify-content:center;
+ width:auto;max-width:none;height:17px;max-height:17px;padding:0 2px;
+ overflow:hidden;border-radius:6px;background:rgba(255,255,255,.9);
+ color:#344762;font-size:10px;font-weight:900;line-height:1.05;
+ text-align:center;white-space:nowrap;text-overflow:ellipsis
 }
-body.map-screen #app .node-row.r .node-name{inset-inline-start:3px}
-body.map-screen #app .node-row.l .node-name{inset-inline-end:3px}
 body.map-screen #app .node .stars{
- position:absolute;inset-block-start:51px;z-index:3;display:flex;align-items:center;justify-content:center;gap:0;
- inline-size:48px;min-width:0;min-height:20px;margin:0;padding:1px 2px;
+ position:absolute;inset-block-start:60px;inset-inline-start:50%;
+ transform:translateX(-50%);z-index:3;
+ display:flex;align-items:center;justify-content:center;gap:0;
+ inline-size:54px;min-width:54px;height:17px;min-height:17px;
+ margin:0;padding:1px 3px;box-sizing:border-box;
  border:1px solid #ead9b8;border-radius:999px;
  background:linear-gradient(180deg,#fffefa 0%,#fff 72%,#f8f2e8 100%);
  box-shadow:0 2px 5px rgba(66,48,24,.12),inset 0 1px 0 rgba(255,255,255,.95);
  line-height:1;white-space:nowrap
 }
-body.map-screen #app .node-row.r .stars{inset-inline-start:0}
-body.map-screen #app .node-row.l .stars{inset-inline-end:0}
-body.map-screen #app .node .stars svg{display:block;width:13px;height:13px;flex:0 0 13px;filter:drop-shadow(0 1px 1px rgba(105,75,20,.22))}
-body.map-screen #app .node .stars svg:nth-child(2){transform:translateY(-2px) scale(1.05)}
+body.map-screen #app .node .stars svg{
+ display:block;width:14px;height:14px;flex:0 0 14px;
+ filter:drop-shadow(0 1px 1px rgba(105,75,20,.22))
+}
+body.map-screen #app .node .stars svg:nth-child(2){transform:translateY(-1px) scale(1.04)}
 body.map-screen #app .node.current.no-stars .stars{display:none}
 body.map-screen #app .node:disabled .stars{filter:grayscale(.35);opacity:.9}
 body.map-screen #app .map-hearts.is-empty{border-color:#f0b8c0;background:linear-gradient(180deg,#fff3f4,#ffe2e5);color:#b4233c;box-shadow:0 3px 0 #f4c8ce,0 6px 12px #b4233c14}
