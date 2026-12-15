@@ -2218,6 +2218,21 @@ function drawMapPath(){
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>drawMapPath());
 window.addEventListener("resize",()=>drawMapPath());
 
+/* Keep the SVG adventure trail aligned after mobile viewport and layout changes. */
+let mapLayoutObserver=null;
+function observeMapLayout(){
+ if(!("ResizeObserver" in window))return;
+ if(!mapLayoutObserver)mapLayoutObserver=new ResizeObserver(()=>drawMapPath());
+ document.querySelectorAll(".worldsec .map").forEach(map=>{
+  if(!map.dataset.routeObserved){mapLayoutObserver.observe(map);map.dataset.routeObserved="1";}
+ });
+}
+window.addEventListener("orientationchange",()=>setTimeout(()=>{observeMapLayout();drawMapPath();},180),{passive:true});
+if(window.visualViewport){
+ window.visualViewport.addEventListener("resize",()=>drawMapPath(),{passive:true});
+}
+
+
 function showHome(){
  setTimeout(()=>{drawMapPath();window.scrollTo({top:0,left:0,behavior:"auto"});document.documentElement.scrollTop=0;document.body.scrollTop=0;const today=todayStr();
   if(save.lastGreetDay!==today){save.lastGreetDay=today;persist();foxPlay("happy");}
