@@ -128,6 +128,7 @@ body{padding-bottom:86px}
 .node.current{border-color:var(--cyan);box-shadow:0 0 22px rgba(49,230,255,.55);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{transform:scale(1.05)}}
 .node:disabled{opacity:.42;cursor:not-allowed}
+.strengthen-btn{align-self:center;margin:6px 0;border:1px solid var(--gold);border-radius:12px;padding:9px 10px;background:rgba(255,210,63,.12);color:var(--gold);font-weight:900;cursor:pointer;min-height:42px}
 .node .lockmsg{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-top:3px}
 .challenges{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
 .chal{border:2px solid var(--gold);background:rgba(255,210,63,.09);color:var(--text);border-radius:16px;padding:14px 8px;font-size:17px;font-weight:800;cursor:pointer}
@@ -353,12 +354,12 @@ try{
    const value=Number(source[i]);
    if(Number.isFinite(value)&&value>0)safeStars[i]=Math.max(1,Math.min(3,Math.floor(value)));
   });
-  save={...stored,stars:safeStars};
+  save=migrateSave({...stored,stars:safeStars})||{unlocked:1,stars:safeStars};
  }
 }catch(e){}
 let saveWarned=false;
 function persist(){
- save.version=2;
+ save.schemaVersion=CONFIG.SCHEMA_VERSION;save.version=CONFIG.SCHEMA_VERSION;
  try{
   const prev=localStorage.getItem("wordAdventure");
   if(prev)localStorage.setItem("wordAdventureBackup",prev);
@@ -389,6 +390,14 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function wordPic(w,cls){const src=WORDIMG[w.en];return src?`<img class="${cls||"wordimg"}" src="${src}" alt="">`:`<span class="emo">${w.emo}</span>`;}
 let stageIdx=0,round=0,qIdx=0,mistakes=0,totalSteps=0,doneSteps=0,mistakeWords=new Set(),reviewQueue=[];
+let activePronunciationRecognition=null;
+function stopPronunciationRecognition(){
+ const rec=activePronunciationRecognition;
+ activePronunciationRecognition=null;
+ if(rec){
+  try{rec.onresult=null;rec.onerror=null;rec.onend=null;rec.stop();}catch(e){}
+ }
+}
 let screenGen=0,inReview=false;
 function later(fn,ms){const g=screenGen;setTimeout(()=>{if(g===screenGen)fn();},ms);}
 
@@ -493,10 +502,14 @@ function markStageStrength(i){
  save.stageStrength[i]={last:Date.now()};persist();
 }
 function startStrengthen(i){
- inReview=true;
+ if(!Number.isInteger(i)||!STAGES[i]||!(save.stars[i]>0)){showHome();return;}
  const pool=STAGES[i].words;
  startTest(pool,`تقوية مرحلة ${STAGES[i].name}`,(score,total)=>{
-  if(score>=Math.ceil(total*0.6))markStageStrength(i);
+  const passed=score>=Math.ceil(total*0.6);
+  if(passed)markStageStrength(i);
+  return passed
+   ?`<p>💪 أحسنت! استعدت قوة هذه المرحلة وأصبحت 100%.</p>`
+   :`<p>بقيت قوة المهارة كما هي. تحتاج إلى ${Math.ceil(total*0.6)} إجابات صحيحة من ${total} لتقويتها. حاول مجددًا!</p>`;
  },pool.slice());
 }
 
@@ -505,23 +518,33 @@ function startStrengthen(i){
 
 function migrateSave(raw){
  if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
+ const isObj=v=>v&&typeof v==="object"&&!Array.isArray(v);
+ // reject structurally corrupt fields instead of silently keeping them
+ for(const k of ["stars","wordStats","shop","learnStreak","hearts","activityLog","missions","reminder","stageStrength"])
+  if(raw[k]!==undefined&&!isObj(raw[k]))return null;
+ if(raw.shop&&raw.shop.owned!==undefined&&!Array.isArray(raw.shop.owned))return null;
+ if(raw.learnStreak&&(typeof raw.learnStreak.date!=="string"||typeof raw.learnStreak.count!=="number"))return null;
+ if(raw.hearts&&typeof raw.hearts.count!=="number")return null;
  const out={...raw};
- // v1 saves had no hearts/activityLog/stageStrength; defaults are created lazily
- out.stars=(out.stars&&typeof out.stars==="object"&&!Array.isArray(out.stars))?out.stars:{};
+ out.stars=isObj(out.stars)?out.stars:{};
  const safeStars={};
  STAGES.forEach((_,i)=>{const v=Number(out.stars[i]);
   if(Number.isFinite(v)&&v>0)safeStars[i]=Math.max(1,Math.min(3,Math.floor(v)));});
  out.stars=safeStars;
  out.xp=Math.max(0,Number(out.xp)||0);
  out.gems=Math.max(0,Number(out.gems)||0);
+ if(out.hearts)out.hearts={count:Math.max(0,Math.min(CONFIG.MAX_HEARTS,Math.floor(out.hearts.count))),
+   lastRegen:Number(out.hearts.lastRegen)||Date.now()};
+ if(out.learnStreak)out.learnStreak={date:out.learnStreak.date,
+   count:Math.max(0,Math.floor(out.learnStreak.count))};
+ out.schemaVersion=CONFIG.SCHEMA_VERSION;
  out.version=CONFIG.SCHEMA_VERSION;
  return out;
 }
 function validateImport(data){
- if(!data||typeof data!=="object")return null;
- if(data.app!=="word-adventure")return null;
+ if(!data||typeof data!=="object"||data.app!=="word-adventure")return null;
  const sv=data.schemaVersion!==undefined?data.schemaVersion:data.version;
- if(typeof sv!=="number"||sv>CONFIG.SCHEMA_VERSION)return null;
+ if(!Number.isInteger(sv)||sv<1||sv>CONFIG.SCHEMA_VERSION)return null;
  const raw=(data.keys&&data.keys.wordAdventure)||data.save;
  return migrateSave(raw);
 }
@@ -572,7 +595,7 @@ function weeklyBoard(){
  return {wk,board,myWeekXP};
 }
 function showProfile(){
- screenGen++;inReview=false;inStage=false;
+ stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;
  const log=save.activityLog||{};
  const days=[];for(let i=29;i>=0;i--){
   const d=new Date(Date.now()-i*86400000).toLocaleDateString("en-CA");
@@ -626,7 +649,7 @@ const STORIES=[
 ];
 let storyIdx=0,storyQ=0,storyScore=0;
 function showStories(){
- screenGen++;inReview=false;
+ stopPronunciationRecognition();screenGen++;inReview=false;
  app.innerHTML=`<div class="roundtag">📖 قصص قصيرة</div>
  ${buddyHTML("اختر قصة واقرأها معي 🦊 اضغط أي كلمة إنجليزية لترى معناها وتسمع نطقها.","happy")}
  <div class="challenges">${STORIES.map((st,i)=>`<button class="chal" data-story="${i}">${st.emo} ${st.title}<small>${st.sentences.length} جمل + سؤالان</small></button>`).join("")}</div>
@@ -682,7 +705,7 @@ function storyQuestion(){
 }
 
 function showHome(){
- screenGen++;inReview=false;inStage=false;
+ stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;
  const total=Object.values(save.stars).reduce((a,b)=>a+b,0);
  const learned=Object.keys(save.stars).length*5;
  const current=STAGES.findIndex((_,i)=>isUnlocked(i)&&(save.stars[i]||0)<2);
@@ -711,7 +734,9 @@ function showHome(){
      <span class="stars">${"⭐".repeat(st)}${"☆".repeat(3-st)}</span>
      ${(()=>{const str=stageStrength(i);return str===null?"":`<span class="strength" style="color:${str>=70?"#58cc02":str>=40?"#e08a00":"#ff4b4b"}">💪 قوة المهارة ${str}%</span>`;})()}
      ${unlocked?"":`<span class="lockmsg">${i===TIERS[tierOf(i)].from?"أنهِ المستوى السابق أو اجتز اختبار تحديد المستوى":"تحتاج ⭐⭐ في المرحلة السابقة"}</span>`}
-    </button></div>`;
+    </button>
+    ${st>0&&(stageStrength(i)===null||stageStrength(i)<100)?`<button class="strengthen-btn" type="button" data-strengthen="${i}">💪 قوّها</button>`:""}
+   </div>`;
   }
   map+="</div></div>";
  });
@@ -750,6 +775,7 @@ function showHome(){
  </div>
  <button class="btn ghost" id="soundTest">🔊 اختبر الصوت والنطق</button>`;
  app.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>startStage(+b.dataset.stage));
+ app.querySelectorAll("[data-strengthen]").forEach(b=>b.onclick=()=>startStrengthen(Number(b.dataset.strengthen)));
  document.getElementById("soundTest").onclick=()=>speak("Hello! Let's learn English together!");
  bindReminder();bindDailyGoal();const mx=document.getElementById("mixed"); if(mx)mx.onclick=startMixed;
  const rv=document.getElementById("reviewBtn"); if(rv)rv.onclick=startReviewMatch;
@@ -827,10 +853,10 @@ function showHeartsEmpty(){
 }
 
 function startStage(i){
- screenGen++;inReview=false;inStage=true;combo=0;maxCombo=0;
+ stopPronunciationRecognition();screenGen++;inReview=false;inStage=true;combo=0;maxCombo=0;
  ensureHearts();persist();
  if(save.hearts.count===0){inStage=false;showHome();setTimeout(showHeartsEmpty,50);return;}
- stageIdx=i;round=0;qIdx=0;mistakes=0;doneSteps=0;mistakeWords=new Set();
+ stageIdx=i;round=0;qIdx=0;sentRoundIdx=0;mistakes=0;doneSteps=0;mistakeWords=new Set();
  totalSteps=5+5+5+2; // listen + build + connect + 2 sentences
  nextRound();
 }
@@ -1084,17 +1110,38 @@ function memoryRound(){
 
 /* ---- Phase 3.1: sentence building round ---- */
 let sentRoundIdx=0;
+function sentenceFramesForWord(w,stageIndex){
+ const word=w.en.toLowerCase();
+ if(stageIndex===10)return [
+  {ar:`أستطيع أن ${w.ar}`,en:["I","can",word]},
+  {ar:`أحب أن ${w.ar}`,en:["I","like","to",word]},
+  {ar:`أريد أن ${w.ar}`,en:["I","want","to",word]}
+ ];
+ if(stageIndex===11||stageIndex===16)return [
+  {ar:`أنا ${w.ar}`,en:["I","am",word]},
+  {ar:`أشعر أنني ${w.ar}`,en:["I","feel",word]},
+  {ar:`إنه ${w.ar}`,en:["It","is",word]}
+ ];
+ if(stageIndex===2){
+  const colorAr=`ال${w.ar}`;
+  return [
+   {ar:`لوني المفضل هو ${colorAr}`,en:["My","favorite","color","is",word]},
+   {ar:`أنا أحب ${colorAr}`,en:["I","like",word]},
+   {ar:`هذا اللون هو ${colorAr}`,en:["This","color","is",word]}
+  ];
+ }
+ return [
+  {ar:`أحب ${w.ar}`,en:["I","like","the",word]},
+  {ar:`أعرف ${w.ar}`,en:["I","know","the",word]},
+  {ar:`أحتاج إلى ${w.ar}`,en:["I","need","the",word]}
+ ];
+}
 function sentenceRoundQ(){
- if(qIdx===0)sentRoundIdx=0;
  if(sentRoundIdx>=2){round=4;nextRound();return;}
  const ws=words();
  const w=ws[(stageIdx+sentRoundIdx*2)%ws.length];
- const templates=[
-  {ar:`أرى ${w.ar}`,en:["I","see","a",w.en]},
-  {ar:`أحب ${w.ar}`,en:["I","love","the",w.en]},
-  {ar:`هذا ${w.ar}`,en:["This","is","a",w.en]},
- ];
- const tpl=templates[(stageIdx+sentRoundIdx)%templates.length];
+ const templates=sentenceFramesForWord(w,stageIdx);
+ const tpl=templates[sentRoundIdx%templates.length];
  const distractors=shuffle(["happy","big","now","very"].filter(d=>!tpl.en.includes(d))).slice(0,2);
  const tiles=shuffle([...tpl.en,...distractors]);
  let chosen=[];
@@ -1173,7 +1220,7 @@ function smartPool(){
 }
 function startMixed(){startTest(smartPool(),"🏆 اختبار مختلط 🧠",null);}
 function startTest(pool,title,onEnd,exactQs){
- screenGen++;inReview=true;
+ stopPronunciationRecognition();screenGen++;inReview=true;
  testTitle=title;testOnEnd=onEnd;
  // options pool is always unique; question selection is weighted but without repeats
  const uniq=[...new Map(pool.map(w=>[w.en,w])).values()];
@@ -1228,6 +1275,7 @@ function mixedEnd(){
    completeActivity(passed?40:10,'tierTest');
  }else if(testTitle.includes("اليومي"))completeActivity(15,"daily");
  else if(testTitle.includes("تحديد"))completeActivity(10,"placement");
+ else if(testTitle.includes("تقوية"))completeActivity(10,"strengthen");
  else completeActivity(10,'mixed');
  const extra=testOnEnd?testOnEnd(score,mixedQs.length):"";
  if(score===mixedQs.length)confetti();
@@ -1245,7 +1293,7 @@ function mixedEnd(){
 
 /* ---- Word notebook ---- */
 function showNotebook(){
- screenGen++;inReview=false;inStage=false;
+ stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;
  const learnedStages=STAGES.map((st,i)=>({st,i})).filter(({i})=>(save.stars[i]||0)>0);
  const total=learnedStages.length*5;
  let body="";
@@ -1279,7 +1327,7 @@ function dailyLabel(){
 function startDaily(){
  const today=todayStr();
  if(save.daily&&save.daily.date===today){
-   screenGen++;
+   stopPronunciationRecognition();screenGen++;
    app.innerHTML=buddyHTML(`أنجزت تحدي اليوم بنتيجة <b>${save.daily.score} من 5</b> 🔥 سلسلتك: ${save.daily.streak||1} يوم. عد غدًا لتحدٍّ جديد! 🦊`)+
    `<button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
    document.getElementById("home").onclick=showHome;return;
@@ -1294,7 +1342,7 @@ function startDaily(){
 }
 let lwQs=[],lwIdx=0,lwScore=0;
 function startListenWrite(){
- screenGen++;inReview=false;
+ stopPronunciationRecognition();screenGen++;inReview=false;
  lwQs=shuffle(completedWords()).sort((a,b)=>weakness(b.en)-weakness(a.en)).slice(0,5);
  lwIdx=0;lwScore=0;lwQ();
 }
@@ -1339,10 +1387,9 @@ function lwQ(){
  document.getElementById("check").onclick=check;
  input.addEventListener("keydown",e=>{if(e.key==="Enter")check();});
 }
-const SENTENCES=["I see a ___ .","This is a ___ .","I like the ___ .","Where is the ___ ?","Look at the ___ !"];
 let sentQs=[],sentIdx=0,sentScore=0;
 function startSentence(){
- screenGen++;inReview=false;
+ stopPronunciationRecognition();screenGen++;inReview=false;
  sentQs=shuffle(completedWords()).slice(0,5);sentIdx=0;sentScore=0;sentQ();
 }
 function sentQ(){
@@ -1357,13 +1404,15 @@ function sentQ(){
    document.getElementById("home").onclick=showHome;return;
  }
  const w=sentQs[sentIdx];
- const tpl=SENTENCES[sentIdx%SENTENCES.length];
+ const wordStage=STAGES.findIndex(st=>st.words.some(x=>x.en===w.en));
+ const tpl=sentenceFramesForWord(w,wordStage)[sentIdx%3];
+ const phrase=tpl.en.join(" ");
  const opts=shuffle([w,...shuffle(completedWords().filter(x=>x.en!==w.en)).slice(0,2)]);
  app.innerHTML=`<div class="topbar"><span>🧩 أكمل الجملة · ${sentIdx+1} من ${sentQs.length}</span><button class="exit-round" id="exitRound" type="button">الخريطة</button></div>
  <div class="bar"><i style="width:${Math.round(sentIdx/sentQs.length*100)}%"></i></div>
  <div class="bigemo">${wordPic(w,"wordimg big")}</div>
  <p class="hintline">الكلمة الناقصة تعني: <b>${esc(w.ar)}</b></p>
- <div class="sentence">${esc(tpl).replace("___",'<span class="blank">؟</span>')}</div>
+ <div class="sentence" dir="ltr">${esc(phrase).replace(w.en.toLowerCase(),'<span class="blank">؟</span>')}</div>
  ${replayHTML(w.en)}
  <div class="opts" style="grid-template-columns:1fr 1fr 1fr">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}" style="direction:ltr">${esc(o.en)}</button>`).join("")}</div>
  <div class="feedback" id="fb"></div>`;
@@ -1377,8 +1426,8 @@ function sentQ(){
    b.classList.add(ok?"good":"bad");
    if(ok)sentScore++;
    fb.className="feedback "+(ok?"good":"bad");
-   fb.textContent=ok?`أحسنت! ${tpl.replace("___",w.en)} 🎉`:`الصحيح «${w.en}» وتعني ${w.ar} ${w.emo}`;
-   speak(tpl.replace("___",w.en),0.85);
+   fb.textContent=ok?`أحسنت! ${phrase} 🎉`:`الصحيح «${w.en}» وتعني ${w.ar} ${w.emo}`;
+   speak(phrase,0.85);
    sentIdx++;later(sentQ,1700);
  });
 }
@@ -1400,7 +1449,7 @@ function achievements(){
  ];
 }
 function showAchievements(){
- screenGen++;inReview=false;inStage=false;
+ stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;
  const list=achievements();
  app.innerHTML=`<div class="roundtag">🏅 إنجازاتي · ${list.filter(a=>a.done).length} من ${list.length}</div>`+
  buddyHTML("كل إنجاز خطوة في مغامرتك 🦊 واصل اللعب لفتحها كلها!","proud")+
@@ -1424,7 +1473,7 @@ const SHOP=[
  {id:"freeze",ic:"🧊",name:"حماية السلسلة (يوم واحد)",price:CONFIG.FREEZE_PRICE,consumable:true}
 ];
 function showShop(){
- screenGen++;inReview=false;inStage=false;
+ stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;
  save.shop=save.shop||{owned:[],equipped:null};
  app.innerHTML=`<div class="roundtag">🛍️ متجر فوكس · جواهرك 💎 ${save.gems||0}</div>`+
  buddyHTML("اختر لي إكسسوارًا جديدًا! 🦊 الجواهر تُكسب من المهام اليومية والتعلّم، لا بالدفع.","happy")+
@@ -1453,7 +1502,7 @@ function showShop(){
 }
 let speedScore=0,speedEnd=0,speedTimer=null;
 function startSpeed(){
- screenGen++;inReview=false;speedScore=0;speedEnd=Date.now()+30000;
+ stopPronunciationRecognition();screenGen++;inReview=false;speedScore=0;speedEnd=Date.now()+30000;
  speedQ();
 }
 function speedQ(){
@@ -1482,7 +1531,7 @@ function speedQ(){
  speedTimer=setTimeout(()=>{if(Date.now()>=speedEnd)speedDone();},left+50);
 }
 function speedDone(){
- clearTimeout(speedTimer);screenGen++;
+ clearTimeout(speedTimer);stopPronunciationRecognition();screenGen++;
  completeActivity(Math.min(speedScore,10),'speed');
  if(speedScore>=10)confetti();
  app.innerHTML=`<div class="win"><div class="trophy">${speedScore>=10?"⚡":"💪"}</div>
@@ -1507,12 +1556,13 @@ function editDist(a,b){
 }
 let pronQs=[],pronIdx=0,pronScore=0;
 function startPronounce(){
- screenGen++;inReview=false;
+ stopPronunciationRecognition();screenGen++;inReview=false;
  const pool=completedWords();
  pronQs=shuffle(pool).slice(0,5);pronIdx=0;pronScore=0;
  pronQ();
 }
 function pronQ(){
+ stopPronunciationRecognition();
  if(pronIdx>=pronQs.length){
   completeActivity(10,'pronounce');
   app.innerHTML=`<div class="roundtag">🎤 انتهى تدريب النطق</div>
@@ -1528,33 +1578,75 @@ function pronQ(){
  <div class="bigemo">${wordPic(w,"wordimg big")}</div>
  <div class="arword">${esc(w.ar)}</div>
  <p class="hintline">اضغط الميكروفون وقل الكلمة بالإنجليزية. الصوت يعالجه متصفحك فقط.</p>
- <button class="speaker" id="mic" aria-label="ابدأ النطق">🎤</button>
+ <button class="speaker" id="mic" aria-label="ابدأ النطق">🎤 ابدأ النطق</button>
  <div class="feedback" id="fb"></div>
  <button class="btn ghost" id="skip">تخطَّ دون خصم ⏭️</button>
  <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
+ const mic=document.getElementById("mic");
+ const fb=document.getElementById("fb");
  document.getElementById("home").onclick=showHome;
- document.getElementById("skip").onclick=()=>{pronIdx++;pronQ();};
- document.getElementById("mic").onclick=()=>{
+ document.getElementById("skip").onclick=()=>{
+  stopPronunciationRecognition();screenGen++;pronIdx++;pronQ();
+ };
+ mic.onclick=()=>{
+  if(activePronunciationRecognition)return;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  const fb=document.getElementById("fb");
   if(!SR){fb.className="feedback bad";fb.textContent="النطق غير مدعوم على هذا المتصفح.";return;}
-  const rec=new SR();rec.lang="en-US";rec.interimResults=false;rec.maxAlternatives=3;
-  fb.className="feedback";fb.textContent="🎧 أستمع إليك… تكلّم الآن";
+  const rec=new SR();
+  const generation=screenGen;
+  let gotResult=false,advanceScheduled=false;
+  rec.lang="en-US";rec.interimResults=false;rec.maxAlternatives=3;
+  activePronunciationRecognition=rec;
+  mic.disabled=true;mic.textContent="🎧 أستمع إليك…";
+  fb.className="feedback";fb.textContent="تكلّم الآن بوضوح.";
   rec.onresult=e=>{
-   const said=[...e.results[0]].map(r=>r.transcript.toLowerCase().replace(/[^a-z ]/g,"").trim());
+   if(generation!==screenGen||document.getElementById("mic")!==mic||gotResult)return;
+   gotResult=true;
+   if(activePronunciationRecognition===rec)activePronunciationRecognition=null;
+   try{rec.stop();}catch(e){}
+   const said=[...e.results[0]].map(r=>r.transcript.toLowerCase().replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim());
    const target=w.en.toLowerCase();
    const ok=said.some(t=>t===target||(target.length>4&&editDist(t,target)<=1));
-   if(ok){pronScore++;fb.className="feedback good";fb.textContent=`نطق صحيح! ${w.en} 🎉`;recordWord(w.en,true);}
-   else{fb.className="feedback bad";fb.textContent=`سمعت «${said[0]||""}» والكلمة هي ${w.en} — اسمعها وحاول مجددًا`;speak(w.en);}
-   later(()=>{pronIdx++;pronQ();},1600);
+   if(ok){
+    pronScore++;recordWord(w.en,true);
+    fb.className="feedback good";fb.textContent=`نطق صحيح! ${w.en} 🎉`;
+    mic.disabled=true;mic.textContent="✓ أحسنت";
+    advanceScheduled=true;
+    later(()=>{pronIdx++;pronQ();},1300);
+   }else{
+    fb.className="feedback bad";
+    fb.textContent=`سمعت «${said[0]||""}» والكلمة هي ${w.en}. استمع إليها وحاول مجددًا.`;
+    mic.disabled=false;mic.textContent="🎤 أعد المحاولة";
+    speak(w.en);
+   }
   };
-  rec.onerror=()=>{fb.className="feedback bad";fb.textContent="لم أتمكن من السماع. تحقق من إذن الميكروفون وحاول مجددًا.";};
-  try{rec.start();}catch(e){}
+  rec.onerror=e=>{
+   if(gotResult||generation!==screenGen||document.getElementById("mic")!==mic)return;
+   if(activePronunciationRecognition===rec)activePronunciationRecognition=null;
+   mic.disabled=false;mic.textContent="🎤 أعد المحاولة";
+   fb.className="feedback bad";
+   fb.textContent=e.error==="not-allowed"?"لم يُسمح باستخدام الميكروفون. فعّل الإذن من إعدادات المتصفح.":"لم أتمكن من السماع. حاول مجددًا.";
+  };
+  rec.onend=()=>{
+   if(activePronunciationRecognition===rec)activePronunciationRecognition=null;
+   if(generation===screenGen&&document.getElementById("mic")===mic&&!gotResult){
+    mic.disabled=false;mic.textContent="🎤 أعد المحاولة";
+    if(!fb.textContent||fb.textContent.includes("تكلّم الآن")){
+     fb.className="feedback bad";fb.textContent="لم ألتقط الكلمة. اضغط وحاول مجددًا.";
+    }
+   }
+  };
+  try{rec.start();}
+  catch(e){
+   if(activePronunciationRecognition===rec)activePronunciationRecognition=null;
+   mic.disabled=false;mic.textContent="🎤 أعد المحاولة";
+   fb.className="feedback bad";fb.textContent="تعذر تشغيل الميكروفون. حاول مرة أخرى.";
+  }
  };
 }
 
 function showTraining(){
- screenGen++;inReview=false;inStage=false;
+ stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;
  const anyDone=Object.keys(save.stars).length>0;
  app.innerHTML=`<div class="roundtag">🏋️ مركز التدريب</div>`+
  buddyHTML(anyDone?"اختر تدريبك اليوم 🦊 كل تدريب يقوّي كلماتك الضعيفة أولًا 🧠":"أنهِ أول مرحلة على الخريطة لتفتح التدريبات 🦊","cheer")+
@@ -1604,7 +1696,7 @@ function startTierTest(t){
 
 /* ---- Review match challenge ---- */
 function startReviewMatch(){
- screenGen++;inReview=true;
+ stopPronunciationRecognition();screenGen++;inReview=true;
  const picked=shuffle(completedWords()).sort((a,b)=>weakness(b.en)-weakness(a.en)).slice(0,5);
  const cards=shuffle(picked.flatMap((w,i)=>[
    {pair:i,kind:"ar",label:w.ar,emo:w.emo,en:w.en},
