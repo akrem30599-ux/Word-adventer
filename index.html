@@ -342,21 +342,26 @@ app.addEventListener("click",event=>{
   showHome();
  }
 });
-let save={unlocked:1,stars:{}};
-try{
- let stored=null;
- try{stored=JSON.parse(localStorage.getItem("wordAdventure")||"null");}
- catch(e){try{stored=JSON.parse(localStorage.getItem("wordAdventureBackup")||"null");}catch(e2){}}
- if(stored&&typeof stored==="object"&&!Array.isArray(stored)){
-  const source=stored.stars&&typeof stored.stars==="object"&&!Array.isArray(stored.stars)?stored.stars:{};
-  const safeStars={};
-  STAGES.forEach((_,i)=>{
-   const value=Number(source[i]);
-   if(Number.isFinite(value)&&value>0)safeStars[i]=Math.max(1,Math.min(3,Math.floor(value)));
-  });
-  save=migrateSave({...stored,stars:safeStars})||{unlocked:1,stars:safeStars};
+let save={unlocked:1,stars:{}},saveRecovered=false,saveCorrupt=false;
+(function loadSave(){
+ const readKey=k=>{try{const raw=localStorage.getItem(k);
+   if(raw===null)return{state:"empty"};
+   const parsed=JSON.parse(raw);
+   const migrated=migrateSave(parsed);
+   return migrated?{state:"ok",save:migrated}:{state:"corrupt"};
+  }catch(e){return{state:"corrupt"};}};
+ const main=readKey("wordAdventure");
+ if(main.state==="ok"){save=main.save;return;}
+ if(main.state==="empty")return; // brand-new player
+ const backup=readKey("wordAdventureBackup");
+ if(backup.state==="ok"){
+  save=backup.save;saveRecovered=true;
+  try{localStorage.setItem("wordAdventure",JSON.stringify(save));}catch(e){}
+  return;
  }
-}catch(e){}
+ // both corrupt: keep the raw keys untouched, warn the player, never silently zero
+ saveCorrupt=true;
+})();
 let saveWarned=false;
 function persist(){
  save.schemaVersion=CONFIG.SCHEMA_VERSION;save.version=CONFIG.SCHEMA_VERSION;
@@ -545,7 +550,12 @@ function validateImport(data){
  if(!data||typeof data!=="object"||data.app!=="word-adventure")return null;
  const sv=data.schemaVersion!==undefined?data.schemaVersion:data.version;
  if(!Number.isInteger(sv)||sv<1||sv>CONFIG.SCHEMA_VERSION)return null;
+ if(sv===2){
+  if(!data.keys||typeof data.keys!=="object"||!data.keys.wordAdventure)return null;
+  if(typeof data.exportedAt!=="string"||isNaN(Date.parse(data.exportedAt)))return null;
+ }
  const raw=(data.keys&&data.keys.wordAdventure)||data.save;
+ if(!raw||typeof raw!=="object")return null;
  return migrateSave(raw);
 }
 
@@ -567,13 +577,24 @@ function importProgress(file){
   let imp=null;
   try{imp=validateImport(JSON.parse(reader.result));}catch(e){imp=null;}
   if(!imp){alert("هذا الملف غير صالح أو من إصدار غير معروف، ولم يتغير تقدمك الحالي.");return;}
-  const summary=`XP: ${imp.xp||0} · السلسلة: ${imp.learnStreak?imp.learnStreak.count:0} يوم · مراحل منجزة: ${Object.keys(imp.stars||{}).length}`;
+  const summary=`XP: ${imp.xp||0} · الجواهر: 💎 ${imp.gems||0} · السلسلة: ${imp.learnStreak?imp.learnStreak.count:0} يوم · مراحل منجزة: ${Object.keys(imp.stars||{}).length} · كلمات في الدفتر: ${Object.keys(imp.wordStats||{}).length}`;
   if(!confirm(`استيراد هذا التقدم؟
 ${summary}
 سيستبدل تقدمك الحالي.`))return;
-  localStorage.setItem("wordAdventureBackup",JSON.stringify(save));
-  save=imp;persist();showHome();
-  alert("تم استيراد تقدمك بنجاح 🎉");
+  const prevSave=save,prevRaw=localStorage.getItem("wordAdventure");
+  try{
+   localStorage.setItem("wordAdventureBackup",JSON.stringify(prevSave));
+   save=imp;persist();
+   // verify what was written parses back identically
+   const check=migrateSave(JSON.parse(localStorage.getItem("wordAdventure")));
+   if(!check||check.xp!==imp.xp||check.gems!==imp.gems)throw new Error("verify");
+   saveCorrupt=false;showHome();
+   alert("تم استيراد تقدمك بنجاح 🎉");
+  }catch(e){
+   save=prevSave;
+   try{if(prevRaw!==null)localStorage.setItem("wordAdventure",prevRaw);}catch(e2){}
+   alert("فشلت الاستعادة، وتمت إعادة بياناتك السابقة كما كانت.");
+  }
  };
  reader.readAsText(file);
 }
@@ -787,7 +808,9 @@ function showHome(){
  ${map}
  <button class="btn ghost" id="notebook">📒 دفتر الكلمات (${learned} كلمة تعلّمتها)</button>
  <button class="btn" id="placement">🎓 اختبار تحديد المستوى<small style="display:block;font-weight:700">12 سؤالًا لفتح مستواك المناسب مباشرة</small></button>
- ${dailyGoalCardHTML()}${reminderCardHTML()}<div class="challenges">
+ ${saveCorrupt?`<div class="missions"><p>⚠️ وجدنا مشكلة في بيانات الحفظ ولم نتمكن من قراءتها. لم نمسح شيئًا — إن كان عندك ملف نسخة احتياطية، استورده من «ملفي» لاستعادة تقدمك.</p></div>`:""}
+  ${saveRecovered?`<div class="missions"><p>💾 استعدنا تقدمك من النسخة الاحتياطية الداخلية بعد تلف البيانات الأساسية.</p></div>`:""}
+  ${dailyGoalCardHTML()}${reminderCardHTML()}<div class="challenges">
   <button class="chal" id="mixed" ${anyDone?"":"disabled"}>🏆 اختبار مختلط<small>10 أسئلة دون إظهار الإجابة</small></button>
   <button class="chal" id="reviewBtn" ${anyDone?"":"disabled"}>🃏 مراجعة كلماتي<small>مطابقة من مراحل أنجزتها</small></button>
  </div>
