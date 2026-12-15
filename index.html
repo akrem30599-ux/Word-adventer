@@ -1098,13 +1098,13 @@ body.in-stage #app .hintline{font-size:11px!important;line-height:1.2;margin:0 0
 body.in-stage #app .replay{gap:7px!important;margin:2px 0 6px!important}
 body.in-stage #app .replay button{font-size:12px!important;padding:6px 10px!important}
 body.in-stage #app .opts{gap:7px!important}
-body.in-stage #app .opt{min-height:104px!important;padding:6px 5px!important;gap:3px!important;font-size:15px!important;border-radius:13px!important}
-body.in-stage #app .opt .wordimg{width:58px!important;height:58px!important;margin:0 auto 2px!important}
-body.in-stage #app .opt .emo{font-size:32px!important}
+body.in-stage #app .opt{min-height:76px!important;height:76px!important;padding:5px 4px!important;gap:2px!important;font-size:14px!important;line-height:1.15!important;border-radius:13px!important}
+body.in-stage #app .opt .wordimg{width:42px!important;height:42px!important;margin:0 auto 1px!important;object-fit:contain!important}
+body.in-stage #app .opt .emo{font-size:28px!important;line-height:1!important}
 body.in-stage #app .feedback{margin-top:5px!important;padding:6px 8px!important;font-size:12px!important}
 @media(max-height:720px){
- body.in-stage #app .opt{min-height:88px!important}
- body.in-stage #app .opt .wordimg{width:48px!important;height:48px!important}
+ body.in-stage #app .opt{min-height:68px!important;height:68px!important;padding:4px!important}
+ body.in-stage #app .opt .wordimg{width:38px!important;height:38px!important}
  body.in-stage #app .speaker{width:46px!important;height:46px!important}
 }
 
@@ -1164,6 +1164,23 @@ body.home-screen .home-stats .heart-stat-wrap .home-heart-timer[hidden]{display:
 body.home-screen .home-stats .heart-stat-wrap .home-heart-stat.empty+.home-heart-timer{color:#a51f37!important}
 @media(max-width:370px){
  body.home-screen .home-stats .heart-stat-wrap .home-heart-timer{font-size:9px!important}
+}
+
+
+/* Keep the complete four-answer grid visible on compact phone viewports */
+body.in-stage #app .opts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+body.in-stage #app .opt{box-sizing:border-box!important;overflow:hidden!important}
+body.in-stage #app .hintline{margin:0 0 3px!important}
+body.in-stage #app .feedback{font-size:12px!important;line-height:1.25!important;margin:4px 0!important}
+@media(max-height:760px){
+ body.in-stage #app .topbar{padding:6px 10px!important}
+ body.in-stage #app .buddy{margin:3px 0 4px!important;gap:5px!important}
+ body.in-stage #app .buddy .foximg{width:40px!important;height:40px!important}
+ body.in-stage #app .roundtag{margin:3px 0 4px!important;padding:6px 8px!important}
+ body.in-stage #app .hearts{margin:2px 0 4px!important}
+ body.in-stage #app .speaker{width:44px!important;height:44px!important;margin:2px auto!important}
+ body.in-stage #app .replay{margin:1px 0 4px!important}
+ body.in-stage #app .replay button{padding:5px 8px!important}
 }
 
 </style>
