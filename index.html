@@ -774,7 +774,28 @@ function storyQuestion(){
  });
 }
 
+
+// Fox stage 3 interactions: entry wave, idle sleep, gem reaction
+let foxIdleTimer=null,foxEntered=false;
+function foxSetMood(mood){
+ const img=document.querySelector(".buddy .foximg");
+ if(!img)return;
+ const map={happy:"happy",cheer:"cheer",sad:"sad",think:"think",proud:"victory",surprised:"surprised",sleep:"sleep",determined:"determined",victory:"victory",idle:"cheer"};
+ const key=map[mood]||"cheer",scarf=save.scarf||"green";
+ img.src=(scarf!=="green"&&SCARF_ASSETS[scarf]&&SCARF_ASSETS[scarf][key])||ASSETS[key];
+ img.className="foximg fox-"+mood;
+}
+function foxArmIdle(){
+ clearTimeout(foxIdleTimer);
+ foxIdleTimer=setTimeout(()=>foxSetMood("sleep"),60000);
+}
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,()=>{
+ if(document.querySelector(".fox-sleep"))foxSetMood("cheer");
+ foxArmIdle();
+},{passive:true}));
+
 function showHome(){
+ foxArmIdle();
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;
  const total=Object.values(save.stars).reduce((a,b)=>a+b,0);
  const learned=Object.keys(save.stars).length*5;
@@ -860,7 +881,7 @@ function showHome(){
  const spd=document.getElementById("speedBtn"); if(spd)spd.onclick=startSpeed;
  document.getElementById("shopBtn").onclick=showShop;
  const cl=document.getElementById("claimMissions");
- if(cl)cl.onclick=()=>{const m=missionsToday();if(missionDone()&&!m.claimed){m.claimed=true;save.gems=(save.gems||0)+30;persist();confetti();showHome();}};
+ if(cl)cl.onclick=()=>{const m=missionsToday();if(missionDone()&&!m.claimed){m.claimed=true;save.gems=(save.gems||0)+30;foxSetMood("surprised");persist();confetti();showHome();}};
  app.querySelectorAll("[data-tiertest]").forEach(b=>b.onclick=()=>startTierTest(+b.dataset.tiertest));
 }
 
