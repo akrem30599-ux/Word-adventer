@@ -1184,6 +1184,33 @@ body.in-stage #app .feedback{font-size:12px!important;line-height:1.25!important
 }
 
 
+
+/* Accessibility typography floor — pass 1: preserve existing layout and palette. */
+body.home-screen #app .home-stats .stat-chip,
+body.home-screen #app .home-stats .stat-chip small,
+body.home-screen #app .home-stats .stat-chip b small,
+body.home-screen #app .home-stats .home-heart-timer,
+body.home-screen #app .home-stats .stat-streak .streak-part b,
+body.home-screen .bottomnav button,
+body.home-screen .bottomnav button>span:last-child,
+body.map-screen #app .map-stat,
+body.map-screen #app .node-name,
+body.map-screen #app .strengthen-btn,
+body.map-screen #app .tier-badge small,
+body.map-screen #app .sheet-word small,
+body.map-screen #app .hintline,
+body.in-stage #app .hintline,
+body.in-stage #app .hearttimer,
+#heartsOverlay .hearttimer {
+  font-size:12px!important;
+}
+@media(max-width:380px){
+  body.home-screen #app .home-stats .stat-chip{font-size:12px!important;gap:3px}
+  body.home-screen #app .home-stats .stat-chip .stat-icon{flex:0 0 18px;width:18px;height:18px}
+  body.home-screen .bottomnav button,
+  body.home-screen .bottomnav button>span:last-child{font-size:12px!important}
+}
+
 </style>
 <script defer src="assets/lottie_light.min.js"></script>
 <style id="map-mobile-layout-fix">
