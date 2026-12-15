@@ -1283,6 +1283,19 @@ body.map-screen #app #mapHome{display:flex;align-items:center;justify-content:ce
 }
 @media(prefers-reduced-motion:reduce){body.map-screen #app .node.current{animation:none}}
 
+
+/* Map redesign: S-curve path, circular nodes, compact header */
+.banner{height:100px!important}
+.map{position:relative;padding:8px 0}
+.map::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:14px;transform:translateX(-50%);
+ background:repeating-linear-gradient(180deg,#e8d5ae 0 18px,#dcc491 18px 36px);border-radius:999px;opacity:.85}
+.node-row{position:relative;display:flex;margin:6px 0}
+.node-row:nth-child(odd){justify-content:flex-start;padding-inline-start:12%}
+.node-row:nth-child(even){justify-content:flex-end;padding-inline-end:12%}
+.node{width:72px!important;height:72px!important;border-radius:50%!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px;box-shadow:0 5px 0 rgba(0,0,0,.14);position:relative;z-index:1}
+.node .emo{font-size:26px;line-height:1}
+.node .stars{font-size:11px;letter-spacing:1px}
+.roundtag{font-size:16px}
 </style>
 <script defer src="assets/lottie_light.min.js"></script>
 </head>
