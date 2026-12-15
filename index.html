@@ -408,7 +408,7 @@ body.in-stage #app .buddy .foximg{width:58px;height:58px;border-radius:14px}
 #app .continue-btn{min-height:54px;font-size:18px;letter-spacing:.1px}
 #app .xpwrap{padding:12px 14px;background:#f7f9ff;border:1px solid #e7ecf6;border-radius:18px}
 #app .missions{border-radius:20px}
-#app .worldsec{overflow:hidden}
+#app .worldsec{overflow:visible}
 #app .node{max-width:min(150px,42vw);min-height:112px;padding:10px 7px}
 #app .node-row{align-items:center;gap:8px}
 #app .node .lockmsg{overflow-wrap:anywhere}
@@ -1326,7 +1326,7 @@ body.map-screen #app .sheet-words{display:grid;grid-template-columns:repeat(2,mi
 .node.locked .nodeic{opacity:.45;filter:grayscale(1)}
 .banner{height:80px!important}
 .nodeicwrap{position:relative;display:inline-block}.nodeicwrap.locked .nodeic{opacity:.45;filter:grayscale(1)}.lockbadge{position:absolute;bottom:-2px;inset-inline-end:-2px;font-size:16px;background:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.2)}
-#mappath{overflow:hidden}.worldsec{overflow:hidden}.node-name{display:block;font-size:13px;font-weight:700}
+#mappath{overflow:hidden}.worldsec{overflow:visible}.node-name{display:block;font-size:13px;font-weight:700}
 .map::before{display:none!important}.map-route{display:none!important}
 .node{position:relative;width:72px!important;height:72px!important;aspect-ratio:1/1;border-radius:50%!important;overflow:visible!important}
 .node .nodeic{width:44px;height:44px}
@@ -1965,8 +1965,8 @@ function drawMapPath(){
    svg.id="mappath";svg.setAttribute("preserveAspectRatio","xMidYMin meet");
    svg.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:0";
    wrap.prepend(svg);}
-  svg.setAttribute("viewBox",`0 0 ${wrap.clientWidth} ${wrap.clientHeight}`);
-  svg.setAttribute("width",wrap.clientWidth);svg.setAttribute("height",wrap.clientHeight);
+  const H=Math.max(wrap.clientHeight,wrap.scrollHeight);svg.setAttribute("viewBox",`0 0 ${wrap.clientWidth} ${H}`);
+  svg.setAttribute("width",wrap.clientWidth);svg.setAttribute("height",H);svg.style.height=H+"px";
   const donePts=pts.filter(p=>p.done);
   svg.innerHTML=
    `<path d="${curve(pts)}" fill="none" stroke="#d9bd85" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>`+
