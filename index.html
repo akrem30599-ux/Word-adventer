@@ -1344,46 +1344,156 @@ body.map-screen #app .tier-badge small{font-size:11px;font-weight:800;color:#b25
 </style>
 <script defer src="assets/lottie_light.min.js"></script>
 <style id="map-mobile-layout-fix">
-/* Map mobile repair: reserve room for the fixed navigation and prevent clipped labels. */
+/* Mobile adventure map: polished landscape, readable stage trail and safe-area spacing. */
 html{scroll-padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 body.map-screen{overflow-x:hidden;min-height:100%;overscroll-behavior-x:none}
 body.map-screen #app{
- box-sizing:border-box;width:100%;max-width:620px;
- padding:8px 12px calc(138px + env(safe-area-inset-bottom))!important;
- margin-inline:auto
+ box-sizing:border-box;width:100%;max-width:680px;margin-inline:auto;
+ padding:10px 14px calc(112px + env(safe-area-inset-bottom))!important
 }
+body.map-screen #app>.roundtag{
+ min-height:48px;margin:0 0 10px!important;padding:9px 14px!important;
+ border:1px solid #e4ebf5;border-radius:20px;
+ background:linear-gradient(180deg,#fff,#f2f7fd);
+ box-shadow:0 4px 0 #e6edf5,0 8px 18px #35577a0b;
+ color:#263b59;font-size:clamp(17px,4.5vw,21px)!important
+}
+body.map-screen .map-stats{gap:8px;margin:0 0 12px}
+body.map-screen .map-stat{
+ height:46px;border:1px solid #e1e9f2;border-radius:15px;
+ background:linear-gradient(180deg,#fff,#f5f8fc);
+ box-shadow:0 3px 0 #e3eaf2,0 5px 12px #405c7b0a;
+ color:#43536c;font-size:clamp(10px,2.8vw,13px)
+}
+body.map-screen .map-stat svg{width:23px;height:23px}
 body.map-screen #app .worldsec{
- overflow:visible!important;padding:9px 8px 22px!important;
+ position:relative;overflow:visible!important;isolation:isolate;
+ margin:13px 0 18px!important;padding:10px 9px 20px!important;
+ border:1px solid #dce7f1;border-radius:25px;
+ background:linear-gradient(180deg,#fff 0%,#fbfdff 62%,#f4f9fc 100%)!important;
+ box-shadow:0 5px 0 #e1eaf2,0 13px 28px #38587812
 }
+body.map-screen #app .map-landscape{
+ position:relative;z-index:1;height:clamp(94px,26vw,124px)!important;
+ margin:-10px -9px 10px!important;border-radius:24px 24px 15px 15px;
+ overflow:hidden;background:linear-gradient(135deg,#d9f4e7,#d8edff)
+}
+body.map-screen #app .landscape{
+ display:block;width:100%;height:100%;object-fit:cover;object-position:center 55%;
+ filter:saturate(1.04)
+}
+body.map-screen #app .tier-badge{
+ top:12px;inset-inline-start:12px;padding:7px 13px;
+ border:1px solid #ffffffd9;border-radius:16px;
+ background:#ffffffed;box-shadow:0 4px 12px #28445b20;
+ color:#263b59;font-size:clamp(14px,3.8vw,17px)
+}
+body.map-screen #app .tier-badge small{font-size:11px;color:#a56a13}
+body.map-screen #app .worldsec>.world{
+ position:relative;z-index:2;margin:0 2px 12px!important;padding:10px 12px!important;
+ border:1px solid #e4ebf3;border-radius:16px;
+ background:linear-gradient(180deg,#fff,#f5f9fd);
+ box-shadow:0 3px 0 #edf1f6;color:#293e5e!important;
+ font-size:clamp(16px,4vw,19px)!important;font-weight:900
+}
+body.map-screen #app .world-progress{font-size:12px;color:#8492a5}
 body.map-screen #app .map{
- min-width:0;overflow:visible;padding:5px 0 8px!important;
+ position:relative;isolation:isolate;min-width:0;overflow:visible;
+ padding:5px 0 9px!important
+}
+body.map-screen #app #mappath{
+ display:block!important;max-width:100%;overflow:visible;z-index:0!important
 }
 body.map-screen #app .node-row{
- box-sizing:border-box;min-height:104px!important;
- margin:5px 0!important;position:relative;
+ position:relative;z-index:1;box-sizing:border-box;display:flex;
+ align-items:center;min-height:116px!important;margin:4px 0!important;gap:8px
 }
+body.map-screen #app .node-row.r{justify-content:flex-start;padding-inline-start:9%!important}
+body.map-screen #app .node-row.l{justify-content:flex-end;padding-inline-end:9%!important}
 body.map-screen #app .node{
- flex:0 0 76px;width:76px!important;height:76px!important;
- min-height:76px!important;max-height:76px!important;
+ position:relative;box-sizing:border-box;flex:0 0 82px!important;
+ width:82px!important;height:82px!important;min-height:82px!important;max-height:82px!important;
+ padding:4px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:1px!important;overflow:visible!important;border:2px solid #dce7ef!important;
+ border-radius:50%!important;background:linear-gradient(180deg,#fff 0%,#edf5fb 100%)!important;
+ box-shadow:0 6px 0 #cad9e5,0 10px 17px #405c781c!important;color:#293e5b!important;
+ transition:transform .18s ease,box-shadow .18s ease
 }
+body.map-screen #app .node:focus-visible{outline:3px solid #f3bd43;outline-offset:4px}
+body.map-screen #app .node:active{transform:translateY(2px);box-shadow:0 3px 0 #cad9e5!important}
+body.map-screen #app .node .nodeic{width:50px!important;height:50px!important;object-fit:contain}
 body.map-screen #app .node-name{
- top:78px;max-width:82px;overflow:hidden;text-overflow:ellipsis;
+ position:absolute;top:85px;left:50%;transform:translateX(-50%);
+ display:block;max-width:94px;overflow:hidden;text-overflow:ellipsis;
+ color:#344762;font-size:12px;font-weight:900;line-height:1.2;text-align:center;white-space:nowrap
 }
-body.map-screen #app .node .stars{top:96px}
-body.map-screen #app #mappath{
- display:block!important;max-width:100%;overflow:visible;
+body.map-screen #app .node .stars{
+ position:absolute;top:103px;left:50%;transform:translateX(-50%);
+ display:block;margin:0!important;color:#e5ad31;font-size:12px!important;
+ line-height:1;letter-spacing:1px;white-space:nowrap
 }
-body.map-screen #app .current-guide{max-width:calc(100% - 86px);white-space:normal}
-@media(max-width:380px){
- body.map-screen #app{padding-inline:9px!important}
- body.map-screen #app .node-row{min-height:100px!important}
- body.map-screen #app .node{flex-basis:70px;width:70px!important;height:70px!important;min-height:70px!important;max-height:70px!important}
- body.map-screen #app .node-name{top:72px;max-width:76px;font-size:11px}
- body.map-screen #app .node .stars{top:90px}
+body.map-screen #app .node.done{
+ border-color:#8bd7a0!important;background:linear-gradient(180deg,#f3fff6,#dff8e7)!important;
+ box-shadow:0 6px 0 #a6d9b1,0 9px 15px #4a9b5c1c!important
 }
-@media(prefers-reduced-motion:reduce){
- body.map-screen #app .node.current{animation:none!important}
+body.map-screen #app .node.current{
+ border:3px solid #37bd7a!important;background:linear-gradient(180deg,#effff5,#c9f5dc)!important;
+ box-shadow:0 6px 0 #269e5a,0 0 0 5px #42c77a20,0 10px 20px #269e5a22!important;
+ animation:mapNodePulse 2s ease-in-out infinite
 }
+@keyframes mapNodePulse{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.045)}}
+body.map-screen #app .node:disabled{
+ opacity:1!important;filter:grayscale(.72) saturate(.55);
+ background:linear-gradient(180deg,#f7f8fa,#e9eef2)!important;
+ border-color:#d9e0e6!important;box-shadow:0 6px 0 #cbd5dd!important
+}
+body.map-screen #app .nodeicwrap{position:relative;display:inline-grid;place-items:center}
+body.map-screen #app .nodeicwrap.locked .nodeic{opacity:.48;filter:grayscale(1)}
+body.map-screen #app .lockbadge{
+ position:absolute;right:-5px;bottom:-3px;width:23px;height:23px;
+ display:grid;place-items:center;border:1px solid #e2e8ef;border-radius:50%;
+ background:#fff;font-size:14px;box-shadow:0 2px 6px #243b5326
+}
+body.map-screen #app .current-guide{
+ display:flex;align-items:center;gap:5px;max-width:calc(100% - 94px);
+ margin-inline-start:7px;padding:6px 10px;border:1px solid #d6f1e0;
+ border-radius:14px;background:linear-gradient(180deg,#f0fff5,#e1f8e9);
+ color:#258653;font-size:12px;font-weight:900;white-space:normal;
+ box-shadow:0 3px 0 #d1eddb
+}
+body.map-screen #app .current-guide img{width:30px;height:30px;object-fit:contain}
+body.map-screen #app .strengthen-btn{
+ align-self:center;margin:4px!important;padding:7px 9px!important;min-height:34px;
+ border:1px solid #f0d38a;border-radius:12px;background:#fff9e9;color:#966516;
+ font-size:11px!important;box-shadow:0 2px 0 #f1e2bc
+}
+body.map-screen #app .map-fox-bubble{
+ bottom:calc(94px + env(safe-area-inset-bottom));z-index:1000;
+ border:1px solid #e2eaf2;background:#fff;color:#3d4c64;
+ box-shadow:0 8px 28px #233b5c25
+}
+body.map-screen #app .map-sheet{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+body.map-screen #app #mapHome{margin:8px 0 18px}
+@media(max-width:420px){
+ body.map-screen #app{padding-inline:10px!important}
+ body.map-screen #app .node-row{min-height:112px!important}
+ body.map-screen #app .node{flex-basis:76px!important;width:76px!important;height:76px!important;min-height:76px!important;max-height:76px!important}
+ body.map-screen #app .node .nodeic{width:46px!important;height:46px!important}
+ body.map-screen #app .node-name{top:79px;max-width:88px;font-size:11px}
+ body.map-screen #app .node .stars{top:97px}
+ body.map-screen #app .node-row.r{padding-inline-start:7%!important}
+ body.map-screen #app .node-row.l{padding-inline-end:7%!important}
+}
+@media(max-width:350px){
+ body.map-screen .map-stats{gap:5px}
+ body.map-screen .map-stat{height:42px;font-size:10px;gap:2px}
+ body.map-screen .map-stat svg{width:19px;height:19px}
+ body.map-screen #app .node{flex-basis:70px!important;width:70px!important;height:70px!important;min-height:70px!important;max-height:70px!important}
+ body.map-screen #app .node .nodeic{width:42px!important;height:42px!important}
+ body.map-screen #app .node-name{top:73px;font-size:10px}
+ body.map-screen #app .node .stars{top:91px}
+}
+@media(prefers-reduced-motion:reduce){body.map-screen #app .node.current{animation:none!important}body.map-screen #app .node{transition:none}}
 </style>
 </head>
 <body>
