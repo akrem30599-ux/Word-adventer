@@ -583,17 +583,38 @@ function weekKey(){
  return d.toLocaleDateString("en-CA");
 }
 function seededRand(seed){let x=seed;return()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648;};}
-function weeklyBoard(){
- const wk=weekKey();
+function weeklyBoard(wkArg){
+ const wk=wkArg||weekKey();
  let seed=0;for(const c of wk)seed+=c.charCodeAt(0)*7;
  const rnd=seededRand(seed);
  const names=["سارة 🦉","يوسف 🐼","مريم 🦋","عمر 🐯","ليلى 🌸","خالد 🦁","نور ⭐","آدم 🚀","هبة 🌈"];
  const bots=names.map(name=>({name,xp:40+Math.floor(rnd()*260)}));
  const myWeekXP=Object.entries(save.activityLog||{})
-  .filter(([date])=>date>=wk).reduce((a,[,e])=>a+(typeof e==="number"?e:(e?e.xp||0:0)),0);
+  .filter(([date])=>date>=wk&&date<nextWeekKey(wk)).reduce((a,[,e])=>a+(typeof e==="number"?e:(e?e.xp||0:0)),0);
  const board=[...bots,{name:"أنت 🦊",xp:myWeekXP,me:true}].sort((a,b)=>b.xp-a.xp);
  return {wk,board,myWeekXP};
 }
+
+function nextWeekKey(wk){
+ const d=new Date(wk+"T12:00:00");d.setDate(d.getDate()+7);
+ return d.toLocaleDateString("en-CA");
+}
+function prevWeekKey(){
+ const d=new Date(weekKey()+"T12:00:00");d.setDate(d.getDate()-7);
+ return d.toLocaleDateString("en-CA");
+}
+function claimWeeklyReward(){
+ const prev=prevWeekKey();
+ if(save.weeklyReward&&save.weeklyReward.forWeek===prev)return null;
+ const {board,myWeekXP}=weeklyBoard(prev);
+ const rank=board.findIndex(b=>b.me)+1;
+ const gems=myWeekXP>0&&rank<=3?Math.min(CONFIG.WEEKLY_REWARD_CAP,CONFIG.WEEKLY_REWARDS[rank-1]):0;
+ save.weeklyReward={forWeek:prev,rank,xp:myWeekXP,gems};
+ if(gems>0)save.gems=(save.gems||0)+gems;
+ persist();
+ return gems>0?save.weeklyReward:null;
+}
+
 function showProfile(){
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;
  const log=save.activityLog||{};
@@ -604,14 +625,17 @@ function showProfile(){
  const learned=completedWords();
  const mastered=learned.filter(w=>weakness(w.en)<0).length;
  const weakest=learned.filter(w=>weakness(w.en)>0).sort((a,b)=>weakness(b.en)-weakness(a.en)).slice(0,5);
+ const rewardMsg=claimWeeklyReward();
  const {wk,board}=weeklyBoard();
  const myRank=board.findIndex(b=>b.me)+1;
  const exportDue=(save.playDays||0)-(save.lastExportPlayDays||0)>=CONFIG.EXPORT_REMIND_PLAY_DAYS;
  app.innerHTML=`<div class="roundtag">👤 ملفي وإحصائياتي</div>
  ${buddyHTML(`أنت في المركز <b>${myRank}</b> في تحدي فوكس الأسبوعي 🦊 واصل لتتصدر!`,"proud")}
+ ${rewardMsg?`<div class="missions"><p>🎁 مكافأة الأسبوع الماضي: المركز ${rewardMsg.rank} — حصلت على 💎 ${rewardMsg.gems} جوهرة!</p></div>`:""}
  <div class="missions"><p>🏆 <b>تحدي فوكس الأسبوعي</b> (أسبوع ${wk})</p>
+ <p>منافسون افتراضيون للتحفيز، وترتيبك حسب XP الذي تكسبه فعليًا هذا الأسبوع.</p>
  ${board.map((b,i)=>`<p class="${b.me?"me-row":""}">${i+1}. ${b.name} — ✨ ${b.xp} XP</p>`).join("")}
- <p>المكافأة نهاية الأسبوع: الأول 💎50 · الثاني 💎30 · الثالث 💎20</p></div>
+ <p>المكافأة تُمنح مرة واحدة عند بداية أسبوع جديد: الأول 💎50 · الثاني 💎30 · الثالث 💎20 (سقف أسبوعي 💎50)</p></div>
  <div class="missions"><p>📊 <b>نشاط آخر 30 يومًا</b></p>
  <div class="actgrid">${days.map(x=>`<span class="actcell" title="${x.d}: ${x.xp} XP · ${x.mistakes} أخطاء" style="opacity:${x.xp?Math.min(1,.35+x.xp/60):.12}"></span>`).join("")}</div>
  <p>كلمات تعلمتها: ${learned.length} من 110 · متقنة: ${mastered}</p>
