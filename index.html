@@ -1317,6 +1317,19 @@ body.map-screen #app .sheet-words{display:grid;grid-template-columns:repeat(2,mi
 @media(max-width:380px){body.map-screen #app .node{width:70px!important;height:70px!important;min-height:70px!important;flex-basis:70px}body.map-screen #app .topic-icon{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex-basis:42px!important}}@media(prefers-reduced-motion:reduce){body.map-screen #app .node.current{animation:none}}
 .nodeic{width:54px;height:54px;object-fit:contain;border-radius:50%}
 
+
+/* Map UX polish: clearer labels, safer touch targets and accessible stage sheet */
+body.map-screen #app .node{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body.map-screen #app .node-name{max-width:72px;font-size:10px;letter-spacing:-.15px}
+body.map-screen #app .node:focus-visible,body.map-screen #app .strengthen-btn:focus-visible,body.map-screen #app #mapHome:focus-visible{outline:3px solid #237fca;outline-offset:4px}
+body.map-screen #app .node:not(:disabled):active{transform:scale(.96)}
+body.map-screen #app .map-stat{font-variant-numeric:tabular-nums}
+body.map-sheet-open{overflow:hidden!important;overscroll-behavior:none}
+body.map-screen #app .map-sheet button:focus-visible{outline:3px solid #237fca;outline-offset:3px}
+body.map-screen #app .map-sheet{padding-bottom:calc(22px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+@media(max-width:360px){body.map-screen #app .map-stat{font-size:10px;gap:2px}body.map-screen #app .map-stat svg{width:18px;height:18px}body.map-screen #app .node-name{max-width:66px;font-size:9px}}
+@media(hover:hover){body.map-screen #app .node:not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.02)}}
+
 /* Map path through node centers */
 .worldsec,.map{position:relative}
 #mappath{position:absolute;inset:0;pointer-events:none;z-index:0}
@@ -2256,12 +2269,16 @@ function showMap(){
  app.innerHTML=`<div class="roundtag">خريطة المغامرة <span dir="ltr" style="unicode-bidi:isolate;display:inline-block">⭐ ${total} / ${STAGES.length*3}</span></div>${map}<button class="btn ghost" id="mapHome">العودة للرئيسية</button>
  <div class="map-sheet-backdrop" id="mapSheet" hidden><section class="map-sheet" role="dialog" aria-modal="true" aria-labelledby="mapSheetTitle"><div class="sheet-grip"></div><button class="sheet-close" id="mapSheetClose" aria-label="إغلاق">×</button><h2 id="mapSheetTitle"></h2><p class="sheet-subtitle">الكلمات الخمس في هذه المرحلة</p><div class="sheet-words" id="mapSheetWords"></div><button class="btn map-start" id="mapSheetStart">ابدأ المرحلة</button></section></div>
  <div class="map-fox-bubble" id="mapFoxBubble" hidden><img src="${ASSETS.happy}" alt=""><span></span></div>`;
+ const mapSheet=document.getElementById("mapSheet");
+ let mapSheetTrigger=null;
+ const closeMapSheet=()=>{mapSheet.hidden=true;document.body.classList.remove("map-sheet-open");if(mapSheetTrigger&&mapSheetTrigger.isConnected)mapSheetTrigger.focus();};
  app.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.stage);if(b.dataset.locked==="1"){const bubble=document.getElementById("mapFoxBubble");bubble.querySelector("span").textContent="أكمل المرحلة السابقة بنجمتين لفتح هذه المرحلة!";bubble.hidden=false;clearTimeout(window.mapFoxBubbleTimer);window.mapFoxBubbleTimer=setTimeout(()=>bubble.hidden=true,3200);return;}
-  const stage=STAGES[i],sheet=document.getElementById("mapSheet");document.getElementById("mapSheetTitle").textContent=stage.name;document.getElementById("mapSheetWords").innerHTML=stage.words.map(w=>`<div class="sheet-word"><span>${esc(w.emo||"")}</span><b>${esc(w.ar)}</b><small>${esc(w.en)}</small></div>`).join("");sheet.dataset.stage=String(i);sheet.hidden=false;});
+  const stage=STAGES[i];mapSheetTrigger=b;b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-expanded","true");document.getElementById("mapSheetTitle").textContent=stage.name;document.getElementById("mapSheetWords").innerHTML=stage.words.map(w=>`<div class="sheet-word"><span>${esc(w.emo||"")}</span><b>${esc(w.ar)}</b><small>${esc(w.en)}</small></div>`).join("");mapSheet.dataset.stage=String(i);mapSheet.hidden=false;document.body.classList.add("map-sheet-open");document.getElementById("mapSheetStart").focus();});
  app.querySelectorAll("[data-strengthen]").forEach(b=>b.onclick=()=>startStrengthen(Number(b.dataset.strengthen)));
- document.getElementById("mapSheetClose").onclick=()=>document.getElementById("mapSheet").hidden=true;
- document.getElementById("mapSheet").addEventListener("click",e=>{if(e.target.id==="mapSheet")e.currentTarget.hidden=true;});
- document.getElementById("mapSheetStart").onclick=()=>{const i=Number(document.getElementById("mapSheet").dataset.stage);document.getElementById("mapSheet").hidden=true;startStage(i);};
+ document.getElementById("mapSheetClose").onclick=closeMapSheet;
+ mapSheet.addEventListener("click",e=>{if(e.target===mapSheet)closeMapSheet();});
+ mapSheet.querySelector(".map-sheet").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();closeMapSheet();return;}if(e.key==="Tab"){const focusables=[...mapSheet.querySelectorAll("button:not([disabled]),a[href],[tabindex]:not([tabindex='-1'])")];if(!focusables.length)return;const first=focusables[0],last=focusables[focusables.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+ document.getElementById("mapSheetStart").onclick=()=>{const i=Number(mapSheet.dataset.stage);mapSheet.hidden=true;document.body.classList.remove("map-sheet-open");startStage(i);};
  document.getElementById("mapHome").onclick=showHome;
  requestAnimationFrame(()=>{drawMapPath();window.scrollTo({top:0,left:0,behavior:"auto"});document.documentElement.scrollTop=0;document.body.scrollTop=0;});
 }
