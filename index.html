@@ -61,6 +61,8 @@ h1{margin:6px 0 2px;font-size:34px;text-align:center;color:var(--cyan);text-shad
 .wordslearned{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
 .wordslearned span{border:1px solid var(--line);border-radius:99px;padding:6px 12px;background:rgba(255,255,255,.05);font-weight:700}
 .hidden{display:none}
+.confetti{position:fixed;top:-12px;width:10px;height:16px;border-radius:3px;z-index:50;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(720deg);opacity:.7}}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
 </style>
 </head>
@@ -92,7 +94,19 @@ const STAGES=[
   {ar:"سرير",en:"Bed",emo:"🛏️"},{ar:"كرسي",en:"Chair",emo:"🪑"}]},
  {name:"الطبيعة",emo:"🌳",words:[
   {ar:"شمس",en:"Sun",emo:"☀️"},{ar:"قمر",en:"Moon",emo:"🌙"},{ar:"نجمة",en:"Star",emo:"⭐"},
-  {ar:"شجرة",en:"Tree",emo:"🌳"},{ar:"زهرة",en:"Flower",emo:"🌸"}]}
+  {ar:"شجرة",en:"Tree",emo:"🌳"},{ar:"زهرة",en:"Flower",emo:"🌸"}]},
+ {name:"العائلة",emo:"👨‍👩‍👧",words:[
+  {ar:"أب",en:"Father",emo:"👨"},{ar:"أم",en:"Mother",emo:"👩"},{ar:"أخ",en:"Brother",emo:"👦"},
+  {ar:"أخت",en:"Sister",emo:"👧"},{ar:"طفل",en:"Baby",emo:"👶"}]},
+ {name:"الجسم",emo:"🧍",words:[
+  {ar:"عين",en:"Eye",emo:"👁️"},{ar:"يد",en:"Hand",emo:"✋"},{ar:"قدم",en:"Foot",emo:"🦶"},
+  {ar:"شعر",en:"Hair",emo:"💇"},{ar:"قلب",en:"Heart",emo:"❤️"}]},
+ {name:"المواصلات",emo:"🚗",words:[
+  {ar:"سيارة",en:"Car",emo:"🚗"},{ar:"حافلة",en:"Bus",emo:"🚌"},{ar:"قطار",en:"Train",emo:"🚆"},
+  {ar:"طائرة",en:"Plane",emo:"✈️"},{ar:"دراجة",en:"Bike",emo:"🚲"}]},
+ {name:"المهن",emo:"👩‍⚕️",words:[
+  {ar:"طبيب",en:"Doctor",emo:"🧑‍⚕️"},{ar:"مزارع",en:"Farmer",emo:"🧑‍🌾"},{ar:"طبّاخ",en:"Cook",emo:"🧑‍🍳"},
+  {ar:"شرطي",en:"Police",emo:"👮"},{ar:"فنّان",en:"Artist",emo:"🧑‍🎨"}]}
 ];
 const app=document.getElementById("app");
 let save={unlocked:1,stars:{}};
@@ -111,6 +125,7 @@ function progressHTML(label){
 function showHome(){
  const total=Object.values(save.stars).reduce((a,b)=>a+b,0);
  app.innerHTML=`<div class="roundtag">اختر مرحلة 👇 &nbsp;·&nbsp; نجومك: ⭐ ${total} من ${STAGES.length*3}</div>
+ <p class="hintline">📚 كلمات تعلّمتها: ${Object.keys(save.stars).length*5} من ${STAGES.length*5} كلمة</p>
  <div class="stages">${STAGES.map((s,i)=>{
    const locked=i>=save.unlocked,st=save.stars[i]||0;
    return `<button class="stage" data-stage="${i}" ${locked?"disabled":""}>
@@ -231,7 +246,19 @@ function memoryRound(){
  });
 }
 /* ---- Win ---- */
+function confetti(){
+ const colors=["#31e6ff","#ff4fd8","#35e08a","#ffd23f","#ff5a6e"];
+ for(let i=0;i<70;i++){
+  const d=document.createElement("div");d.className="confetti";
+  d.style.left=Math.random()*100+"vw";
+  d.style.background=colors[i%colors.length];
+  d.style.animationDuration=(1.6+Math.random()*1.6)+"s";
+  d.style.animationDelay=(Math.random()*.5)+"s";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3800);
+ }
+}
 function winStage(){
+ confetti();
  const stars=mistakes<=2?3:mistakes<=6?2:1;
  if(stars>(save.stars[stageIdx]||0))save.stars[stageIdx]=stars;
  if(stageIdx+2>save.unlocked&&stageIdx+1<STAGES.length)save.unlocked=stageIdx+2;
