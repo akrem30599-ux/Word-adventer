@@ -373,6 +373,11 @@ body{background:linear-gradient(180deg,#bfe9ff 0%,#eaf7ff 30%,#fff6df 100%)}
 .bigstars span:nth-child(2){animation-delay:.25s}
 .bigstars span:nth-child(3){animation-delay:.5s}
 @media (prefers-reduced-motion: reduce){.node.current,.bigstars span{animation:none}}
+
+.shop-preview{text-align:center;background:linear-gradient(180deg,#dff3ff,#fff4df);border:2px solid var(--border);border-radius:28px;padding:16px;margin:12px 0}
+.shop-preview .foximg{width:150px;height:150px}
+.stage-card{background:linear-gradient(135deg,#58cc02,#1cb0f6);color:#fff;border-radius:24px;padding:16px;margin:12px 0;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.stage-card b{font-size:20px}
 </style>
 </head>
 <body>
@@ -1717,7 +1722,7 @@ function showShop(){
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  save.shop=save.shop||{owned:[],equipped:null};
  app.innerHTML=`<div class="roundtag">🛍️ متجر فوكس · جواهرك 💎 ${save.gems||0}</div>`+
- buddyHTML("اختر لي إكسسوارًا جديدًا! 🦊 الجواهر تُكسب من المهام اليومية والتعلّم، لا بالدفع.","happy")+
+ `<div class="shop-preview">${foxHTML("cheer")}</div>`+buddyHTML("اختر لي إكسسوارًا جديدًا! 🦊 الجواهر تُكسب من المهام اليومية والتعلّم، لا بالدفع.","happy")+
  `<div class="shopgrid">${SHOP.map(item=>{
    const owned=save.shop.owned.includes(item.id);
    const equipped=save.shop.equipped===item.id;
