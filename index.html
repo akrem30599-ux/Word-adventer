@@ -82,6 +82,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .ach{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:15px;padding:12px;margin:9px 0;background:rgba(255,255,255,.04)}
 .ach .ic{font-size:36px}.ach.locked{opacity:.42}
 .ach b{display:block}.ach small{color:var(--muted);font-weight:700}
+.topstats{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.topstats span{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:99px;padding:7px 14px;font-weight:800}
+.xpwrap{margin-bottom:16px;text-align:center}
+.xpwrap .lvl{font-weight:800;font-size:17px;margin-bottom:6px}
+.missions{border:1px solid var(--gold);background:rgba(255,210,63,.07);border-radius:18px;padding:14px;margin:16px 0}
+.missions h3{margin:0 0 10px;text-align:center}
+.mission{margin:10px 0;font-weight:700}
+.mission .bar{margin:5px 0 0}
 .buddy{display:flex;gap:12px;align-items:center;margin-bottom:16px}
 .buddy .fox{font-size:54px;animation:bob 2.2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-7px)}}
@@ -279,6 +287,17 @@ function showHome(){
  });
  const anyDone=Object.keys(save.stars).length>0;
  app.innerHTML=buddyHTML(msg)+`
+ <div class="topstats"><span>⭐ ${total}</span><span>💎 ${save.gems||0}</span><span>🔥 ${save.learnStreak?save.learnStreak.count:0} يوم</span><span>✨ ${levelInfo().xp} XP</span></div>
+ <div class="xpwrap"><div class="lvl">${levelInfo().cur.name}${levelInfo().next?` · التالي: ${levelInfo().next.name} عند ${levelInfo().next.xp} XP`:" · أعلى مستوى!"}</div>
+ <div class="bar"><i style="width:${levelInfo().pct}%"></i></div></div>
+ <div class="missions"><h3>🎯 مهام فوكس اليومية</h3>
+  ${[["أجب عن 10 أسئلة",missionsToday().answers,10],["راجع 3 كلمات صعبة بنجاح",missionsToday().hard,3],["أكمل نشاطين تعليميين",missionsToday().activities,2]].map(([label,val,goal])=>`
+   <div class="mission">${val>=goal?"✅":"⬜"} ${label} · ${Math.min(val,goal)}/${goal}
+   <div class="bar"><i style="width:${Math.min(100,Math.round(val/goal*100))}%"></i></div></div>`).join("")}
+  ${missionsToday().claimed?`<p class="hintline">🎁 استلمت مكافأة اليوم: 💎 30</p>`
+    :missionDone()?`<button class="btn" id="claimMissions">🎁 استلم مكافأة المهام: 💎 30</button>`
+    :`<p class="hintline">أكمل المهام الثلاث لتحصل على 💎 30 جوهرة</p>`}
+ </div>
  <div class="roundtag">🗺️ خريطة المغامرة · نجومك ⭐ ${total} من ${STAGES.length*3}</div>
  <p class="hintline">📚 كلمات تعلّمتها: ${learned} من ${STAGES.length*5} كلمة</p>
  ${map}
@@ -308,6 +327,8 @@ function showHome(){
  const sb=document.getElementById("sentenceBtn"); if(sb)sb.onclick=startSentence;
  const db=document.getElementById("dailyBtn"); if(db)db.onclick=startDaily;
  document.getElementById("achBtn").onclick=showAchievements;
+ const cl=document.getElementById("claimMissions");
+ if(cl)cl.onclick=()=>{const m=missionsToday();if(missionDone()&&!m.claimed){m.claimed=true;save.gems=(save.gems||0)+30;persist();confetti();showHome();}};
  app.querySelectorAll("[data-tiertest]").forEach(b=>b.onclick=()=>startTierTest(+b.dataset.tiertest));
 }
 function startStage(i){
@@ -330,12 +351,47 @@ function isUnlocked(i){
 }
 function replayHTML(en){return `<div class="replay"><button data-speak="${esc(en)}" data-rate="0.6">🐢 نطق بطيء</button><button data-speak="${esc(en)}" data-rate="1">🔊 نطق طبيعي</button></div>`;}
 function recordWord(en,ok){
+ const wasWeak=weakness(en)>0;
  save.wordStats=save.wordStats||{};
  const st=save.wordStats[en]=save.wordStats[en]||{wrong:0,correct:0};
  if(ok)st.correct++;else st.wrong++;
- persist();
+ const m=missionsToday();m.answers++;
+ if(ok&&wasWeak)m.hard++;
+ touchLearnDay();persist();
 }
 function weakness(en){const st=(save.wordStats||{})[en];return st?st.wrong*2-st.correct:0;}
+const LEVELS=[{xp:0,name:"🌱 مبتدئ"},{xp:100,name:"🧭 مستكشف الكلمات"},{xp:250,name:"⚡ متعلم نشيط"},{xp:500,name:"🏆 بطل المفردات"},{xp:900,name:"🎓 خبير الإنجليزية"},{xp:1500,name:"🦊 أسطورة فوكس"}];
+function levelInfo(){
+ const xp=save.xp||0;let cur=LEVELS[0],next=null;
+ for(const l of LEVELS){if(xp>=l.xp)cur=l;else{next=l;break;}}
+ const pct=next?Math.round((xp-cur.xp)/(next.xp-cur.xp)*100):100;
+ return {xp,cur,next,pct};
+}
+function addXP(n){
+ const before=levelInfo().cur.name;
+ save.xp=(save.xp||0)+n;persist();
+ if(levelInfo().cur.name!==before)setTimeout(confetti,400);
+ return n;
+}
+function todayStr(){return new Date().toLocaleDateString("en-CA");}
+function touchLearnDay(){
+ const today=todayStr();
+ if(save.learnStreak&&save.learnStreak.date===today)return;
+ const y=new Date(Date.now()-864e5).toLocaleDateString("en-CA");
+ const count=save.learnStreak&&save.learnStreak.date===y?(save.learnStreak.count||1)+1:1;
+ save.learnStreak={date:today,count};persist();
+}
+function missionsToday(){
+ const today=todayStr();
+ if(!save.missions||save.missions.date!==today)
+   save.missions={date:today,answers:0,hard:0,activities:0,claimed:false};
+ return save.missions;
+}
+function missionDone(){const m=missionsToday();return m.answers>=10&&m.hard>=3&&m.activities>=2;}
+function completeActivity(xp){
+ touchLearnDay();missionsToday().activities++;persist();
+ if(xp)addXP(xp);
+}
 function buddyHTML(msg){return `<div class="buddy"><div class="fox">🦊</div><div class="bubble">${msg}</div></div>`;}
 function nextRound(){
  qIdx=0;
@@ -521,6 +577,12 @@ function mixedQ(){
 }
 function mixedEnd(){
  const score=mixedQs.length-mixedWrong.length;
+ if(testTitle.includes("اختبار")&&testTitle.includes("مستوى")&&!testTitle.includes("تحديد")){
+   const passed=score>=8;
+   completeActivity(passed?40:10);
+ }else if(testTitle.includes("اليومي"))completeActivity(15);
+ else if(testTitle.includes("تحديد"))completeActivity(10);
+ else completeActivity(10);
  const extra=testOnEnd?testOnEnd(score,mixedQs.length):"";
  if(score===mixedQs.length)confetti();
  app.innerHTML=`<div class="win"><div class="trophy">${score===mixedQs.length?"🏆":score>=mixedQs.length*0.7?"🌟":"💪"}</div>
@@ -593,6 +655,7 @@ function startListenWrite(){
 function lwQ(){
  if(lwIdx>=lwQs.length){
    if(lwScore===lwQs.length)confetti();
+   completeActivity(10);
    app.innerHTML=`<div class="win"><div class="trophy">${lwScore===lwQs.length?"🏆":"✍️"}</div>
    <div class="roundtag">نتيجتك في اسمع واكتب: ${lwScore} من ${lwQs.length}</div>
    <button class="btn" id="again">العب مجددًا ✍️</button>
@@ -639,6 +702,7 @@ function startSentence(){
 function sentQ(){
  if(sentIdx>=sentQs.length){
    if(sentScore===sentQs.length)confetti();
+   completeActivity(10);
    app.innerHTML=`<div class="win"><div class="trophy">${sentScore===sentQs.length?"🏆":"🧩"}</div>
    <div class="roundtag">نتيجتك في أكمل الجملة: ${sentScore} من ${sentQs.length}</div>
    <button class="btn" id="again">العب مجددًا 🧩</button>
@@ -756,8 +820,8 @@ function startReviewMatch(){
    if(a.c.pair===b.c.pair){
      later(()=>{a.el.classList.add("done");b.el.classList.add("done");speak(a.c.en);matched++;lock=false;
        const fb=document.getElementById("fb");fb.className="feedback good";
-       fb.textContent=matched===5?"أنهيت المراجعة! ذاكرتك قوية 🎉":`تطابق! ${a.c.en} (${matched} من 5)`;
-       if(matched===5)confetti();
+       fb.textContent=matched===5?"أنهيت المراجعة! ذاكرتك قوية 🎉 +10 XP":`تطابق! ${a.c.en} (${matched} من 5)`;
+       if(matched===5){confetti();completeActivity(10);}
      },450);
    }else{
      later(()=>{[a,b].forEach(x=>{x.el.classList.remove("open");x.el.innerHTML='<span class="q">؟</span>';});lock=false;},850);
@@ -779,6 +843,10 @@ function confetti(){
 }
 function winStage(){
  confetti();
+ const firstTime=!(save.xpStages&&save.xpStages[stageIdx]);
+ save.xpStages=save.xpStages||{};save.xpStages[stageIdx]=true;
+ const starsNow=mistakes<=2?3:mistakes<=6?2:1;
+ completeActivity(firstTime?20+(starsNow===3?10:0):5);
  const stars=mistakes<=2?3:mistakes<=6?2:1;
  if(stars>(save.stars[stageIdx]||0))save.stars[stageIdx]=stars;
  persist();
