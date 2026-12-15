@@ -2271,14 +2271,14 @@ function showMap(){
  <div class="map-fox-bubble" id="mapFoxBubble" hidden><img src="${ASSETS.happy}" alt=""><span></span></div>`;
  const mapSheet=document.getElementById("mapSheet");
  let mapSheetTrigger=null;
- const closeMapSheet=()=>{mapSheet.hidden=true;document.body.classList.remove("map-sheet-open");if(mapSheetTrigger&&mapSheetTrigger.isConnected)mapSheetTrigger.focus();};
+ const closeMapSheet=()=>{mapSheet.hidden=true;document.body.classList.remove("map-sheet-open");if(mapSheetTrigger&&mapSheetTrigger.isConnected){mapSheetTrigger.setAttribute("aria-expanded","false");mapSheetTrigger.focus();}};
  app.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.stage);if(b.dataset.locked==="1"){const bubble=document.getElementById("mapFoxBubble");bubble.querySelector("span").textContent="أكمل المرحلة السابقة بنجمتين لفتح هذه المرحلة!";bubble.hidden=false;clearTimeout(window.mapFoxBubbleTimer);window.mapFoxBubbleTimer=setTimeout(()=>bubble.hidden=true,3200);return;}
   const stage=STAGES[i];mapSheetTrigger=b;b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-expanded","true");document.getElementById("mapSheetTitle").textContent=stage.name;document.getElementById("mapSheetWords").innerHTML=stage.words.map(w=>`<div class="sheet-word"><span>${esc(w.emo||"")}</span><b>${esc(w.ar)}</b><small>${esc(w.en)}</small></div>`).join("");mapSheet.dataset.stage=String(i);mapSheet.hidden=false;document.body.classList.add("map-sheet-open");document.getElementById("mapSheetStart").focus();});
  app.querySelectorAll("[data-strengthen]").forEach(b=>b.onclick=()=>startStrengthen(Number(b.dataset.strengthen)));
  document.getElementById("mapSheetClose").onclick=closeMapSheet;
  mapSheet.addEventListener("click",e=>{if(e.target===mapSheet)closeMapSheet();});
  mapSheet.querySelector(".map-sheet").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();closeMapSheet();return;}if(e.key==="Tab"){const focusables=[...mapSheet.querySelectorAll("button:not([disabled]),a[href],[tabindex]:not([tabindex='-1'])")];if(!focusables.length)return;const first=focusables[0],last=focusables[focusables.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
- document.getElementById("mapSheetStart").onclick=()=>{const i=Number(mapSheet.dataset.stage);mapSheet.hidden=true;document.body.classList.remove("map-sheet-open");startStage(i);};
+ document.getElementById("mapSheetStart").onclick=()=>{const i=Number(mapSheet.dataset.stage);mapSheet.hidden=true;document.body.classList.remove("map-sheet-open");if(mapSheetTrigger)mapSheetTrigger.setAttribute("aria-expanded","false");startStage(i);};
  document.getElementById("mapHome").onclick=showHome;
  requestAnimationFrame(()=>{drawMapPath();window.scrollTo({top:0,left:0,behavior:"auto"});document.documentElement.scrollTop=0;document.body.scrollTop=0;});
 }
