@@ -2109,15 +2109,17 @@ function drawMapPath(){
  }
 }
 let mapLayoutObserver=null;
+const observedMapElements=new Set();
 function observeMapLayout(){
  if(!("ResizeObserver" in window))return;
  if(!mapLayoutObserver)mapLayoutObserver=new ResizeObserver(()=>scheduleMapPathDraw());
- document.querySelectorAll(".worldsec .map").forEach(map=>{
-  if(!map.dataset.routeObserved){
-   mapLayoutObserver.observe(map);
-   map.dataset.routeObserved="1";
-  }
- });
+ const liveMaps=new Set(document.querySelectorAll(".worldsec .map"));
+ for(const map of observedMapElements){
+  if(!liveMaps.has(map)){mapLayoutObserver.unobserve(map);observedMapElements.delete(map);}
+ }
+ for(const map of liveMaps){
+  if(!observedMapElements.has(map)){mapLayoutObserver.observe(map);observedMapElements.add(map);}
+ } 
 }
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>scheduleMapPathDraw());
 window.addEventListener("resize",scheduleMapPathDraw,{passive:true});
