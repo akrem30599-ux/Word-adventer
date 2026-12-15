@@ -1690,7 +1690,7 @@ function showHome(){
  if(streakAction)streakAction.onclick=()=>{
   const old=document.getElementById("freezeInfoOverlay");if(old)old.remove();
   const d=document.createElement("div");d.id="freezeInfoOverlay";d.className="overlay";
-  d.innerHTML='<div class="overlay-card freeze-info-card"><button class="freeze-close" type="button" aria-label="إغلاق">×</button><div class="freeze-info-icon">❄️</div><h2>تجميد السلسلة</h2><p>لديك <b>'+Number(save.freezes||0)+'</b> من وسائل التجميد. تحمي سلسلتك عند تفويت يوم تعلّم.</p><button class="btn" id="freezeGoShop">اذهب إلى المتجر</button></div>';
+  d.innerHTML='<div class="overlay-card freeze-info-card"><button class="freeze-close" type="button" aria-label="إغلاق">×</button><div class="freeze-info-icon"><svg class="stat-icon" aria-hidden="true"><use href="#i-ice"/></svg></div><h2>تجميد السلسلة</h2><p>لديك <b>'+Number(save.freezes||0)+'</b> من وسائل التجميد. تحمي سلسلتك عند تفويت يوم تعلّم.</p><button class="btn" id="freezeGoShop">اذهب إلى المتجر</button></div>';
   document.body.appendChild(d);
   d.querySelector(".freeze-close").onclick=()=>d.remove();
   d.onclick=e=>{if(e.target===d)d.remove();};
