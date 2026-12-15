@@ -1096,7 +1096,7 @@ function listenQ(){
  <p class="hintline">اضغط مكبر الصوت واستمع، ثم اختر الصورة</p>${replayHTML(w.en)}
  <div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}" data-ar="${esc(o.ar)}">${wordPic(o)}${esc(o.ar)}</button>`).join("")}</div>
  <div class="feedback" id="fb"></div>`;
- document.getElementById("spk").onclick=()=>speak(w.en);
+ document.getElementById("spk").onclick=()=>{foxReact("think","cheer",1200);speak(w.en);};
  later(()=>speak(w.en),350);
  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
    const fb=document.getElementById("fb");
