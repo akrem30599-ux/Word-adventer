@@ -1704,6 +1704,25 @@ body.map-screen #app .node .node-name{
  }
 }
 
+
+/* Map scroll fix: keep player stats in normal flow so they never cover the world banner. */
+body.map-screen .map-stats{
+ position:relative!important;
+ top:auto!important;
+ z-index:2;
+ margin:0 0 12px!important;
+ padding:3px 0 2px!important;
+ background:transparent!important;
+ backdrop-filter:none!important;
+}
+body.map-screen #app>.roundtag{position:relative;z-index:1}
+body.map-screen #app .worldsec{scroll-margin-top:12px}
+@media(max-width:380px){
+ body.map-screen .map-stats{gap:5px;margin-bottom:10px!important}
+ body.map-screen .map-stat{height:44px;gap:3px;padding-inline:2px;font-size:12px!important}
+ body.map-screen .map-stat svg{width:20px;height:20px}
+}
+
 </style>
 </head>
 <body>
