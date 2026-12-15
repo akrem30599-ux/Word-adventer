@@ -2110,7 +2110,7 @@ function stageIcon(i,locked){return `<span class="nodeicwrap${locked?" locked":"
 
 function drawMapPath(){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
- document.querySelectorAll(".worldsec").forEach(wrap=>{
+ document.querySelectorAll(".worldsec").forEach((wrap,worldIndex)=>{
   const nodes=[...wrap.querySelectorAll(".node")];if(nodes.length<2)return;
   const c=wrap.getBoundingClientRect();
   const pts=nodes.map(n=>{const r=n.getBoundingClientRect();
@@ -2126,14 +2126,15 @@ function drawMapPath(){
    wrap.prepend(svg);}
   const H=Math.max(wrap.clientHeight,wrap.scrollHeight);svg.setAttribute("viewBox",`0 0 ${wrap.clientWidth} ${H}`);
   svg.setAttribute("width",wrap.clientWidth);svg.setAttribute("height",H);svg.style.height=H+"px";
-  const donePts=pts.filter(p=>p.done);
+  let doneCount=0;while(doneCount<pts.length&&pts[doneCount].done)doneCount++;
+  const donePts=pts.slice(0,doneCount),gradientId=`road3d-${worldIndex}`;
   svg.innerHTML=
-   `<defs><linearGradient id="road3d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a35f"/><stop offset=".5" stop-color="#f2dfae"/><stop offset="1" stop-color="#c9a35f"/></linearGradient></defs>`+
+   `<defs><linearGradient id="${gradientId}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a35f"/><stop offset=".5" stop-color="#f2dfae"/><stop offset="1" stop-color="#c9a35f"/></linearGradient></defs>`+
    `<path d="${curve(pts)}" fill="none" stroke="rgba(120,85,30,.35)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,5)"/>`+
    `<path d="${curve(pts)}" fill="none" stroke="#a97e3f" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>`+
-   `<path d="${curve(pts)}" fill="none" stroke="url(#road3d)" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>`+
+   `<path d="${curve(pts)}" fill="none" stroke="url(#${gradientId})" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>`+
    `<path d="${curve(pts)}" fill="none" stroke="#fff6dd" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 16" opacity=".8"/>`+
-   (donePts.length>1?`<path d="${curve(donePts)}" fill="none" stroke="#ffc800" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>`:"");
+   (donePts.length>1?`<path d="${curve(donePts)}" fill="none" stroke="#55bd80" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" opacity=".72"/>`:"");
  });
  }));
 }
