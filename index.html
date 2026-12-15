@@ -867,6 +867,7 @@ function claimWeeklyReward(){
 }
 
 function showProfile(){
+ document.body.classList.remove("home-screen");
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  const log=save.activityLog||{};
  const days=[];for(let i=29;i>=0;i--){
