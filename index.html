@@ -2384,13 +2384,15 @@ function showHeartsEmpty(nextStage=null){
   <h2>نحتاج إلى قلب جديد ❤️</h2>
   <p>استرح قليلًا يا بطل! يعود قلب تلقائيًا كل ${CONFIG.HEART_REGEN_MIN} دقيقة.</p>
   <p class="heart-regeneration" id="heartRegenCountdown" role="timer">${homeHeartCountdownText()}</p>
+  <button class="btn" id="hRetry" disabled>انتظر عودة القلب ❤️</button>
   <button class="btn" id="hBuy" ${(save.gems||0)>=CONFIG.HEART_PRICE?"":"disabled"}>شراء قلب بـ 💎 ${CONFIG.HEART_PRICE}</button>
   <button class="btn ghost" id="hTrain">🏋️ تدرّب لتكسب قلبًا</button>
   <button class="btn ghost" id="hExit">العودة إلى الخريطة 🗺️</button>
  </div>`;
  document.body.appendChild(d);
  const countdown=document.getElementById("heartRegenCountdown");
- const heartTicker=setInterval(()=>{ensureHearts();if(countdown&&countdown.isConnected){countdown.textContent=save.hearts.count>0?"❤️ عاد قلب!":homeHeartCountdownText();if(save.hearts.count>0)clearInterval(heartTicker);}else clearInterval(heartTicker);},1000);
+ const heartTicker=setInterval(()=>{ensureHearts();if(countdown&&countdown.isConnected){countdown.textContent=save.hearts.count>0?"❤️ عاد قلب!":homeHeartCountdownText();if(save.hearts.count>0){const retry=document.getElementById("hRetry");if(retry){retry.disabled=false;retry.textContent="ابدأ المرحلة الآن ❤️";}clearInterval(heartTicker);}}else clearInterval(heartTicker);},1000);
+ document.getElementById("hRetry").onclick=()=>{if(save.hearts.count<1)return;clearInterval(heartTicker);d.remove();if(Number.isInteger(nextStage))startStage(nextStage);else showMap();};
  document.getElementById("hBuy").onclick=()=>{
    if((save.gems||0)<CONFIG.HEART_PRICE)return;
    save.gems-=CONFIG.HEART_PRICE;save.hearts.count=Math.min(CONFIG.MAX_HEARTS,save.hearts.count+1);persist();refreshHearts();clearInterval(heartTicker);d.remove();
