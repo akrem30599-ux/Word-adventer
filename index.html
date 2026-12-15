@@ -2494,13 +2494,27 @@ function missionDone(){const m=missionsToday();return m.answers>=10&&m.hard>=3&&
 function completeActivity(xp,kind){
  touchLearnDay();missionsToday().activities++;
  let award=xp||0;
+ const today=todayStr();
  if(kind&&award>0){
-  const today=todayStr();
   if(!save.xpDaily||save.xpDaily.date!==today)save.xpDaily={date:today,counts:{}};
   const n=save.xpDaily.counts[kind]||0;
   save.xpDaily.counts[kind]=n+1;
   if(n===1)award=Math.ceil(award/2);
   else if(n>=2)award=Math.min(award,2);
+ }
+ // One bonus heart per day for completing a learning activity (not for simply opening training).
+ if(kind&&kind!=="stage"&&save.heartTrainingRewardDate!==today){
+  ensureHearts();
+  if(save.hearts.count<CONFIG.MAX_HEARTS){
+   save.hearts.count++;
+   save.heartTrainingRewardDate=today;
+   save.hearts.lastRegen=Date.now();
+   const toast=document.createElement("div");
+   toast.textContent="🎉 أحسنت! ربحت قلبًا بالتدريب";
+   toast.style.cssText="position:fixed;z-index:1500;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:90%;padding:12px 16px;border-radius:16px;background:#e8fff0;color:#176b3c;font-weight:900;box-shadow:0 6px 22px #176b3c30;text-align:center";
+   document.body.appendChild(toast);setTimeout(()=>toast.remove(),3200);
+   refreshHearts();
+  }
  }
  persist();
  if(award)addXP(award);
