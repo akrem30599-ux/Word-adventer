@@ -630,6 +630,7 @@ function showProfile(){
  impFile.onchange=()=>{if(impFile.files[0])importProgress(impFile.files[0]);};
 }
 /* ---- Stories ---- */
+const STORY_DICT={fox:"ثعلب",sees:"يرى",a:"أداة نكرة",the:"الـ التعريف",is:"يكون",happy:"سعيد",loves:"يحب",they:"هم",play:"يلعبون",in:"في",i:"أنا",big:"كبير",we:"نحن",today:"اليوم"};
 const STORIES=[
  {title:"فوكس والقطة",emo:"🦊",sentences:[
    {en:"Fox sees a cat.",ar:"يرى فوكس قطة."},
@@ -661,7 +662,7 @@ function showStories(){
 function readStory(){
  const st=STORIES[storyIdx];
  const allWords=STAGES.flatMap(x=>x.words);
- const meaning=en=>{const w=allWords.find(x=>x.en.toLowerCase()===en.toLowerCase());return w?w.ar:"";};
+ const meaning=en=>{const w=allWords.find(x=>x.en.toLowerCase()===en.toLowerCase());return w?w.ar:(STORY_DICT[en.toLowerCase()]||"");};
  app.innerHTML=`<div class="roundtag">${st.emo} ${st.title}</div>
  ${st.sentences.map(sen=>`<div class="story-line" dir="ltr">${sen.en.split(" ").map(word=>{
    const clean=word.replace(/[^A-Za-z]/g,"");
@@ -681,7 +682,7 @@ function readStory(){
 function storyQuestion(){
  const st=STORIES[storyIdx];
  if(storyQ>=st.questions.length){
-  completeActivity(10,'story');
+  completeActivity(Math.round(CONFIG.STORY_XP*storyScore/Math.max(1,st.questions.length)),'story');
   app.innerHTML=`<div class="roundtag">📖 انتهت القصة</div>
   ${buddyHTML(`أجبت عن ${storyScore} من ${st.questions.length} أسئلة صحيحة 🦊`,"proud")}
   <button class="btn" id="again">قصص أخرى 📖</button>
