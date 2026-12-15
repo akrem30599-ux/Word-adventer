@@ -359,7 +359,8 @@ function speak(text,rate){
  }catch(e){}
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function wordPic(w,cls){const src=WORDIMG[w.en];return src?`<img class="${cls||"wordimg"}" src="${src}" alt="">`:`<span class="emo">${w.emo}</span>`;}
 let stageIdx=0,round=0,qIdx=0,mistakes=0,totalSteps=0,doneSteps=0,mistakeWords=new Set(),reviewQueue=[];
 let screenGen=0,inReview=false;
 function later(fn,ms){const g=screenGen;setTimeout(()=>{if(g===screenGen)fn();},ms);}
@@ -596,7 +597,9 @@ function showHeartsEmpty(){
 }
 
 function startStage(i){
- screenGen++;
+ screenGen++;inReview=false;inStage=true;combo=0;maxCombo=0;
+ ensureHearts();persist();
+ if(save.hearts.count===0){inStage=false;showHome();setTimeout(showHeartsEmpty,50);return;}
  stageIdx=i;round=0;qIdx=0;mistakes=0;doneSteps=0;mistakeWords=new Set();
  totalSteps=5+5+5; // 5 listen + 5 build + 5 matches
  nextRound();
