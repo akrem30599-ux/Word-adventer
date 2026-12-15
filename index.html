@@ -61,6 +61,28 @@ h1{margin:6px 0 2px;font-size:34px;text-align:center;color:var(--cyan);text-shad
 .wordslearned{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
 .wordslearned span{border:1px solid var(--line);border-radius:99px;padding:6px 12px;background:rgba(255,255,255,.05);font-weight:700}
 .hidden{display:none}
+.buddy{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.buddy .fox{font-size:54px;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.bubble{flex:1;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:16px;padding:11px 14px;font-weight:700;line-height:1.55}
+.world{margin:20px 0 6px;font-size:19px;font-weight:800;color:var(--gold);text-align:center}
+.map{position:relative;padding:8px 0 4px}
+.map::before{content:"";position:absolute;top:0;bottom:0;right:50%;border-right:4px dashed rgba(49,230,255,.35)}
+.node-row{display:flex;margin:14px 0;position:relative}
+.node-row.r{justify-content:flex-start;padding-right:12%}
+.node-row.l{justify-content:flex-end;padding-left:12%}
+.node{width:150px;border:2px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));color:var(--text);border-radius:20px;padding:12px 6px;font-size:17px;font-weight:800;cursor:pointer;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.node .emo{font-size:40px;display:block}
+.node .stars{color:var(--gold);display:block;font-size:15px;margin-top:3px}
+.node.done{border-color:var(--green)}
+.node.current{border-color:var(--cyan);box-shadow:0 0 22px rgba(49,230,255,.55);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.node:disabled{opacity:.42;cursor:not-allowed}
+.node .lockmsg{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-top:3px}
+.challenges{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.chal{border:2px solid var(--gold);background:rgba(255,210,63,.09);color:var(--text);border-radius:16px;padding:14px 8px;font-size:17px;font-weight:800;cursor:pointer}
+.chal:disabled{opacity:.4;cursor:not-allowed}
+.chal small{display:block;color:var(--muted);font-weight:700;margin-top:4px;font-size:13px}
 .confetti{position:fixed;top:-12px;width:10px;height:16px;border-radius:3px;z-index:50;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(108vh) rotate(720deg);opacity:.7}}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
@@ -108,14 +130,27 @@ const STAGES=[
   {ar:"طبيب",en:"Doctor",emo:"🧑‍⚕️"},{ar:"مزارع",en:"Farmer",emo:"🧑‍🌾"},{ar:"طبّاخ",en:"Cook",emo:"🧑‍🍳"},
   {ar:"شرطي",en:"Police",emo:"👮"},{ar:"فنّان",en:"Artist",emo:"🧑‍🎨"}]}
 ];
+const WORLDS=[{name:"🌿 عالم الاكتشاف",from:0,to:2},{name:"📖 عالم المعرفة",from:3,to:5},{name:"🌍 عالم الحياة",from:6,to:9}];
 const app=document.getElementById("app");
 let save={unlocked:1,stars:{}};
 try{const s=JSON.parse(localStorage.getItem("wordAdventure")||"null");if(s&&typeof s==="object")save=s;}catch(e){}
 function persist(){try{localStorage.setItem("wordAdventure",JSON.stringify(save));}catch(e){}}
-function speak(text){try{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+let enVoice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();enVoice=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}catch(e){}}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function speak(text){
+ try{
+  if(!("speechSynthesis" in window))return;
+  speechSynthesis.cancel();speechSynthesis.resume();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-US";u.rate=.85;u.pitch=1.05;
+  if(enVoice)u.voice=enVoice;
+  speechSynthesis.speak(u);
+ }catch(e){}
+}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
-let stageIdx=0,round=0,qIdx=0,mistakes=0,totalSteps=0,doneSteps=0;
+let stageIdx=0,round=0,qIdx=0,mistakes=0,totalSteps=0,doneSteps=0,mistakeWords=new Set(),reviewQueue=[];
 
 function progressHTML(label){
  const pct=totalSteps?Math.round(doneSteps/totalSteps*100):0;
@@ -124,27 +159,53 @@ function progressHTML(label){
 }
 function showHome(){
  const total=Object.values(save.stars).reduce((a,b)=>a+b,0);
- app.innerHTML=`<div class="roundtag">اختر مرحلة 👇 &nbsp;·&nbsp; نجومك: ⭐ ${total} من ${STAGES.length*3}</div>
- <p class="hintline">📚 كلمات تعلّمتها: ${Object.keys(save.stars).length*5} من ${STAGES.length*5} كلمة</p>
- <div class="stages">${STAGES.map((s,i)=>{
-   const locked=i>=save.unlocked,st=save.stars[i]||0;
-   return `<button class="stage" data-stage="${i}" ${locked?"disabled":""}>
-     <span class="emo">${locked?"🔒":s.emo}</span>${esc(s.name)}
-     <span class="stars">${"⭐".repeat(st)}${"☆".repeat(3-st)}</span></button>`;}).join("")}</div>
- <p class="hintline" style="margin-top:14px">أنهِ مرحلة لفتح التي بعدها. الكلمات الخمس نفسها تتكرر في الجولات الثلاث حتى تحفظها.</p>`;
+ const learned=Object.keys(save.stars).length*5;
+ const current=STAGES.findIndex((_,i)=>isUnlocked(i)&&(save.stars[i]||0)<2);
+ const msg=current===-1?"أنت بطل الكلمات! 🏆 أكملت كل المراحل بنجمتين أو أكثر. جرّب الاختبار المختلط!"
+   :`أهلًا! أنا <b>فوكس</b> 🦊 رفيقك في المغامرة.<br>مرحلتك التالية: <b>${esc(STAGES[current].name)}</b> ${STAGES[current].emo} — احصل على نجمتين ⭐⭐ لفتح ما بعدها!`;
+ let map="";
+ WORLDS.forEach(w=>{
+  map+=`<div class="world">${w.name}</div><div class="map">`;
+  for(let i=w.from;i<=w.to;i++){
+   const st=save.stars[i]||0,unlocked=isUnlocked(i);
+   map+=`<div class="node-row ${i%2?"l":"r"}">
+    <button class="node ${st>=2?"done":""} ${i===current?"current":""}" data-stage="${i}" ${unlocked?"":"disabled"}>
+     <span class="emo">${unlocked?STAGES[i].emo:"🔒"}</span>${esc(STAGES[i].name)}
+     <span class="stars">${"⭐".repeat(st)}${"☆".repeat(3-st)}</span>
+     ${unlocked?"":`<span class="lockmsg">تحتاج ⭐⭐ في المرحلة السابقة</span>`}
+    </button></div>`;
+  }
+  map+="</div>";
+ });
+ const anyDone=Object.keys(save.stars).length>0;
+ app.innerHTML=buddyHTML(msg)+`
+ <div class="roundtag">🗺️ خريطة المغامرة · نجومك ⭐ ${total} من ${STAGES.length*3}</div>
+ <p class="hintline">📚 كلمات تعلّمتها: ${learned} من ${STAGES.length*5} كلمة</p>
+ ${map}
+ <div class="challenges">
+  <button class="chal" id="mixed" ${anyDone?"":"disabled"}>🏆 اختبار مختلط<small>10 أسئلة دون إظهار الإجابة</small></button>
+  <button class="chal" id="reviewBtn" ${anyDone?"":"disabled"}>🃏 مراجعة كلماتي<small>مطابقة من مراحل أنجزتها</small></button>
+ </div>
+ <button class="btn ghost" id="soundTest">🔊 اختبر الصوت والنطق</button>`;
  app.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>startStage(+b.dataset.stage));
+ document.getElementById("soundTest").onclick=()=>speak("Hello! Let's learn English together!");
+ const mx=document.getElementById("mixed"); if(mx)mx.onclick=startMixed;
+ const rv=document.getElementById("reviewBtn"); if(rv)rv.onclick=startReviewMatch;
 }
 function startStage(i){
- stageIdx=i;round=0;qIdx=0;mistakes=0;doneSteps=0;
+ stageIdx=i;round=0;qIdx=0;mistakes=0;doneSteps=0;mistakeWords=new Set();
  totalSteps=5+5+5; // 5 listen + 5 build + 5 matches
  nextRound();
 }
 function words(){return STAGES[stageIdx].words;}
+function isUnlocked(i){return i===0||(save.stars[i-1]||0)>=2;}
+function buddyHTML(msg){return `<div class="buddy"><div class="fox">🦊</div><div class="bubble">${msg}</div></div>`;}
 function nextRound(){
  qIdx=0;
  if(round===0)listenQ();
  else if(round===1)buildQ();
  else if(round===2)memoryRound();
+ else if(round===3&&mistakeWords.size){reviewQueue=[...mistakeWords];reviewQ();}
  else winStage();
 }
 /* ---- Round 1: listen & choose ---- */
@@ -167,7 +228,7 @@ function listenQ(){
      fb.textContent=`أحسنت! ${w.ar} = ${w.en} 🎉`;speak(w.en);
      doneSteps++;qIdx++;setTimeout(listenQ,1100);
    }else{
-     b.classList.add("bad");b.disabled=true;mistakes++;
+     b.classList.add("bad");b.disabled=true;mistakes++;mistakeWords.add(w.en);
      fb.className="feedback bad";fb.textContent="ليست هذه، استمع مرة أخرى وحاول 💪";
    }
  });
@@ -199,7 +260,7 @@ function buildQ(){
        doneSteps++;qIdx++;setTimeout(buildQ,1100);
      }
    }else{
-     b.classList.add("bad");mistakes++;
+     b.classList.add("bad");mistakes++;mistakeWords.add(w.en);
      fb.className="feedback bad";fb.textContent="هذا الحرف ليس التالي، حاول مجددًا 💪";
      setTimeout(()=>b.classList.remove("bad"),400);
    }
@@ -237,7 +298,7 @@ function memoryRound(){
        if(matched===5){round=3;setTimeout(nextRound,1000);}
      },450);
    }else{
-     mistakes++;
+     mistakes++;mistakeWords.add(a.c.en);mistakeWords.add(b.c.en);
      setTimeout(()=>{
        [a,b].forEach(x=>{x.el.classList.remove("open");x.el.innerHTML='<span class="q">؟</span>';});
        lock=false;
@@ -245,6 +306,113 @@ function memoryRound(){
    }
  });
 }
+
+/* ---- Review mistakes ---- */
+function reviewQ(){
+ if(!reviewQueue.length){winStage();return;}
+ const en=reviewQueue[0];
+ const w=words().find(x=>x.en===en)||STAGES.flatMap(s=>s.words).find(x=>x.en===en);
+ const opts=shuffle([w,...shuffle(words().filter(x=>x!==w)).slice(0,2)]);
+ app.innerHTML=progressHTML(`مراجعة · بقي ${reviewQueue.length} ${reviewQueue.length===1?"كلمة":"كلمات"}`)+
+ buddyHTML(`لا بأس بالخطأ! 🦊 لنرسّخ هذه الكلمة معًا: <b>${esc(w.en)}</b> تعني <b>${esc(w.ar)}</b> ${w.emo}`)+`
+ <div class="roundtag">📚 مراجعة: ما معنى ${esc(w.en)}؟</div>
+ <button class="speaker" id="spk" aria-label="استمع إلى النطق مرة أخرى">🔊</button>
+ <p class="hintline">اضغط لإعادة الاستماع إلى النطق</p>
+ <div class="opts" style="grid-template-columns:1fr 1fr 1fr">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}"><span class="emo">${o.emo}</span>${esc(o.ar)}</button>`).join("")}</div>
+ <div class="feedback" id="fb"></div>`;
+ document.getElementById("spk").onclick=()=>speak(w.en);
+ setTimeout(()=>speak(w.en),300);
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+   const fb=document.getElementById("fb");
+   if(b.dataset.en===w.en){
+     b.classList.add("good");fb.className="feedback good";
+     fb.textContent=`أحسنت! ${w.en} = ${w.ar} 🎉`;speak(w.en);
+     reviewQueue.shift();setTimeout(reviewQ,1100);
+   }else{
+     b.classList.add("bad");b.disabled=true;
+     fb.className="feedback bad";fb.textContent=`تذكّر: ${w.en} تعني ${w.ar} ${w.emo} — حاول مجددًا`;
+   }
+ });
+}
+/* ---- Mixed test challenge ---- */
+let mixedQs=[],mixedIdx=0,mixedWrong=[];
+function completedWords(){
+ const idx=Object.keys(save.stars).map(Number);
+ const pool=(idx.length?idx:[0]).flatMap(i=>STAGES[i].words);
+ return pool;
+}
+function startMixed(){
+ mixedQs=shuffle(completedWords()).slice(0,10);
+ mixedIdx=0;mixedWrong=[];mixedQ();
+}
+function mixedQ(){
+ if(mixedIdx>=mixedQs.length){mixedEnd();return;}
+ const w=mixedQs[mixedIdx];
+ const pool=completedWords().filter(x=>x.en!==w.en);
+ const opts=shuffle([w,...shuffle(pool).slice(0,3)]);
+ app.innerHTML=`<div class="topbar"><span>🏆 اختبار مختلط · السؤال ${mixedIdx+1} من ${mixedQs.length}</span><span>دون إظهار الإجابة 🤫</span></div>
+ <div class="bar"><i style="width:${Math.round(mixedIdx/mixedQs.length*100)}%"></i></div>`+
+ buddyHTML(`ركّز يا بطل! 🦊 لن أخبرك إن كانت إجابتك صحيحة حتى نهاية الاختبار.`)+`
+ <div class="roundtag">🔊 استمع واختر الصورة الصحيحة</div>
+ <button class="speaker" id="spk" aria-label="استمع إلى الكلمة مرة أخرى">🔊</button>
+ <p class="hintline">اضغط لإعادة الاستماع</p>
+ <div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}"><span class="emo">${o.emo}</span>${esc(o.ar)}</button>`).join("")}</div>`;
+ document.getElementById("spk").onclick=()=>speak(w.en);
+ setTimeout(()=>speak(w.en),300);
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+   if(b.dataset.en!==w.en)mixedWrong.push(w);
+   mixedIdx++;mixedQ();
+ });
+}
+function mixedEnd(){
+ const score=mixedQs.length-mixedWrong.length;
+ if(score===mixedQs.length)confetti();
+ app.innerHTML=`<div class="win"><div class="trophy">${score===mixedQs.length?"🏆":score>=mixedQs.length*0.7?"🌟":"💪"}</div>
+ <div class="roundtag">نتيجتك في الاختبار المختلط: ${score} من ${mixedQs.length}</div>
+ ${mixedWrong.length?`<p>راجع هذه الكلمات:</p><div class="wordslearned">${mixedWrong.map(w=>`<span>${w.emo} ${esc(w.ar)} = ${esc(w.en)}</span>`).join("")}</div>`
+   :`<p>علامة كاملة! أنت تحفظ كلماتك جيدًا 🎉</p>`}
+ <button class="btn" id="again">اختبار جديد 🏆</button>
+ <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button></div>`;
+ document.getElementById("again").onclick=startMixed;
+ document.getElementById("home").onclick=showHome;
+}
+/* ---- Review match challenge ---- */
+function startReviewMatch(){
+ const picked=shuffle(completedWords()).slice(0,5);
+ const cards=shuffle(picked.flatMap((w,i)=>[
+   {pair:i,kind:"ar",label:w.ar,emo:w.emo,en:w.en},
+   {pair:i,kind:"en",label:w.en,emo:"",en:w.en}
+ ]));
+ let open=[],matched=0,lock=false;
+ app.innerHTML=`<div class="topbar"><span>🃏 مراجعة كلماتي</span><span>${matched} من 5</span></div>`+
+ buddyHTML(`طابق كلماتك القديمة حتى لا تنساها! 🦊`)+`
+ <div class="roundtag">🃏 طابق العربية مع الإنجليزية</div>
+ <div class="mem">${cards.map((c,i)=>`<button class="mcard ${c.kind}" data-i="${i}"><span class="q">؟</span></button>`).join("")}</div>
+ <div class="feedback" id="fb"></div>
+ <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
+ document.getElementById("home").onclick=showHome;
+ const els=app.querySelectorAll(".mcard");
+ els.forEach(el=>el.onclick=()=>{
+   if(lock||el.classList.contains("open")||el.classList.contains("done"))return;
+   const c=cards[+el.dataset.i];
+   el.classList.add("open");
+   el.innerHTML=(c.emo?`<span class="emo">${c.emo}</span>`:"")+`<span>${esc(c.label)}</span>`;
+   if(c.kind==="en")speak(c.en);
+   open.push({el,c});
+   if(open.length<2)return;
+   lock=true;const[a,b]=open;open=[];
+   if(a.c.pair===b.c.pair){
+     setTimeout(()=>{a.el.classList.add("done");b.el.classList.add("done");speak(a.c.en);matched++;lock=false;
+       const fb=document.getElementById("fb");fb.className="feedback good";
+       fb.textContent=matched===5?"أنهيت المراجعة! ذاكرتك قوية 🎉":`تطابق! ${a.c.en} (${matched} من 5)`;
+       if(matched===5)confetti();
+     },450);
+   }else{
+     setTimeout(()=>{[a,b].forEach(x=>{x.el.classList.remove("open");x.el.innerHTML='<span class="q">؟</span>';});lock=false;},850);
+   }
+ });
+}
+
 /* ---- Win ---- */
 function confetti(){
  const colors=["#31e6ff","#ff4fd8","#35e08a","#ffd23f","#ff5a6e"];
@@ -261,19 +429,23 @@ function winStage(){
  confetti();
  const stars=mistakes<=2?3:mistakes<=6?2:1;
  if(stars>(save.stars[stageIdx]||0))save.stars[stageIdx]=stars;
- if(stageIdx+2>save.unlocked&&stageIdx+1<STAGES.length)save.unlocked=stageIdx+2;
  persist();
  const last=stageIdx+1>=STAGES.length;
+ const passed=stars>=2;
  app.innerHTML=`<div class="win">
   <div class="trophy">🏆</div>
   <div class="roundtag">أنهيت مرحلة ${esc(STAGES[stageIdx].name)}!</div>
   <div class="bigstars">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>
   <p>تعلّمت 5 كلمات جديدة${mistakes?` · أخطاء: ${mistakes}`:" · دون أي خطأ! 🌟"}</p>
   <div class="wordslearned">${words().map(w=>`<span>${w.emo} ${esc(w.ar)} = ${esc(w.en)}</span>`).join("")}</div>
-  ${last?`<p>🎓 أكملت كل المراحل! أنت بطل الكلمات.</p>`:`<button class="btn" id="next">المرحلة التالية: ${esc(STAGES[stageIdx+1].name)} ${STAGES[stageIdx+1].emo}</button>`}
-  <button class="btn ghost" id="home">عودة إلى المراحل</button></div>`;
+  ${last&&passed?`<p>🎓 أكملت كل المراحل! أنت بطل الكلمات.</p>`
+    :passed?`<button class="btn" id="next">المرحلة التالية: ${esc(STAGES[stageIdx+1].name)} ${STAGES[stageIdx+1].emo}</button>`
+    :`<p>🦊 فوكس: تحتاج <b>نجمتين ⭐⭐</b> على الأقل لفتح المرحلة التالية. العب مرة أخرى وستنجح!</p><button class="btn" id="retry">العب المرحلة مجددًا 🔁</button>`}
+  <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button></div>`;
  const nx=document.getElementById("next");
  if(nx)nx.onclick=()=>startStage(stageIdx+1);
+ const rt=document.getElementById("retry");
+ if(rt)rt.onclick=()=>startStage(stageIdx);
  document.getElementById("home").onclick=showHome;
 }
 showHome();
