@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مغامرة الكلمات | Word Adventure</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#101735">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="description" content="لعبة تعليمية بسيطة لتعلّم كلمات إنجليزية: استمع واختر، ابنِ الكلمة، وطابق البطاقات.">
 <style>
 :root{--bg:#070b1f;--panel:#101735;--panel2:#171f47;--text:#f4f7ff;--muted:#aeb9e8;--cyan:#31e6ff;--pink:#ff4fd8;--green:#35e08a;--gold:#ffd23f;--red:#ff5a6e;--line:#2b3a7d}
@@ -90,6 +93,18 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .missions h3{margin:0 0 10px;text-align:center}
 .mission{margin:10px 0;font-weight:700}
 .mission .bar{margin:5px 0 0}
+.foxwrap{position:relative;display:inline-block}
+.foxwrap .acc{position:absolute;top:-16px;right:50%;transform:translateX(50%);font-size:30px}
+.shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shopitem{border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center;background:rgba(255,255,255,.04)}
+.shopitem .ic{font-size:44px;display:block}
+.shopitem b{display:block;margin:6px 0}
+.shopitem button{border:none;border-radius:99px;padding:9px 16px;font-weight:800;cursor:pointer;background:linear-gradient(90deg,var(--gold),#ffb03a);color:#3a2700}
+.shopitem button:disabled{opacity:.45;cursor:not-allowed}
+.shopitem.equipped{border-color:var(--green)}
+.worldsec{border-radius:20px;padding:6px 10px 12px;margin:14px 0;border:1px solid var(--line)}
+.timerbar{height:12px;background:#0a1030;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.timerbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .2s linear}
 .buddy{display:flex;gap:12px;align-items:center;margin-bottom:16px}
 .buddy .fox{font-size:54px;animation:bob 2.2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-7px)}}
@@ -263,7 +278,7 @@ function showHome(){
  const msg=current===-1?"أنت بطل الكلمات! 🏆 أكملت كل المراحل بنجمتين أو أكثر. جرّب الاختبار المختلط!"
    :`أهلًا! أنا <b>فوكس</b> 🦊 رفيقك في المغامرة.<br>مرحلتك التالية: <b>${esc(STAGES[current].name)}</b> ${STAGES[current].emo} — احصل على نجمتين ⭐⭐ لفتح ما بعدها!`;
  let map="";
- WORLDS.forEach(w=>{
+ WORLDS.forEach((w,wi)=>{
   const tier=TIERS.find(t=>t.from===w.from);
   if(tier){
    const locked=!tierUnlocked(tierOf(w.from));
@@ -273,7 +288,9 @@ function showHome(){
   }
   const wTotal=w.to-w.from+1;
   const wDone=STAGES.slice(w.from,w.to+1).filter((_,k)=>(save.stars[w.from+k]||0)>=2).length;
-  map+=`<div class="world">${w.name} · إتقان ${Math.round(wDone/wTotal*100)}%</div><div class="map">`;
+  const hues=[150,210,280,20,190,320,45];
+  map+=`<div class="worldsec" style="background:linear-gradient(180deg,hsla(${hues[wi%hues.length]},80%,55%,.14),transparent)">
+  <div class="world">${w.name} · إتقان ${Math.round(wDone/wTotal*100)}%</div><div class="map">`;
   for(let i=w.from;i<=w.to;i++){
    const st=save.stars[i]||0,unlocked=isUnlocked(i);
    map+=`<div class="node-row ${i%2?"l":"r"}">
@@ -283,7 +300,7 @@ function showHome(){
      ${unlocked?"":`<span class="lockmsg">${i===TIERS[tierOf(i)].from?"أنهِ المستوى السابق أو اجتز اختبار تحديد المستوى":"تحتاج ⭐⭐ في المرحلة السابقة"}</span>`}
     </button></div>`;
   }
-  map+="</div>";
+  map+="</div></div>";
  });
  const anyDone=Object.keys(save.stars).length>0;
  app.innerHTML=buddyHTML(msg)+`
@@ -315,6 +332,8 @@ function showHome(){
   <button class="chal" id="sentenceBtn" ${anyDone?"":"disabled"}>🧩 أكمل الجملة<small>اختر الكلمة المناسبة</small></button>
   <button class="chal" id="dailyBtn" ${anyDone?"":"disabled"}>📅 التحدي اليومي<small>${dailyLabel()}</small></button>
   <button class="chal" id="achBtn">🏅 الإنجازات<small>${achievements().filter(a=>a.done).length} من ${achievements().length} محققة</small></button>
+  <button class="chal" id="speedBtn" ${anyDone?"":"disabled"}>⚡ تحدي السرعة<small>30 ثانية · أكبر عدد إجابات</small></button>
+  <button class="chal" id="shopBtn">🛍️ متجر فوكس<small>جواهرك 💎 ${save.gems||0}</small></button>
  </div>
  <button class="btn ghost" id="soundTest">🔊 اختبر الصوت والنطق</button>`;
  app.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>startStage(+b.dataset.stage));
@@ -327,6 +346,8 @@ function showHome(){
  const sb=document.getElementById("sentenceBtn"); if(sb)sb.onclick=startSentence;
  const db=document.getElementById("dailyBtn"); if(db)db.onclick=startDaily;
  document.getElementById("achBtn").onclick=showAchievements;
+ const spd=document.getElementById("speedBtn"); if(spd)spd.onclick=startSpeed;
+ document.getElementById("shopBtn").onclick=showShop;
  const cl=document.getElementById("claimMissions");
  if(cl)cl.onclick=()=>{const m=missionsToday();if(missionDone()&&!m.claimed){m.claimed=true;save.gems=(save.gems||0)+30;persist();confetti();showHome();}};
  app.querySelectorAll("[data-tiertest]").forEach(b=>b.onclick=()=>startTierTest(+b.dataset.tiertest));
@@ -392,7 +413,9 @@ function completeActivity(xp){
  touchLearnDay();missionsToday().activities++;persist();
  if(xp)addXP(xp);
 }
-function buddyHTML(msg){return `<div class="buddy"><div class="fox">🦊</div><div class="bubble">${msg}</div></div>`;}
+function foxHTML(){const acc=save.shop&&save.shop.equipped?SHOP.find(x=>x.id===save.shop.equipped):null;
+ return `<span class="foxwrap"><span class="fox">🦊</span>${acc?`<span class="acc">${acc.ic}</span>`:""}</span>`;}
+function buddyHTML(msg){return `<div class="buddy"><div>${foxHTML()}</div><div class="bubble">${msg}</div></div>`;}
 function nextRound(){
  qIdx=0;
  if(round===0)listenQ();
@@ -764,6 +787,86 @@ function showAchievements(){
  document.getElementById("home").onclick=showHome;
 }
 
+
+/* ---- Fox shop & speed challenge ---- */
+const SHOP=[
+ {id:"cap",ic:"🧢",name:"قبعة رياضية",price:30},
+ {id:"scarf",ic:"🧣",name:"وشاح المغامرات",price:35},
+ {id:"glasses",ic:"🕶️",name:"نظارة شمسية",price:40},
+ {id:"phones",ic:"🎧",name:"سماعات الموسيقى",price:45},
+ {id:"hat",ic:"🎩",name:"قبعة الساحر",price:50},
+ {id:"bag",ic:"🎒",name:"حقيبة المغامرات",price:60},
+ {id:"halo",ic:"🌟",name:"هالة النجوم",price:100},
+ {id:"crown",ic:"👑",name:"تاج أسطورة فوكس",price:150}
+];
+function showShop(){
+ screenGen++;
+ save.shop=save.shop||{owned:[],equipped:null};
+ app.innerHTML=`<div class="roundtag">🛍️ متجر فوكس · جواهرك 💎 ${save.gems||0}</div>`+
+ buddyHTML("اختر لي إكسسوارًا جديدًا! 🦊 الجواهر تُكسب من المهام اليومية والتعلّم، لا بالدفع.")+
+ `<div class="shopgrid">${SHOP.map(item=>{
+   const owned=save.shop.owned.includes(item.id);
+   const equipped=save.shop.equipped===item.id;
+   return `<div class="shopitem ${equipped?"equipped":""}"><span class="ic">${item.ic}</span><b>${item.name}</b>
+   ${equipped?`<button disabled>يلبسه فوكس الآن ✓</button>`
+     :owned?`<button data-equip="${item.id}">البسه لفوكس</button>`
+     :`<button data-buy="${item.id}" ${(save.gems||0)>=item.price?"":"disabled"}>اشترِ بـ 💎 ${item.price}</button>`}
+   </div>`;}).join("")}</div>
+ <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
+ document.getElementById("home").onclick=showHome;
+ app.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{
+   const item=SHOP.find(x=>x.id===b.dataset.buy);
+   if((save.gems||0)<item.price)return;
+   save.gems-=item.price;save.shop.owned.push(item.id);save.shop.equipped=item.id;
+   persist();confetti();showShop();
+ });
+ app.querySelectorAll("[data-equip]").forEach(b=>b.onclick=()=>{
+   save.shop.equipped=b.dataset.equip;persist();showShop();
+ });
+}
+let speedScore=0,speedEnd=0,speedTimer=null;
+function startSpeed(){
+ screenGen++;speedScore=0;speedEnd=Date.now()+30000;
+ speedQ();
+}
+function speedQ(){
+ const left=Math.max(0,speedEnd-Date.now());
+ if(left<=0){speedDone();return;}
+ const pool=completedWords();
+ const w=pool[Math.floor(Math.random()*pool.length)];
+ const opts=shuffle([w,...shuffle(pool.filter(x=>x.en!==w.en)).slice(0,3)]);
+ app.innerHTML=`<div class="topbar"><span>⚡ تحدي السرعة · النقاط: ${speedScore}</span><span>⏱️ ${Math.ceil(left/1000)} ث</span></div>
+ <div class="timerbar"><i style="width:${Math.round(left/300)}%"></i></div>
+ <div class="roundtag">🔊 استمع واختر بسرعة!</div>
+ <button class="speaker" id="spk" aria-label="استمع إلى الكلمة">🔊</button>
+ <div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}"><span class="emo">${o.emo}</span>${esc(o.ar)}</button>`).join("")}</div>`;
+ document.getElementById("spk").onclick=()=>speak(w.en,0.9);
+ speak(w.en,0.9);
+ let done=false;
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+   if(done)return;done=true;
+   const ok=b.dataset.en===w.en;
+   recordWord(w.en,ok);
+   if(ok)speedScore++;
+   b.classList.add(ok?"good":"bad");
+   later(speedQ,280);
+ });
+ clearTimeout(speedTimer);
+ speedTimer=setTimeout(()=>{if(Date.now()>=speedEnd)speedDone();},left+50);
+}
+function speedDone(){
+ clearTimeout(speedTimer);screenGen++;
+ completeActivity(speedScore);
+ if(speedScore>=10)confetti();
+ app.innerHTML=`<div class="win"><div class="trophy">${speedScore>=10?"⚡":"💪"}</div>
+ <div class="roundtag">انتهى الوقت! أجبت عن ${speedScore} ${speedScore===1?"كلمة":"كلمات"} صحيحة</div>
+ <p>حصلت على ✨ ${speedScore} XP</p>
+ <button class="btn" id="again">تحدٍّ جديد ⚡</button>
+ <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button></div>`;
+ document.getElementById("again").onclick=startSpeed;
+ document.getElementById("home").onclick=showHome;
+}
+
 /* ---- Placement & tier tests ---- */
 function startPlacement(){
  const pool=[...shuffle(STAGES.slice(0,3).flatMap(x=>x.words)).slice(0,4),
@@ -869,6 +972,7 @@ function winStage(){
  document.getElementById("home").onclick=showHome;
 }
 showHome();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 </script>
 </body>
 </html>
