@@ -1109,6 +1109,7 @@ body.in-stage #app .feedback{margin-top:5px!important;padding:6px 8px!important;
 }
 
 </style>
+<script defer src="assets/lottie_light.min.js"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="ui-icon-sprite" aria-hidden="true" focusable="false">
@@ -1986,6 +1987,27 @@ function completeActivity(xp,kind){
  if(award)addXP(award);
  return award;
 }
+
+/* Fox Lottie module (Step 1-2): animated mascot with static fallback */
+const FOX_LOTTIE={idle:"assets/fox/idle.json",happy:"assets/fox/happy.json",sad:"assets/fox/sad.json",celebrate:"assets/fox/celebrate.json",think:"assets/fox/think.json"};
+let foxAnim=null,foxTapAt=0;
+const foxReduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function foxPlay(state){
+ const box=document.querySelector(".fox-lottie");
+ if(!box||!window.lottie||foxReduced())return false;
+ try{
+  if(foxAnim){foxAnim.destroy();foxAnim=null;}
+  box.innerHTML="";
+  foxAnim=lottie.loadAnimation({container:box,renderer:"svg",loop:state==="idle",autoplay:true,path:FOX_LOTTIE[state]||FOX_LOTTIE.idle});
+  if(state!=="idle")foxAnim.addEventListener("complete",()=>foxPlay("idle"));
+  return true;
+ }catch(e){return false;}
+}
+document.addEventListener("visibilitychange",()=>{
+ if(!foxAnim)return;
+ document.hidden?foxAnim.pause():foxAnim.play();
+});
+
 function foxHTML(mood){
  const acc=save.shop&&save.shop.equipped?SHOP.find(x=>x.id===save.shop.equipped):null;
  const key=ASSETS[mood]?mood:"happy";
