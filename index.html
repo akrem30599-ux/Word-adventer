@@ -105,6 +105,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .worldsec{border-radius:20px;padding:6px 10px 12px;margin:14px 0;border:1px solid var(--line)}
 .timerbar{height:12px;background:#0a1030;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
 .timerbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .2s linear}
+.bottomnav{position:fixed;bottom:0;right:0;left:0;background:rgba(13,18,48,.96);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:60;backdrop-filter:blur(8px)}
+.bottomnav button{background:none;border:none;color:var(--muted);font:inherit;font-weight:800;font-size:13px;cursor:pointer;padding:4px 10px;border-radius:12px}
+.bottomnav button .ic{display:block;font-size:24px}
+.bottomnav button:active{color:var(--cyan)}
+body{padding-bottom:86px}
+.mood{font-size:22px;margin-inline-start:4px}
 .buddy{display:flex;gap:12px;align-items:center;margin-bottom:16px}
 .buddy .fox{font-size:54px;animation:bob 2.2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-7px)}}
@@ -148,6 +154,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
   <div id="app" class="card" aria-live="polite"></div>
   <footer>كل مرحلة فيها 3 جولات: 🔊 استمع واختر · 🔤 ابنِ الكلمة · 🃏 طابق البطاقات</footer>
 </div>
+<nav class="bottomnav" aria-label="التنقل الرئيسي">
+ <button id="navHome"><span class="ic">🗺️</span>الخريطة</button>
+ <button id="navTrain"><span class="ic">🏋️</span>التدريب</button>
+ <button id="navBook"><span class="ic">📒</span>الدفتر</button>
+ <button id="navShop"><span class="ic">🛍️</span>المتجر</button>
+</nav>
 <script>
 "use strict";
 const STAGES=[
@@ -321,7 +333,7 @@ function showHome(){
  });
  const anyDone=Object.keys(save.stars).length>0;
  app.innerHTML=buddyHTML(msg)+`
- <div class="topstats"><span>⭐ ${total}</span><span>💎 ${save.gems||0}</span><span>🔥 ${save.learnStreak?save.learnStreak.count:0} يوم</span><span>✨ ${levelInfo().xp} XP</span></div>
+ <div class="topstats"><span>⭐ ${total}</span><span>💎 ${save.gems||0}</span><span>🔥 ${save.learnStreak?save.learnStreak.count:0} يوم</span><span>🧊 ${save.freezes||0}</span><span>✨ ${levelInfo().xp} XP</span></div>
  <div class="xpwrap"><div class="lvl">${levelInfo().cur.name}${levelInfo().next?` · التالي: ${levelInfo().next.name} عند ${levelInfo().next.xp} XP`:" · أعلى مستوى!"}</div>
  <div class="bar"><i style="width:${levelInfo().pct}%"></i></div></div>
  <div class="missions"><h3>🎯 مهام فوكس اليومية</h3>
@@ -416,8 +428,15 @@ function touchLearnDay(){
  const today=todayStr();
  if(save.learnStreak&&save.learnStreak.date===today)return;
  const y=new Date(Date.now()-864e5).toLocaleDateString("en-CA");
- const count=save.learnStreak&&save.learnStreak.date===y?(save.learnStreak.count||1)+1:1;
- save.learnStreak={date:today,count};persist();
+ const y2=new Date(Date.now()-2*864e5).toLocaleDateString("en-CA");
+ let count=1;
+ if(save.learnStreak&&save.learnStreak.date===y)count=(save.learnStreak.count||1)+1;
+ else if(save.learnStreak&&save.learnStreak.date===y2&&(save.freezes||0)>0){
+   save.freezes--;count=(save.learnStreak.count||1)+1; // freeze saved the streak
+ }
+ save.learnStreak={date:today,count};
+ if(count>0&&count%7===0)save.freezes=(save.freezes||0)+1; // earn a freeze every 7 days
+ persist();
 }
 function missionsToday(){
  const today=todayStr();
@@ -443,7 +462,10 @@ function completeActivity(xp,kind){
 }
 function foxHTML(){const acc=save.shop&&save.shop.equipped?SHOP.find(x=>x.id===save.shop.equipped):null;
  return `<span class="foxwrap"><span class="fox">🦊</span>${acc?`<span class="acc">${acc.ic}</span>`:""}</span>`;}
-function buddyHTML(msg){return `<div class="buddy"><div>${foxHTML()}</div><div class="bubble">${msg}</div></div>`;}
+function buddyHTML(msg,mood){
+ const moods={happy:"🎉",cheer:"💪",sad:"🥺",think:"🤔",proud:"🏆"};
+ return `<div class="buddy"><div>${foxHTML()}</div><div class="bubble">${mood&&moods[mood]?`<span class="mood">${moods[mood]}</span>`:""}${msg}</div></div>`;
+}
 function nextRound(){
  qIdx=0;
  if(round===0)listenQ();
@@ -825,7 +847,7 @@ function showAchievements(){
  screenGen++;inReview=false;
  const list=achievements();
  app.innerHTML=`<div class="roundtag">🏅 إنجازاتي · ${list.filter(a=>a.done).length} من ${list.length}</div>`+
- buddyHTML("كل إنجاز خطوة في مغامرتك 🦊 واصل اللعب لفتحها كلها!")+
+ buddyHTML("كل إنجاز خطوة في مغامرتك 🦊 واصل اللعب لفتحها كلها!","proud")+
  list.map(a=>`<div class="ach ${a.done?"":"locked"}"><span class="ic">${a.done?a.ic:"🔒"}</span>
   <span><b>${a.name}</b><small>${a.desc}</small></span></div>`).join("")+
  `<button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
@@ -842,18 +864,20 @@ const SHOP=[
  {id:"hat",ic:"🎩",name:"قبعة الساحر",price:50},
  {id:"bag",ic:"🎒",name:"حقيبة المغامرات",price:60},
  {id:"halo",ic:"🌟",name:"هالة النجوم",price:100},
- {id:"crown",ic:"👑",name:"تاج أسطورة فوكس",price:150}
+ {id:"crown",ic:"👑",name:"تاج أسطورة فوكس",price:150},
+ {id:"freeze",ic:"🧊",name:"حماية السلسلة (يوم واحد)",price:40,consumable:true}
 ];
 function showShop(){
  screenGen++;inReview=false;
  save.shop=save.shop||{owned:[],equipped:null};
  app.innerHTML=`<div class="roundtag">🛍️ متجر فوكس · جواهرك 💎 ${save.gems||0}</div>`+
- buddyHTML("اختر لي إكسسوارًا جديدًا! 🦊 الجواهر تُكسب من المهام اليومية والتعلّم، لا بالدفع.")+
+ buddyHTML("اختر لي إكسسوارًا جديدًا! 🦊 الجواهر تُكسب من المهام اليومية والتعلّم، لا بالدفع.","happy")+
  `<div class="shopgrid">${SHOP.map(item=>{
    const owned=save.shop.owned.includes(item.id);
    const equipped=save.shop.equipped===item.id;
    return `<div class="shopitem ${equipped?"equipped":""}"><span class="ic">${item.ic}</span><b>${item.name}</b>
-   ${equipped?`<button disabled>يلبسه فوكس الآن ✓</button>`
+   ${item.consumable?`<button data-buy="${item.id}" ${(save.gems||0)>=item.price?"":"disabled"}>اشترِ بـ 💎 ${item.price} · عندك ${save.freezes||0} 🧊</button>`
+     :equipped?`<button disabled>يلبسه فوكس الآن ✓</button>`
      :owned?`<button data-equip="${item.id}">البسه لفوكس</button>`
      :`<button data-buy="${item.id}" ${(save.gems||0)>=item.price?"":"disabled"}>اشترِ بـ 💎 ${item.price}</button>`}
    </div>`;}).join("")}</div>
@@ -862,7 +886,9 @@ function showShop(){
  app.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{
    const item=SHOP.find(x=>x.id===b.dataset.buy);
    if((save.gems||0)<item.price)return;
-   save.gems-=item.price;save.shop.owned.push(item.id);save.shop.equipped=item.id;
+   save.gems-=item.price;
+   if(item.consumable)save.freezes=(save.freezes||0)+1;
+   else{save.shop.owned.push(item.id);save.shop.equipped=item.id;}
    persist();confetti();showShop();
  });
  app.querySelectorAll("[data-equip]").forEach(b=>b.onclick=()=>{
@@ -912,6 +938,28 @@ function speedDone(){
  document.getElementById("home").onclick=showHome;
 }
 
+
+/* ---- Training hub ---- */
+function showTraining(){
+ screenGen++;inReview=false;
+ const anyDone=Object.keys(save.stars).length>0;
+ app.innerHTML=`<div class="roundtag">🏋️ مركز التدريب</div>`+
+ buddyHTML(anyDone?"اختر تدريبك اليوم 🦊 كل تدريب يقوّي كلماتك الضعيفة أولًا 🧠":"أنهِ أول مرحلة على الخريطة لتفتح التدريبات 🦊","cheer")+
+ `<div class="challenges">
+  <button class="chal" id="tMixed" ${anyDone?"":"disabled"}>🏆 اختبار مختلط<small>10 أسئلة ذكية</small></button>
+  <button class="chal" id="tReview" ${anyDone?"":"disabled"}>🃏 مراجعة كلماتي<small>مطابقة البطاقات</small></button>
+  <button class="chal" id="tWrite" ${anyDone?"":"disabled"}>✍️ اسمع واكتب<small>اكتب الكلمة بنفسك</small></button>
+  <button class="chal" id="tSentence" ${anyDone?"":"disabled"}>🧩 أكمل الجملة<small>استعمل الكلمة في جملة</small></button>
+  <button class="chal" id="tSpeed" ${anyDone?"":"disabled"}>⚡ تحدي السرعة<small>30 ثانية</small></button>
+  <button class="chal" id="tDaily" ${anyDone?"":"disabled"}>📅 التحدي اليومي<small>${dailyLabel()}</small></button>
+ </div>
+ <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
+ document.getElementById("home").onclick=showHome;
+ const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn;};
+ bind("tMixed",startMixed);bind("tReview",startReviewMatch);bind("tWrite",startListenWrite);
+ bind("tSentence",startSentence);bind("tSpeed",startSpeed);bind("tDaily",startDaily);
+}
+
 /* ---- Placement & tier tests ---- */
 function startPlacement(){
  const pool=[...shuffle(STAGES.slice(0,3).flatMap(x=>x.words)).slice(0,4),
@@ -949,7 +997,7 @@ function startReviewMatch(){
  ]));
  let open=[],matched=0,lock=false;
  app.innerHTML=`<div class="topbar"><span>🃏 مراجعة كلماتي</span><span>${matched} من 5</span></div>`+
- buddyHTML(`طابق كلماتك القديمة حتى لا تنساها! 🦊`)+`
+ buddyHTML(`طابق كلماتك القديمة حتى لا تنساها! 🦊`,"cheer")+`
  <div class="roundtag">🃏 طابق العربية مع الإنجليزية</div>
  <div class="mem">${cards.map((c,i)=>`<button class="mcard ${c.kind}" data-i="${i}"><span class="q">؟</span></button>`).join("")}</div>
  <div class="feedback" id="fb"></div>
@@ -1016,6 +1064,10 @@ function winStage(){
  if(rt)rt.onclick=()=>startStage(stageIdx);
  document.getElementById("home").onclick=showHome;
 }
+document.getElementById("navHome").onclick=showHome;
+document.getElementById("navTrain").onclick=showTraining;
+document.getElementById("navBook").onclick=showNotebook;
+document.getElementById("navShop").onclick=showShop;
 showHome();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 </script>
