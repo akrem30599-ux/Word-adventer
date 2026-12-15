@@ -2142,7 +2142,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>drawMapPat
 window.addEventListener("resize",()=>drawMapPath());
 
 function showHome(){
- setTimeout(()=>{drawMapPath();const cur=document.querySelector(".node.current");if(cur)cur.scrollIntoView({block:"center",behavior:"smooth"});const today=todayStr();
+ setTimeout(()=>{drawMapPath();window.scrollTo({top:0,left:0,behavior:"auto"});document.documentElement.scrollTop=0;document.body.scrollTop=0;const today=todayStr();
   if(save.lastGreetDay!==today){save.lastGreetDay=today;persist();foxPlay("happy");}
   else foxPlay("idle");},600);
  setActiveNav("navHome");
