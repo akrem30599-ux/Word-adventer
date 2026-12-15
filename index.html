@@ -295,6 +295,17 @@ button:focus-visible,.opt:focus-visible{outline:3px solid var(--secondary);outli
 .card,.missions,.shopitem{border-radius:var(--radius-lg);box-shadow:var(--shadow-card)}
 .bottomnav{padding-bottom:env(safe-area-inset-bottom);z-index:var(--z-nav)}
 @media (prefers-reduced-motion: reduce){.btn,.opt,button{transition:none}}
+
+/* Step 3a: home & map polish */
+.goal{font-size:18px;font-weight:800;color:var(--text-main);background:var(--surface);border:2px solid var(--border);border-radius:var(--radius-lg);padding:var(--sp-3) var(--sp-4);margin:var(--sp-3) 0}
+.topstats{display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center}
+.roundtag{font-size:17px;font-weight:800;color:var(--text-main);margin:var(--sp-3) 0}
+.node{transition:transform var(--dur)}
+.node:active{transform:scale(.94)}
+.buddy{gap:var(--sp-3)}
+.bubble{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius-lg);padding:var(--sp-3) var(--sp-4);font-size:16px;line-height:1.6}
+.missions p{line-height:1.7}
+@media (min-width:700px){#app{max-width:640px;margin-inline:auto}}
 </style>
 </head>
 <body>
