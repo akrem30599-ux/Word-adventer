@@ -1053,6 +1053,28 @@ body.home-screen .home-map-link{min-height:38px!important;margin-top:0!important
  body.home-screen .home-stats .stat-chip .stat-icon{width:19px!important;height:19px!important;flex-basis:19px}
 }
 
+
+/* Final stat row correction: exactly four equal, non-spanning columns */
+body.home-screen .home-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;align-items:start!important}
+body.home-screen .home-stats>*{grid-column:auto!important;width:100%!important;min-width:0!important;box-sizing:border-box}
+body.home-screen .home-stats .stat-chip{height:46px!important;min-height:46px!important;max-height:46px!important;padding:3px 2px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:4px!important;white-space:nowrap!important;overflow:hidden}
+body.home-screen .home-stats .stat-chip .stat-icon{width:21px!important;height:21px!important;flex:0 0 21px!important}
+body.home-screen .home-stats .stat-streak{grid-column:auto!important;background:linear-gradient(180deg,#fff,#f3f6fa)!important;color:#34445a!important;border:1px solid #dce4ed!important}
+body.home-screen .home-stats .heart-stat-wrap{display:block!important;min-width:0!important}
+body.home-screen .home-stats .home-heart-stat{height:46px!important;min-height:46px!important;max-height:46px!important;flex-direction:column!important;gap:1px!important;padding:2px!important}
+body.home-screen .home-stats .home-heart-stat .heart-main{display:flex;align-items:center;justify-content:center;gap:4px;line-height:1}
+body.home-screen .home-stats .home-heart-stat .home-heart-timer{display:block;min-height:0!important;margin:0;font-size:10px!important;line-height:1!important;letter-spacing:.3px;font-variant-numeric:tabular-nums;color:#a34a55!important}
+body.home-screen .home-stats .home-heart-stat .home-heart-timer[hidden]{display:none!important}
+body.home-screen .home-stats .home-heart-stat.empty .home-heart-timer{color:#fff!important}
+body.home-screen .home-stats .home-heart-stat .stat-icon{width:19px!important;height:19px!important;flex-basis:19px!important}
+.freeze-info-card .freeze-info-icon svg{width:42px;height:42px;filter:drop-shadow(0 3px 2px #b7c5d7)}
+@media(max-width:370px){
+ body.home-screen .home-stats{gap:5px!important}
+ body.home-screen .home-stats .stat-chip{font-size:10px!important}
+ body.home-screen .home-stats .stat-chip .stat-icon{width:18px!important;height:18px!important;flex-basis:18px!important}
+ body.home-screen .home-stats .home-heart-stat .home-heart-timer{font-size:9px!important}
+}
+
 </style>
 </head>
 <body>
@@ -1077,7 +1099,7 @@ body.home-screen .home-map-link{min-height:38px!important;margin-top:0!important
   <linearGradient id="nav-gold" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#fff1a1"/><stop offset=".5" stop-color="#ffc83d"/><stop offset="1" stop-color="#e58a16"/></linearGradient>
   <linearGradient id="nav-pink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc1d8"/><stop offset=".5" stop-color="#f06b9a"/><stop offset="1" stop-color="#c83c72"/></linearGradient>
   <symbol id="nav-home" viewBox="0 0 64 64"><path d="M7 29 32 8l25 21-5 6-4-3v23H16V32l-4 3Z" fill="#167b61" transform="translate(0 3)"/><path d="M7 26 32 5l25 21-5 6-4-3v23H16V29l-4 3Z" fill="url(#nav-green)" stroke="#168c6b" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 52V35h12v17" fill="#fff" stroke="#168c6b" stroke-width="2.5"/><path d="m12 26 20-17 20 17" fill="none" stroke="#eafff5" stroke-width="3" stroke-linecap="round"/></symbol>
-  <symbol id="nav-train" viewBox="0 0 64 64"><path d="M15 26 32 9l17 17-5 5-12-12-12 12Z" fill="#1555a7" transform="translate(0 3)"/><path d="M15 23 32 6l17 17-5 5-12-12-12 12Z" fill="url(#nav-blue)" stroke="#236fbd" stroke-width="2.5" stroke-linejoin="round"/><rect x="7" y="30" width="50" height="11" rx="5.5" fill="#1762b3" transform="translate(0 3)"/><rect x="7" y="27" width="50" height="11" rx="5.5" fill="url(#nav-blue)" stroke="#236fbd" stroke-width="2.5"/><path d="M23 28v9m18-9v9" stroke="#e8faff" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="nav-train" viewBox="0 0 64 64"><defs><linearGradient id="nav-dumbbell" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#c5f4ff"/><stop offset=".45" stop-color="#55c4f3"/><stop offset="1" stop-color="#1768c4"/></linearGradient></defs><g transform="rotate(-25 32 32)"><rect x="9" y="27" width="46" height="10" rx="5" fill="#174f9d" transform="translate(0 3)"/><rect x="9" y="24" width="46" height="10" rx="5" fill="url(#nav-dumbbell)" stroke="#1768bd" stroke-width="2"/><rect x="4" y="17" width="12" height="25" rx="4" fill="#1554a8" transform="translate(0 3)"/><rect x="4" y="14" width="12" height="25" rx="4" fill="url(#nav-dumbbell)" stroke="#1768bd" stroke-width="2"/><rect x="48" y="17" width="12" height="25" rx="4" fill="#1554a8" transform="translate(0 3)"/><rect x="48" y="14" width="12" height="25" rx="4" fill="url(#nav-dumbbell)" stroke="#1768bd" stroke-width="2"/><path d="M7 18v17m50-17v17" stroke="#e9fbff" stroke-width="2" stroke-linecap="round"/></g></symbol>
   <symbol id="nav-book" viewBox="0 0 64 64"><path d="M9 14q12-5 23 3 11-8 23-3v39q-12-5-23 3-11-8-23-3Z" fill="#b36b12" transform="translate(0 2)"/><path d="M9 11q12-5 23 3 11-8 23-3v39q-12-5-23 3-11-8-23-3Z" fill="url(#nav-gold)" stroke="#d99a23" stroke-width="2.5"/><path d="M32 14v39M15 20q8-2 13 2m-13 7q8-2 13 2m23-11q-8-2-13 2m13 7q-8-2-13 2" fill="none" stroke="#fff8d7" stroke-width="2.5" stroke-linecap="round"/></symbol>
   <symbol id="nav-shop" viewBox="0 0 64 64"><path d="M12 24h40l-4 32H16Z" fill="#a82e64" transform="translate(0 2)"/><path d="M12 21h40l-4 32H16Z" fill="url(#nav-pink)" stroke="#c64d7d" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 22v-5a10 10 0 0 1 20 0v5" fill="none" stroke="#9c3d6a" stroke-width="5" stroke-linecap="round"/><path d="M22 21v-4a10 10 0 0 1 20 0v4" fill="none" stroke="#ffe6ef" stroke-width="3" stroke-linecap="round"/><path d="M23 31v13m18-13v13" stroke="#fff0f5" stroke-width="3" stroke-linecap="round"/></symbol>
   <symbol id="nav-profile" viewBox="0 0 64 64"><path d="M32 8a13 13 0 1 0 0 26 13 13 0 0 0 0-26ZM9 57c1-13 10-19 23-19s22 6 23 19Z" fill="#1765ad" transform="translate(0 3)"/><path d="M32 5a13 13 0 1 0 0 26 13 13 0 0 0 0-26ZM9 54c1-13 10-19 23-19s22 6 23 19Z" fill="url(#nav-blue)" stroke="#277bc1" stroke-width="2.5"/><path d="M24 12q8-7 16 0" fill="none" stroke="#e8faff" stroke-width="3" stroke-linecap="round"/></symbol>
@@ -1654,9 +1676,9 @@ function showHome(){
    <div class="home-stats" aria-label="إحصائيات اللاعب">
     <div class="heart-stat-wrap">
      <button type="button" class="stat-chip stat-hearts home-heart-stat ${save.hearts.count===0?"empty":""}" id="homeHeartAction" aria-label="القلوب ${save.hearts.count} من ${CONFIG.MAX_HEARTS}">
-      <svg class="stat-icon" aria-hidden="true"><use href="#i-heart"/></svg><b>${save.hearts.count}/${CONFIG.MAX_HEARTS}</b>
+      <span class="heart-main"><svg class="stat-icon" aria-hidden="true"><use href="#i-heart"/></svg><b id="homeHeartCount">${save.hearts.count}/${CONFIG.MAX_HEARTS}</b></span>
+      <small class="home-heart-timer" id="homeHeartTimer" ${save.hearts.count>=CONFIG.MAX_HEARTS?'hidden':""}>${homeHeartCountdownText()}</small>
      </button>
-     <small class="home-heart-timer" id="homeHeartTimer" ${save.hearts.count>=CONFIG.MAX_HEARTS?'hidden':""}>${nextHeartIn()}</small>
     </div>
     <button type="button" class="stat-chip stat-streak home-streak-stat" id="homeStreakAction" aria-label="السلسلة ${save.learnStreak?.count||0} يوم، اضغط لعرض التجميد">
      <svg class="stat-icon" aria-hidden="true"><use href="#i-fire"/></svg><b>${save.learnStreak?.count||0}</b>
@@ -1682,6 +1704,20 @@ function showHome(){
     <button class="home-map-link" id="openFullMap"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 8 8-4 10 4 8-4v20l-8 4-10-4-8 4Z" fill="#bde8ff" stroke="#438fbd" stroke-width="1.8" stroke-linejoin="round"/><path d="m11 4 0 20m10-16v20" stroke="#438fbd" stroke-width="1.6"/><path d="m7 17 5-5 4 3 5-6 5 4" fill="none" stroke="#27a982" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 7c-2 0-3.5 1.5-3.5 3.3 0 2.3 3.5 5.7 3.5 5.7s3.5-3.4 3.5-5.7C25.5 8.5 24 7 22 7Z" fill="#ff7b55" stroke="#fff" stroke-width="1"/></svg>استكشف خريطة المراحل</button>
    </section>
   </div>`;
+ if(window.homeHeartCountdown)clearInterval(window.homeHeartCountdown);
+ const updateHomeHeart=()=>{
+  const timer=document.getElementById("homeHeartTimer");
+  const count=document.getElementById("homeHeartCount");
+  const action=document.getElementById("homeHeartAction");
+  if(!timer||!count||!action){clearInterval(window.homeHeartCountdown);window.homeHeartCountdown=null;return;}
+  ensureHearts();
+  count.textContent=save.hearts.count+"/"+CONFIG.MAX_HEARTS;
+  action.classList.toggle("empty",save.hearts.count===0);
+  timer.hidden=save.hearts.count>=CONFIG.MAX_HEARTS;
+  timer.textContent=homeHeartCountdownText();
+ };
+ updateHomeHeart();
+ window.homeHeartCountdown=setInterval(updateHomeHeart,1000);
  const cs=document.getElementById("continueStage");
  if(cs)cs.onclick=()=>{const i=STAGES.findIndex((_,j)=>isUnlocked(j)&&(save.stars[j]||0)<2);if(i<0)startReviewMatch();else startStage(i);};
  const heartAction=document.getElementById("homeHeartAction");
@@ -1760,6 +1796,14 @@ function regenHearts(){
   save.hearts.lastRegen=save.hearts.count>=CONFIG.MAX_HEARTS?now:(save.hearts.lastRegen||now)+gained*step;
   persist();
  }
+}
+function homeHeartCountdownText(){
+ if(!save.hearts||save.hearts.count>=CONFIG.MAX_HEARTS)return "";
+ const step=CONFIG.HEART_REGEN_MIN*60000;
+ const elapsed=Date.now()-(save.hearts.lastRegen||Date.now());
+ const remaining=Math.max(0,step-(elapsed%step));
+ const seconds=Math.ceil(remaining/1000);
+ return String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
 }
 function nextHeartIn(){
  if(!save.hearts||save.hearts.count>=CONFIG.MAX_HEARTS)return "";
