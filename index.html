@@ -256,6 +256,12 @@ footer{color:var(--muted)}
 .fox-sad{animation:foxDroop 3s ease-in-out infinite}
 @keyframes foxDroop{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 @media (prefers-reduced-motion: reduce){.foximg{animation:none!important}}
+
+.fox-walk{animation:foxWalk 1s ease-in-out infinite}
+@keyframes foxWalk{0%,100%{transform:translateX(0) rotate(-2deg)}50%{transform:translateX(10px) translateY(-4px) rotate(2deg)}}
+.fox-victory{animation:foxClap .45s ease-in-out infinite}
+@keyframes foxClap{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.07) translateY(-6px) rotate(2deg)}}
+@media (prefers-reduced-motion: reduce){.foximg{animation:none!important}}
 </style>
 </head>
 <body>
@@ -954,7 +960,7 @@ function showHeartsEmpty(){
  document.getElementById("hExit").onclick=()=>{d.remove();inStage=false;showHome();};
 }
 
-function startStage(i){
+function startStage(i){ foxReact('cheer','cheer',600); setTimeout(()=>{const im=document.querySelector('.buddy .foximg'); if(im)im.classList.add('fox-walk');},50);
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=true;combo=0;maxCombo=0;
  ensureHearts();persist();
  if(save.hearts.count===0){inStage=false;showHome();setTimeout(showHeartsEmpty,50);return;}
