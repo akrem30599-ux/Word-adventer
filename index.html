@@ -193,6 +193,13 @@ footer{color:var(--muted)}
 .wordimg.card{width:56px;height:56px}
 .wordimg.chip{width:30px;height:30px;display:inline-block;vertical-align:middle;margin:0}
 .bigemo{padding:10px 0}
+
+.hearts{text-align:center;font-size:24px;letter-spacing:3px;margin:6px 0}
+.overlay{position:fixed;inset:0;background:rgba(20,28,60,.55);display:flex;align-items:center;justify-content:center;z-index:80;padding:18px}
+.overlay-card{background:#fff;border-radius:24px;padding:24px;max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px}
+.overlay-card h2{margin:0;color:#24304d}
+.mini{background:#5b3df0;color:#fff;border:none;border-radius:10px;padding:5px 14px;font:inherit;font-weight:800;cursor:pointer}
+#remHour{font:inherit;border-radius:10px;padding:4px;border:2px solid var(--line)}
 </style>
 </head>
 <body>
@@ -211,6 +218,7 @@ footer{color:var(--muted)}
 </nav>
 <script>
 "use strict";
+const CONFIG={HEARTS_PER_STAGE:5,HEART_PRICE:20,FREEZE_PRICE:50,MAX_FREEZES:2};
 const STAGES=[
  {name:"الحيوانات",emo:"🦁",words:[
   {ar:"قطة",en:"Cat",emo:"🐱"},{ar:"كلب",en:"Dog",emo:"🐶"},{ar:"طائر",en:"Bird",emo:"🐦"},
@@ -350,8 +358,45 @@ function progressHTML(label){
  return `<div class="topbar"><span>${esc(label)}</span><span>⭐ ${Object.values(save.stars).reduce((a,b)=>a+b,0)}</span><button class="exit-round" id="exitRound" type="button">الخريطة</button></div>
  <div class="bar"><i style="width:${pct}%"></i></div>`;
 }
+
+function reminderCardHTML(){
+ const r=save.reminder||{on:false,hour:19};
+ const playedToday=save.learnStreak&&save.learnStreak.date===todayStr();
+ const due=r.on&&!playedToday&&new Date().getHours()>=r.hour;
+ return `<div class="missions">
+  ${save.freezeMsg?`<p>🧊 استخدمنا تجميدًا لإنقاذ سلسلتك! سلسلتك الآن 🔥 ${save.learnStreak?save.learnStreak.count:0} يوم.</p>`:""}
+  ${due?`<p>🦊 فوكس يذكّرك: لم تلعب اليوم بعد! مرحلة واحدة تحافظ على سلسلتك 🔥</p>`:""}
+  <p>⏰ التذكير اليومي ${r.on?`مفعّل الساعة ${r.hour}:00`:"غير مفعّل"}
+  <button class="mini" id="remToggle">${r.on?"إيقاف":"تفعيل"}</button>
+  ${r.on?`<select id="remHour" aria-label="ساعة التذكير">${[8,12,16,19,21].map(h=>`<option value="${h}" ${h===r.hour?"selected":""}>${h}:00</option>`).join("")}</select>`:""}
+  </p></div>`;
+}
+function bindReminder(){
+ const t=document.getElementById("remToggle");
+ if(t)t.onclick=async()=>{
+  save.reminder=save.reminder||{on:false,hour:19};
+  save.reminder.on=!save.reminder.on;persist();
+  if(save.reminder.on&&"Notification" in window&&Notification.permission==="default"){
+   try{await Notification.requestPermission();}catch(e){}
+  }
+  showHome();
+ };
+ const sel=document.getElementById("remHour");
+ if(sel)sel.onchange=()=>{save.reminder.hour=Number(sel.value);persist();showHome();};
+ if(save.freezeMsg){save.freezeMsg=false;persist();}
+ // in-app + system notification once per day when due
+ const r=save.reminder;
+ if(r&&r.on&&!(save.learnStreak&&save.learnStreak.date===todayStr())
+    &&new Date().getHours()>=r.hour&&r.lastNotified!==todayStr()){
+  r.lastNotified=todayStr();persist();
+  if("Notification" in window&&Notification.permission==="granted"&&navigator.serviceWorker){
+   navigator.serviceWorker.ready.then(reg=>reg.showNotification("مغامرة الكلمات 🦊",{body:"فوكس ينتظرك! العب مرحلة اليوم وحافظ على سلسلتك 🔥",icon:"icon.svg"})).catch(()=>{});
+  }
+ }
+}
+
 function showHome(){
- screenGen++;inReview=false;
+ screenGen++;inReview=false;inStage=false;
  const total=Object.values(save.stars).reduce((a,b)=>a+b,0);
  const learned=Object.keys(save.stars).length*5;
  const current=STAGES.findIndex((_,i)=>isUnlocked(i)&&(save.stars[i]||0)<2);
@@ -401,7 +446,7 @@ function showHome(){
  ${map}
  <button class="btn ghost" id="notebook">📒 دفتر الكلمات (${learned} كلمة تعلّمتها)</button>
  <button class="btn" id="placement">🎓 اختبار تحديد المستوى<small style="display:block;font-weight:700">12 سؤالًا لفتح مستواك المناسب مباشرة</small></button>
- <div class="challenges">
+ ${reminderCardHTML()}<div class="challenges">
   <button class="chal" id="mixed" ${anyDone?"":"disabled"}>🏆 اختبار مختلط<small>10 أسئلة دون إظهار الإجابة</small></button>
   <button class="chal" id="reviewBtn" ${anyDone?"":"disabled"}>🃏 مراجعة كلماتي<small>مطابقة من مراحل أنجزتها</small></button>
  </div>
@@ -419,7 +464,7 @@ function showHome(){
  <button class="btn ghost" id="soundTest">🔊 اختبر الصوت والنطق</button>`;
  app.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>startStage(+b.dataset.stage));
  document.getElementById("soundTest").onclick=()=>speak("Hello! Let's learn English together!");
- const mx=document.getElementById("mixed"); if(mx)mx.onclick=startMixed;
+ bindReminder();const mx=document.getElementById("mixed"); if(mx)mx.onclick=startMixed;
  const rv=document.getElementById("reviewBtn"); if(rv)rv.onclick=startReviewMatch;
  document.getElementById("placement").onclick=startPlacement;
  document.getElementById("notebook").onclick=showNotebook;
@@ -433,6 +478,42 @@ function showHome(){
  if(cl)cl.onclick=()=>{const m=missionsToday();if(missionDone()&&!m.claimed){m.claimed=true;save.gems=(save.gems||0)+30;persist();confetti();showHome();}};
  app.querySelectorAll("[data-tiertest]").forEach(b=>b.onclick=()=>startTierTest(+b.dataset.tiertest));
 }
+
+/* ---- Phase 1: hearts ---- */
+let inStage=false;
+function heartsHTML(){
+ if(!inStage||!save.hearts)return "";
+ const n=save.hearts.count;
+ return `<div class="hearts" aria-label="القلوب المتبقية ${n}">${"❤️".repeat(n)}${"🤍".repeat(Math.max(0,CONFIG.HEARTS_PER_STAGE-n))}</div>`;
+}
+function refreshHearts(){
+ document.querySelectorAll(".hearts").forEach(el=>{el.outerHTML=heartsHTML();});
+}
+function loseHeart(){
+ if(!inStage||!save.hearts)return;
+ save.hearts.count=Math.max(0,save.hearts.count-1);persist();refreshHearts();
+ if(save.hearts.count===0)showHeartsEmpty();
+}
+function showHeartsEmpty(){
+ const old=document.getElementById("heartsOverlay");if(old)old.remove();
+ const d=document.createElement("div");d.id="heartsOverlay";d.className="overlay";
+ d.innerHTML=`<div class="overlay-card">
+  <img class="foximg" src="${ASSETS.sad}" alt="فوكس">
+  <h2>انتهت قلوبك 💔</h2>
+  <p>لا بأس يا بطل! الأخطاء جزء من التعلم. ماذا تريد أن تفعل؟</p>
+  <button class="btn" id="hRetry">إعادة المرحلة من البداية 🔁</button>
+  <button class="btn" id="hBuy" ${(save.gems||0)>=CONFIG.HEART_PRICE?"":"disabled"}>شراء قلب بـ 💎 ${CONFIG.HEART_PRICE} ومتابعة</button>
+  <button class="btn ghost" id="hExit">الخروج إلى الخريطة 🗺️</button>
+ </div>`;
+ document.body.appendChild(d);
+ document.getElementById("hRetry").onclick=()=>{d.remove();const i=save.hearts.stage;save.hearts=null;persist();startStage(i);};
+ document.getElementById("hBuy").onclick=()=>{
+   if((save.gems||0)<CONFIG.HEART_PRICE)return;
+   save.gems-=CONFIG.HEART_PRICE;save.hearts.count=1;persist();refreshHearts();d.remove();
+ };
+ document.getElementById("hExit").onclick=()=>{d.remove();inStage=false;showHome();};
+}
+
 function startStage(i){
  screenGen++;
  stageIdx=i;round=0;qIdx=0;mistakes=0;doneSteps=0;mistakeWords=new Set();
@@ -484,10 +565,10 @@ function touchLearnDay(){
  let count=1;
  if(save.learnStreak&&save.learnStreak.date===y)count=(save.learnStreak.count||1)+1;
  else if(save.learnStreak&&save.learnStreak.date===y2&&(save.freezes||0)>0){
-   save.freezes--;count=(save.learnStreak.count||1)+1; // freeze saved the streak
+   save.freezes--;count=(save.learnStreak.count||1)+1;save.freezeMsg=true; // freeze saved the streak
  }
  save.learnStreak={date:today,count};
- if(count>0&&count%7===0)save.freezes=(save.freezes||0)+1; // earn a freeze every 7 days
+ if(count>0&&count%7===0)save.freezes=Math.min(CONFIG.MAX_FREEZES,(save.freezes||0)+1); // earn a freeze every 7 days
  persist();
 }
 function missionsToday(){
@@ -535,7 +616,7 @@ function listenQ(){
  const w=words()[qIdx];
  const opts=shuffle([w,...shuffle(words().filter(x=>x!==w)).slice(0,3)]);
  app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · السؤال ${qIdx+1} من 5`)+`
- <div class="roundtag">🔊 الجولة 1: استمع واختر الصورة الصحيحة</div>
+ <div class="roundtag">🔊 الجولة 1: استمع واختر الصورة الصحيحة</div>${heartsHTML()}
  <button class="speaker" id="spk" aria-label="استمع إلى الكلمة">🔊</button>
  <p class="hintline">اضغط مكبر الصوت واستمع، ثم اختر الصورة</p>${replayHTML(w.en)}
  <div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}" data-ar="${esc(o.ar)}">${wordPic(o)}${esc(o.ar)}</button>`).join("")}</div>
@@ -549,7 +630,7 @@ function listenQ(){
      fb.textContent=`أحسنت! ${w.ar} = ${w.en} 🎉`;speak(w.en);recordWord(w.en,true);
      doneSteps++;qIdx++;later(listenQ,1100);
    }else{
-     b.classList.add("bad");b.disabled=true;mistakes++;mistakeWords.add(w.en);recordWord(w.en,false);
+     b.classList.add("bad");b.disabled=true;mistakes++;mistakeWords.add(w.en);recordWord(w.en,false);loseHeart();
      fb.className="feedback bad";fb.textContent=`سمعتَ «${w.en}» وتعني ${w.ar} ${w.emo}، أما التي اخترتها فهي ${b.dataset.ar}. استمع مجددًا وحاول 💪`;
    }
  });
@@ -563,7 +644,7 @@ function buildQ(){
  if(tiles.map(t=>t.ch).join("")===letters.join("")&&letters.length>1)tiles=tiles.reverse();
  let pos=0;
  app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · الكلمة ${qIdx+1} من 5`)+`
- <div class="roundtag">🔤 الجولة 2: رتّب الحروف لتكوين الكلمة</div>
+ <div class="roundtag">🔤 الجولة 2: رتّب الحروف لتكوين الكلمة</div>${heartsHTML()}
  <div class="bigemo">${wordPic(w,"wordimg big")}</div>
  <div class="arword">${esc(w.ar)} <button class="opt" id="spk" style="padding:4px 12px;font-size:18px" aria-label="استمع إلى النطق">🔊</button></div>
  <div class="slots">${letters.map(()=>`<div class="slot"></div>`).join("")}</div>
@@ -582,7 +663,7 @@ function buildQ(){
        doneSteps++;qIdx++;later(buildQ,1100);
      }
    }else{
-     b.classList.add("bad");mistakes++;mistakeWords.add(w.en);recordWord(w.en,false);
+     b.classList.add("bad");mistakes++;mistakeWords.add(w.en);recordWord(w.en,false);loseHeart();
      fb.className="feedback bad";fb.textContent=`الحرف رقم ${pos+1} في كلمة ${w.ar} ليس «${b.dataset.ch}». اسمع النطق وحاول مجددًا 💪`;
      later(()=>b.classList.remove("bad"),400);
    }
@@ -596,7 +677,7 @@ function memoryRound(){
  ]));
  let open=[],matched=0,lock=false;
  app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · طابق 5 أزواج`)+`
- <div class="roundtag">🃏 الجولة 3: طابق الكلمة العربية مع الإنجليزية</div>
+ <div class="roundtag">🃏 الجولة 3: طابق الكلمة العربية مع الإنجليزية</div>${heartsHTML()}
  <div class="mem">${cards.map((c,i)=>`<button class="mcard ${c.kind}" data-i="${i}"><span class="q">؟</span></button>`).join("")}</div>
  <div class="feedback" id="fb"></div>`;
  const els=app.querySelectorAll(".mcard");
@@ -620,7 +701,7 @@ function memoryRound(){
        if(matched===5){round=3;later(nextRound,1000);}
      },450);
    }else{
-     mistakes++;mistakeWords.add(a.c.en);mistakeWords.add(b.c.en);recordWord(a.c.en,false);recordWord(b.c.en,false);
+     mistakes++;mistakeWords.add(a.c.en);mistakeWords.add(b.c.en);recordWord(a.c.en,false);recordWord(b.c.en,false);loseHeart();
      later(()=>{
        [a,b].forEach(x=>{x.el.classList.remove("open");x.el.innerHTML='<span class="q">؟</span>';});
        lock=false;
@@ -744,7 +825,7 @@ function mixedEnd(){
 
 /* ---- Word notebook ---- */
 function showNotebook(){
- screenGen++;inReview=false;
+ screenGen++;inReview=false;inStage=false;
  const learnedStages=STAGES.map((st,i)=>({st,i})).filter(({i})=>(save.stars[i]||0)>0);
  const total=learnedStages.length*5;
  let body="";
@@ -899,7 +980,7 @@ function achievements(){
  ];
 }
 function showAchievements(){
- screenGen++;inReview=false;
+ screenGen++;inReview=false;inStage=false;
  const list=achievements();
  app.innerHTML=`<div class="roundtag">🏅 إنجازاتي · ${list.filter(a=>a.done).length} من ${list.length}</div>`+
  buddyHTML("كل إنجاز خطوة في مغامرتك 🦊 واصل اللعب لفتحها كلها!","proud")+
@@ -920,10 +1001,10 @@ const SHOP=[
  {id:"bag",ic:"🎒",name:"حقيبة المغامرات",price:60},
  {id:"halo",ic:"🌟",name:"هالة النجوم",price:100},
  {id:"crown",ic:"👑",name:"تاج أسطورة فوكس",price:150},
- {id:"freeze",ic:"🧊",name:"حماية السلسلة (يوم واحد)",price:40,consumable:true}
+ {id:"freeze",ic:"🧊",name:"حماية السلسلة (يوم واحد)",price:CONFIG.FREEZE_PRICE,consumable:true}
 ];
 function showShop(){
- screenGen++;inReview=false;
+ screenGen++;inReview=false;inStage=false;
  save.shop=save.shop||{owned:[],equipped:null};
  app.innerHTML=`<div class="roundtag">🛍️ متجر فوكس · جواهرك 💎 ${save.gems||0}</div>`+
  buddyHTML("اختر لي إكسسوارًا جديدًا! 🦊 الجواهر تُكسب من المهام اليومية والتعلّم، لا بالدفع.","happy")+
@@ -931,7 +1012,7 @@ function showShop(){
    const owned=save.shop.owned.includes(item.id);
    const equipped=save.shop.equipped===item.id;
    return `<div class="shopitem ${equipped?"equipped":""}"><span class="ic">${item.ic}</span><b>${item.name}</b>
-   ${item.consumable?`<button data-buy="${item.id}" ${(save.gems||0)>=item.price?"":"disabled"}>اشترِ بـ 💎 ${item.price} · عندك ${save.freezes||0} 🧊</button>`
+   ${item.consumable?`<button data-buy="${item.id}" ${(save.gems||0)>=item.price&&(save.freezes||0)<CONFIG.MAX_FREEZES?"":"disabled"}>${(save.freezes||0)>=CONFIG.MAX_FREEZES?"عندك الحد الأقصى 🧊🧊":`اشترِ بـ 💎 ${item.price} · عندك ${save.freezes||0} 🧊`}</button>`
      :equipped?`<button disabled>يلبسه فوكس الآن ✓</button>`
      :owned?`<button data-equip="${item.id}">البسه لفوكس</button>`
      :`<button data-buy="${item.id}" ${(save.gems||0)>=item.price?"":"disabled"}>اشترِ بـ 💎 ${item.price}</button>`}
@@ -942,7 +1023,7 @@ function showShop(){
    const item=SHOP.find(x=>x.id===b.dataset.buy);
    if((save.gems||0)<item.price)return;
    save.gems-=item.price;
-   if(item.consumable)save.freezes=(save.freezes||0)+1;
+   if(item.consumable)save.freezes=Math.min(CONFIG.MAX_FREEZES,(save.freezes||0)+1);
    else{save.shop.owned.push(item.id);save.shop.equipped=item.id;}
    persist();confetti();showShop();
  });
@@ -996,7 +1077,7 @@ function speedDone(){
 
 /* ---- Training hub ---- */
 function showTraining(){
- screenGen++;inReview=false;
+ screenGen++;inReview=false;inStage=false;
  const anyDone=Object.keys(save.stars).length>0;
  app.innerHTML=`<div class="roundtag">🏋️ مركز التدريب</div>`+
  buddyHTML(anyDone?"اختر تدريبك اليوم 🦊 كل تدريب يقوّي كلماتك الضعيفة أولًا 🧠":"أنهِ أول مرحلة على الخريطة لتفتح التدريبات 🦊","cheer")+
@@ -1053,7 +1134,7 @@ function startReviewMatch(){
  let open=[],matched=0,lock=false;
  app.innerHTML=`<div class="topbar"><span>🃏 مراجعة كلماتي</span><span>${matched} من 5</span></div>`+
  buddyHTML(`طابق كلماتك القديمة حتى لا تنساها! 🦊`,"cheer")+`
- <div class="roundtag">🃏 طابق العربية مع الإنجليزية</div>
+ <div class="roundtag">🃏 طابق العربية مع الإنجليزية</div>${heartsHTML()}
  <div class="mem">${cards.map((c,i)=>`<button class="mcard ${c.kind}" data-i="${i}"><span class="q">؟</span></button>`).join("")}</div>
  <div class="feedback" id="fb"></div>
  <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
@@ -1093,6 +1174,7 @@ function confetti(){
  }
 }
 function winStage(){
+ inStage=false;save.hearts=null;persist();
  confetti();
  const firstTime=!(save.xpStages&&save.xpStages[stageIdx]);
  save.xpStages=save.xpStages||{};save.xpStages[stageIdx]=true;
