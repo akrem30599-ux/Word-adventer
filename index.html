@@ -66,6 +66,16 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .wordslearned{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
 .wordslearned span{border:1px solid var(--line);border-radius:99px;padding:6px 12px;background:rgba(255,255,255,.05);font-weight:700}
 .hidden{display:none}
+.replay{display:flex;gap:10px;justify-content:center;margin:4px 0 14px}
+.replay button{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);border-radius:99px;padding:9px 16px;font-weight:800;cursor:pointer;font-size:15px}
+.nb-stage{margin:16px 0 8px;font-weight:800;color:var(--gold)}
+.nb-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:9px 12px;margin:7px 0;background:rgba(255,255,255,.04)}
+.nb-row .emo{font-size:30px}
+.nb-row .w{flex:1;font-weight:800}
+.nb-row .w small{display:block;color:var(--muted);font-weight:700}
+.nb-row button{border:1px solid var(--line);background:rgba(49,230,255,.1);color:var(--text);border-radius:50%;width:42px;height:42px;font-size:19px;cursor:pointer}
+.nb-row.weak{border-color:var(--red)}
+.weak-tag{color:var(--red);font-size:12px;font-weight:800}
 .buddy{display:flex;gap:12px;align-items:center;margin-bottom:16px}
 .buddy .fox{font-size:54px;animation:bob 2.2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-7px)}}
@@ -186,6 +196,8 @@ const WORLDS=[{name:"🌿 عالم الاكتشاف",from:0,to:2},{name:"📖 ع
 function tierOf(i){return TIERS.findIndex(t=>i>=t.from&&i<=t.to);}
 const app=document.getElementById("app");
 app.addEventListener("click",event=>{
+ const sp=event.target.closest("[data-speak]");
+ if(sp){speak(sp.dataset.speak,parseFloat(sp.dataset.rate));return;}
  if(event.target.closest("#exitRound")){
   try{if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}
   showHome();
@@ -208,12 +220,12 @@ function persist(){try{localStorage.setItem("wordAdventure",JSON.stringify(save)
 let enVoice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();enVoice=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}catch(e){}}
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
-function speak(text){
+function speak(text,rate){
  try{
   if(!("speechSynthesis" in window))return;
   speechSynthesis.cancel();speechSynthesis.resume();
   const u=new SpeechSynthesisUtterance(text);
-  u.lang="en-US";u.rate=.75;u.pitch=1.05;
+  u.lang="en-US";u.rate=rate||.75;u.pitch=1.05;
   if(enVoice)u.voice=enVoice;
   speechSynthesis.speak(u);
  }catch(e){}
@@ -245,7 +257,9 @@ function showHome(){
    map+=`<div class="world" style="font-size:23px;color:var(--cyan)">${tier.name}${locked?" 🔒":""}${badge}</div>`;
    if(locked)map+=`<p class="hintline">يُفتح بإنهاء المستوى السابق بنجمتين ⭐⭐ أو باجتياز اختبار تحديد المستوى 🎓</p>`;
   }
-  map+=`<div class="world">${w.name}</div><div class="map">`;
+  const wTotal=w.to-w.from+1;
+  const wDone=STAGES.slice(w.from,w.to+1).filter((_,k)=>(save.stars[w.from+k]||0)>=2).length;
+  map+=`<div class="world">${w.name} · إتقان ${Math.round(wDone/wTotal*100)}%</div><div class="map">`;
   for(let i=w.from;i<=w.to;i++){
    const st=save.stars[i]||0,unlocked=isUnlocked(i);
    map+=`<div class="node-row ${i%2?"l":"r"}">
@@ -262,6 +276,7 @@ function showHome(){
  <div class="roundtag">🗺️ خريطة المغامرة · نجومك ⭐ ${total} من ${STAGES.length*3}</div>
  <p class="hintline">📚 كلمات تعلّمتها: ${learned} من ${STAGES.length*5} كلمة</p>
  ${map}
+ <button class="btn ghost" id="notebook">📒 دفتر الكلمات (${learned} كلمة تعلّمتها)</button>
  <button class="btn" id="placement">🎓 اختبار تحديد المستوى<small style="display:block;font-weight:700">12 سؤالًا لفتح مستواك المناسب مباشرة</small></button>
  <div class="challenges">
   <button class="chal" id="mixed" ${anyDone?"":"disabled"}>🏆 اختبار مختلط<small>10 أسئلة دون إظهار الإجابة</small></button>
@@ -276,6 +291,7 @@ function showHome(){
  const mx=document.getElementById("mixed"); if(mx)mx.onclick=startMixed;
  const rv=document.getElementById("reviewBtn"); if(rv)rv.onclick=startReviewMatch;
  document.getElementById("placement").onclick=startPlacement;
+ document.getElementById("notebook").onclick=showNotebook;
  app.querySelectorAll("[data-tiertest]").forEach(b=>b.onclick=()=>startTierTest(+b.dataset.tiertest));
 }
 function startStage(i){
@@ -296,6 +312,14 @@ function isUnlocked(i){
  if(i===TIERS[t].from)return true;
  return (save.stars[i-1]||0)>=2;
 }
+function replayHTML(en){return `<div class="replay"><button data-speak="${esc(en)}" data-rate="0.6">🐢 نطق بطيء</button><button data-speak="${esc(en)}" data-rate="1">🔊 نطق طبيعي</button></div>`;}
+function recordWord(en,ok){
+ save.wordStats=save.wordStats||{};
+ const st=save.wordStats[en]=save.wordStats[en]||{wrong:0,correct:0};
+ if(ok)st.correct++;else st.wrong++;
+ persist();
+}
+function weakness(en){const st=(save.wordStats||{})[en];return st?st.wrong*2-st.correct:0;}
 function buddyHTML(msg){return `<div class="buddy"><div class="fox">🦊</div><div class="bubble">${msg}</div></div>`;}
 function nextRound(){
  qIdx=0;
@@ -313,7 +337,7 @@ function listenQ(){
  app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · السؤال ${qIdx+1} من 5`)+`
  <div class="roundtag">🔊 الجولة 1: استمع واختر الصورة الصحيحة</div>
  <button class="speaker" id="spk" aria-label="استمع إلى الكلمة">🔊</button>
- <p class="hintline">اضغط مكبر الصوت واستمع، ثم اختر الصورة</p>
+ <p class="hintline">اضغط مكبر الصوت واستمع، ثم اختر الصورة</p>${replayHTML(w.en)}
  <div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}" data-ar="${esc(o.ar)}"><span class="emo">${o.emo}</span>${esc(o.ar)}</button>`).join("")}</div>
  <div class="feedback" id="fb"></div>`;
  document.getElementById("spk").onclick=()=>speak(w.en);
@@ -322,10 +346,10 @@ function listenQ(){
    const fb=document.getElementById("fb");
    if(b.dataset.en===w.en){
      b.classList.add("good");app.querySelectorAll(".opt").forEach(x=>x.disabled=true);fb.className="feedback good";
-     fb.textContent=`أحسنت! ${w.ar} = ${w.en} 🎉`;speak(w.en);
+     fb.textContent=`أحسنت! ${w.ar} = ${w.en} 🎉`;speak(w.en);recordWord(w.en,true);
      doneSteps++;qIdx++;later(listenQ,1100);
    }else{
-     b.classList.add("bad");b.disabled=true;mistakes++;mistakeWords.add(w.en);
+     b.classList.add("bad");b.disabled=true;mistakes++;mistakeWords.add(w.en);recordWord(w.en,false);
      fb.className="feedback bad";fb.textContent=`سمعتَ «${w.en}» وتعني ${w.ar} ${w.emo}، أما التي اخترتها فهي ${b.dataset.ar}. استمع مجددًا وحاول 💪`;
    }
  });
@@ -354,11 +378,11 @@ function buildQ(){
      b.classList.add("used");b.disabled=true;pos++;
      if(pos===letters.length){
        app.querySelectorAll(".tile").forEach(x=>x.disabled=true);
-       fb.className="feedback good";fb.textContent=`رائع! ${w.en} 🎉`;speak(w.en);
+       fb.className="feedback good";fb.textContent=`رائع! ${w.en} 🎉`;speak(w.en);recordWord(w.en,true);
        doneSteps++;qIdx++;later(buildQ,1100);
      }
    }else{
-     b.classList.add("bad");mistakes++;mistakeWords.add(w.en);
+     b.classList.add("bad");mistakes++;mistakeWords.add(w.en);recordWord(w.en,false);
      fb.className="feedback bad";fb.textContent=`الحرف رقم ${pos+1} في كلمة ${w.ar} ليس «${b.dataset.ch}». اسمع النطق وحاول مجددًا 💪`;
      later(()=>b.classList.remove("bad"),400);
    }
@@ -389,14 +413,14 @@ function memoryRound(){
    if(a.c.pair===b.c.pair){
      later(()=>{
        a.el.classList.add("done");b.el.classList.add("done");
-       speak(a.c.en);matched++;doneSteps++;
+       speak(a.c.en);recordWord(a.c.en,true);matched++;doneSteps++;
        const fb=document.getElementById("fb");
        fb.className="feedback good";fb.textContent=`تطابق! ${a.c.en} 🎉 (${matched} من 5)`;
        lock=false;
        if(matched===5){round=3;later(nextRound,1000);}
      },450);
    }else{
-     mistakes++;mistakeWords.add(a.c.en);mistakeWords.add(b.c.en);
+     mistakes++;mistakeWords.add(a.c.en);mistakeWords.add(b.c.en);recordWord(a.c.en,false);recordWord(b.c.en,false);
      later(()=>{
        [a,b].forEach(x=>{x.el.classList.remove("open");x.el.innerHTML='<span class="q">؟</span>';});
        lock=false;
@@ -415,7 +439,7 @@ function reviewQ(){
  buddyHTML(`لا بأس بالخطأ! 🦊 لنرسّخ هذه الكلمة معًا: <b>${esc(w.en)}</b> تعني <b>${esc(w.ar)}</b> ${w.emo}`)+`
  <div class="roundtag">📚 مراجعة: ما معنى ${esc(w.en)}؟</div>
  <button class="speaker" id="spk" aria-label="استمع إلى النطق مرة أخرى">🔊</button>
- <p class="hintline">اضغط لإعادة الاستماع إلى النطق</p>
+ <p class="hintline">اضغط لإعادة الاستماع إلى النطق</p>${replayHTML(w.en)}
  <div class="opts" style="grid-template-columns:1fr 1fr 1fr">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}"><span class="emo">${o.emo}</span>${esc(o.ar)}</button>`).join("")}</div>
  <div class="feedback" id="fb"></div>`;
  document.getElementById("spk").onclick=()=>speak(w.en);
@@ -424,10 +448,10 @@ function reviewQ(){
    const fb=document.getElementById("fb");
    if(b.dataset.en===w.en){
      b.classList.add("good");app.querySelectorAll(".opt").forEach(x=>x.disabled=true);fb.className="feedback good";
-     fb.textContent=`أحسنت! ${w.en} = ${w.ar} 🎉`;speak(w.en);
+     fb.textContent=`أحسنت! ${w.en} = ${w.ar} 🎉`;speak(w.en);recordWord(w.en,true);
      reviewQueue.shift();later(reviewQ,1100);
    }else{
-     b.classList.add("bad");b.disabled=true;
+     b.classList.add("bad");b.disabled=true;recordWord(w.en,false);
      fb.className="feedback bad";fb.textContent=`تذكّر: ${w.en} تعني ${w.ar} ${w.emo} — حاول مجددًا`;
    }
  });
@@ -439,7 +463,13 @@ function completedWords(){
  const pool=(idx.length?idx:[0]).flatMap(i=>STAGES[i].words);
  return pool;
 }
-function startMixed(){startTest(completedWords(),"🏆 اختبار مختلط",null);}
+function smartPool(){
+ const pool=completedWords();
+ const weighted=[];
+ pool.forEach(w=>{const n=1+Math.min(3,Math.max(0,weakness(w.en)));for(let i=0;i<n;i++)weighted.push(w);});
+ return weighted;
+}
+function startMixed(){startTest(smartPool(),"🏆 اختبار مختلط 🧠",null);}
 function startTest(pool,title,onEnd,exactQs){
  screenGen++;
  testTitle=title;testPool=pool;testOnEnd=onEnd;mixedQs=exactQs?shuffle(exactQs):[];
@@ -461,7 +491,7 @@ function mixedQ(){
  buddyHTML(`ركّز يا بطل! 🦊 لن أخبرك إن كانت إجابتك صحيحة حتى نهاية الاختبار.`)+`
  <div class="roundtag">🔊 استمع واختر الصورة الصحيحة</div>
  <button class="speaker" id="spk" aria-label="استمع إلى الكلمة مرة أخرى">🔊</button>
- <p class="hintline">اضغط لإعادة الاستماع</p>
+ <p class="hintline">اضغط لإعادة الاستماع</p>${replayHTML(w.en)}
  <div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}"><span class="emo">${o.emo}</span>${esc(o.ar)}</button>`).join("")}</div>`;
  document.getElementById("spk").onclick=()=>speak(w.en);
  later(()=>speak(w.en),300);
@@ -469,7 +499,7 @@ function mixedQ(){
  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
    if(answered)return;answered=true;
    app.querySelectorAll(".opt").forEach(x=>x.disabled=true);
-   if(b.dataset.en!==w.en)mixedWrong.push(w);
+   recordWord(w.en,b.dataset.en===w.en);if(b.dataset.en!==w.en)mixedWrong.push(w);
    mixedIdx++;mixedQ();
  });
 }
@@ -485,6 +515,33 @@ function mixedEnd(){
  <button class="btn" id="again">اختبار جديد 🏆</button>
  <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button></div>`;
  document.getElementById("again").onclick=()=>startTest(testPool,testTitle,testOnEnd);
+ document.getElementById("home").onclick=showHome;
+}
+
+
+/* ---- Word notebook ---- */
+function showNotebook(){
+ screenGen++;
+ const learnedStages=STAGES.map((st,i)=>({st,i})).filter(({i})=>(save.stars[i]||0)>0);
+ const total=learnedStages.length*5;
+ let body="";
+ if(!learnedStages.length){
+  body=buddyHTML("دفترك فارغ بعد 🦊 أنهِ أول مرحلة وستُحفظ كلماتها هنا مع معناها ونطقها.");
+ }else{
+  body=buddyHTML(`هذا دفترك 📒 فيه <b>${total} كلمة</b>. الكلمات بإطار أحمر تحتاج مراجعة أكثر — ستعود إليك في الاختبارات حتى تتقنها 🧠`);
+  learnedStages.forEach(({st,i})=>{
+   body+=`<div class="nb-stage">${st.emo} ${esc(st.name)}</div>`;
+   st.words.forEach(w=>{
+    const weak=weakness(w.en)>0;
+    body+=`<div class="nb-row ${weak?"weak":""}"><span class="emo">${w.emo}</span>
+     <span class="w">${esc(w.en)} = ${esc(w.ar)}${weak?` <span class="weak-tag">تحتاج مراجعة</span>`:""}<small>${esc(st.name)}</small></span>
+     <button data-speak="${esc(w.en)}" data-rate="0.6" aria-label="نطق بطيء">🐢</button>
+     <button data-speak="${esc(w.en)}" data-rate="1" aria-label="نطق طبيعي">🔊</button></div>`;
+   });
+  });
+ }
+ app.innerHTML=`<div class="roundtag">📒 دفتر الكلمات</div>${body}
+ <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
  document.getElementById("home").onclick=showHome;
 }
 
@@ -518,7 +575,7 @@ function startTierTest(t){
 /* ---- Review match challenge ---- */
 function startReviewMatch(){
  screenGen++;
- const picked=shuffle(completedWords()).slice(0,5);
+ const picked=shuffle(completedWords()).sort((a,b)=>weakness(b.en)-weakness(a.en)).slice(0,5);
  const cards=shuffle(picked.flatMap((w,i)=>[
    {pair:i,kind:"ar",label:w.ar,emo:w.emo,en:w.en},
    {pair:i,kind:"en",label:w.en,emo:"",en:w.en}
