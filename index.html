@@ -1086,11 +1086,14 @@ function sentenceFramesForWord(w,stageIndex){
   {ar:`أشعر أنني ${w.ar}`,en:["I","feel",word]},
   {ar:`إنه ${w.ar}`,en:["It","is",word]}
  ];
- if(stageIndex===2)return [
-  {ar:`لوني المفضل هو ${w.ar}`,en:["My","favorite","color","is",word]},
-  {ar:`أنا أحب اللون ${w.ar}`,en:["I","like",word]},
-  {ar:`هذا اللون جميل: ${w.ar}`,en:["This","color","is",word]}
- ];
+ if(stageIndex===2){
+  const colorAr=`ال${w.ar}`;
+  return [
+   {ar:`لوني المفضل هو ${colorAr}`,en:["My","favorite","color","is",word]},
+   {ar:`أنا أحب ${colorAr}`,en:["I","like",word]},
+   {ar:`هذا اللون هو ${colorAr}`,en:["This","color","is",word]}
+  ];
+ }
  return [
   {ar:`أحب ${w.ar}`,en:["I","like","the",word]},
   {ar:`أعرف ${w.ar}`,en:["I","know","the",word]},
@@ -1582,7 +1585,7 @@ function pronQ(){
    }
   };
   rec.onerror=e=>{
-   if(generation!==screenGen||document.getElementById("mic")!==mic)return;
+   if(gotResult||generation!==screenGen||document.getElementById("mic")!==mic)return;
    if(activePronunciationRecognition===rec)activePronunciationRecognition=null;
    mic.disabled=false;mic.textContent="🎤 أعد المحاولة";
    fb.className="feedback bad";
