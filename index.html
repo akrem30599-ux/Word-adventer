@@ -761,11 +761,13 @@ function storyQuestion(){
  }
  const q=st.questions[storyQ];
  app.innerHTML=`<div class="roundtag">❓ سؤال ${storyQ+1} من ${st.questions.length}</div>
+ ${buddyHTML("فكّر جيدًا في أحداث القصة! 🦊","think")}
  <p class="story-q">${esc(q.q)}</p>
  <div class="opts" style="grid-template-columns:1fr">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>
  <div class="feedback" id="fb"></div>`;
  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
   const ok=+b.dataset.i===q.a;
+  foxReact(ok?"happy":"sad","think",1100);
   b.classList.add(ok?"good":"bad");
   if(ok)storyScore++;
   document.getElementById("fb").textContent=ok?"صحيح! 🎉":`الصحيح: ${q.opts[q.a]}`;
@@ -1475,6 +1477,7 @@ function lwQ(){
  }
  const w=lwQs[lwIdx];
  app.innerHTML=`<div class="topbar"><span>✍️ اسمع واكتب · ${lwIdx+1} من ${lwQs.length}</span><button class="exit-round" id="exitRound" type="button">الخريطة</button></div>
+ ${buddyHTML("ركّز في الاستماع واكتب الكلمة! 🦊","think")}
  <div class="bar"><i style="width:${Math.round(lwIdx/lwQs.length*100)}%"></i></div>
  <div class="roundtag">اسمع الكلمة واكتبها بالإنجليزية</div>
  <div class="bigemo">${wordPic(w,"wordimg big")}</div><div class="arword">${esc(w.ar)}</div>
@@ -1525,6 +1528,7 @@ function sentQ(){
  const phrase=tpl.en.join(" ");
  const opts=shuffle([w,...shuffle(completedWords().filter(x=>x.en!==w.en)).slice(0,2)]);
  app.innerHTML=`<div class="topbar"><span>🧩 أكمل الجملة · ${sentIdx+1} من ${sentQs.length}</span><button class="exit-round" id="exitRound" type="button">الخريطة</button></div>
+ ${buddyHTML("أكمل الجملة واختر الكلمة المناسبة! 🦊","think")}
  <div class="bar"><i style="width:${Math.round(sentIdx/sentQs.length*100)}%"></i></div>
  <div class="bigemo">${wordPic(w,"wordimg big")}</div>
  <p class="hintline">الكلمة الناقصة تعني: <b>${esc(w.ar)}</b></p>
@@ -1644,6 +1648,7 @@ function speedQ(){
  const w=pool[Math.floor(Math.random()*pool.length)];
  const opts=shuffle([w,...shuffle(pool.filter(x=>x.en!==w.en)).slice(0,3)]);
  app.innerHTML=`<div class="topbar"><span>⚡ تحدي السرعة · النقاط: ${speedScore}</span><span>⏱️ ${Math.ceil(left/1000)} ث</span></div>
+ ${buddyHTML("هيا! اختر بسرعة، أنا أشجعك! 🦊","cheer")}
  <div class="timerbar"><i style="width:${Math.round(left/300)}%"></i></div>
  <div class="roundtag">🔊 استمع واختر بسرعة!</div>
  <button class="speaker" id="spk" aria-label="استمع إلى الكلمة">🔊</button>
@@ -1707,6 +1712,7 @@ function pronQ(){
  }
  const w=pronQs[pronIdx];
  app.innerHTML=`<div class="roundtag">🎤 انطق الكلمة (${pronIdx+1} من ${pronQs.length})</div>
+ ${buddyHTML("استمع إلى الكلمة ثم انطقها بوضوح! 🦊","think")}
  <div class="bigemo">${wordPic(w,"wordimg big")}</div>
  <div class="arword">${esc(w.ar)}</div>
  <p class="hintline">اضغط الميكروفون وقل الكلمة بالإنجليزية. الصوت يعالجه متصفحك فقط.</p>
