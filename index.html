@@ -1304,7 +1304,7 @@ body.map-screen #app .node:focus-visible{
 body.map-screen #app .node:active{
  transform:translateY(2px);box-shadow:0 3px 0 #cad9e5
 }
-body.map-screen #app .node .nodeic{width:50px;height:50px;object-fit:contain}
+body.map-screen #app .node .nodeic{width:50px;height:50px;object-fit:contain;border-radius:50%;overflow:hidden;background:#dff5e7}
 body.map-screen #app .node-name{
  position:absolute;top:85px;left:50%;transform:translateX(-50%);
  z-index:2;display:block;max-width:94px;padding:2px 5px;
@@ -1314,9 +1314,13 @@ body.map-screen #app .node-name{
 }
 body.map-screen #app .node .stars{
  position:absolute;top:103px;left:50%;transform:translateX(-50%);
- display:block;margin:0;color:#956500;font-size:12px;line-height:1;
- letter-spacing:1px;white-space:nowrap
+ display:flex;align-items:center;justify-content:center;gap:1px;margin:0;
+ padding:3px 7px;border-radius:999px;background:#40546a;
+ font-size:12px;line-height:1;letter-spacing:1px;white-space:nowrap
 }
+body.map-screen #app .node .stars .star-earned{color:#e5ad31}
+body.map-screen #app .node .stars .star-empty{color:#c9d2dd}
+body.map-screen #app .node:disabled .nodeic{background:#e1e7ec}
 body.map-screen #app .node.current.no-stars .stars{display:none}
 body.map-screen #app .node.done{
  border-color:#8bd7a0;background:linear-gradient(180deg,#f3fff6,#dff8e7);
@@ -1352,10 +1356,10 @@ body.map-screen #app .current-guide::after{
  border-top:7px solid transparent;border-bottom:7px solid transparent
 }
 body.map-screen #app .node-row.r .current-guide::after{
- right:-7px;border-left:7px solid #e8fff0
+ inset-inline-start:-7px;border-inline-start:7px solid #e8fff0
 }
 body.map-screen #app .node-row.l .current-guide::after{
- left:-7px;border-right:7px solid #e8fff0
+ inset-inline-end:-7px;border-inline-end:7px solid #e8fff0
 }
 body.map-screen #app .current-guide img{width:30px;height:30px;object-fit:contain}
 body.map-screen #app .strengthen-btn{
@@ -2095,7 +2099,8 @@ function drawMapPath(){
   if(base)base.setAttribute("d",curve(pts));
   let doneCount=0;
   while(doneCount<pts.length&&pts[doneCount].done)doneCount++;
-  if(done)done.setAttribute("d",curve(pts.slice(0,doneCount)));
+  const doneEnd=Math.min(pts.length,doneCount+(nodes[doneCount]?.classList.contains("current")?1:0));
+   if(done)done.setAttribute("d",curve(pts.slice(0,doneEnd)));
   const pendingStart=Math.max(0,doneCount-1);
   if(pending)pending.setAttribute("d",curve(pts.slice(pendingStart)));
   mapPathCache.set(map,stateKey);
@@ -2245,7 +2250,7 @@ function showMap(){
    if(k===0)routeD=`M ${x} ${y}`;else routeD+=` C ${k%2===0?73:27} ${y-42}, ${x} ${y-42}, ${x} ${y}`;
    if(st>=2){if(!doneD)doneD=`M ${x} ${y}`;else doneD+=` L ${x} ${y}`;}
    const icon=STAGE_ICONS[i]||"star";
-   map+=`<div class="node-row ${k%2?"l":"r"}"><button class="node ${st>=2?"done":""} ${i===current?"current":""} ${i===current&&st===0?"no-stars":""}" data-stage="${i}" data-locked="${unlocked?"0":"1"}" aria-label="المرحلة ${esc(STAGES[i].name)}${unlocked?"":" مقفلة"}">${stageIcon(i,!unlocked)}<span class="node-name">${esc(STAGES[i].name)}</span><span class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</span></button>${i===current?`<div class="current-guide"><img src="${ASSETS.happy}" alt=""><span>ابدأ هنا!</span></div>`:""}${st>0&&(stageStrength(i)===null||stageStrength(i)<100)?`<button class="strengthen-btn" type="button" data-strengthen="${i}">💪 قوّها</button>`:""}</div>`;
+   map+=`<div class="node-row ${k%2?"l":"r"}"><button class="node ${st>=2?"done":""} ${i===current?"current":""} ${i===current&&st===0?"no-stars":""}" data-stage="${i}" data-locked="${unlocked?"0":"1"}" aria-label="المرحلة ${esc(STAGES[i].name)}${unlocked?"":" مقفلة"}">${stageIcon(i,!unlocked)}<span class="node-name">${esc(STAGES[i].name)}</span><span class="stars">${'<span class="star-earned">★</span>'.repeat(st)}${'<span class="star-empty">☆</span>'.repeat(unlocked?3-st:0)}</span></button>${i===current?`<div class="current-guide"><img src="${ASSETS.happy}" alt=""><span>ابدأ هنا!</span></div>`:""}${st>0&&(stageStrength(i)===null||stageStrength(i)<100)?`<button class="strengthen-btn" type="button" data-strengthen="${i}">💪 قوّها</button>`:""}</div>`;
   }
   const height=Math.max(160,count*112);map+=`<svg class="map-route" viewBox="0 0 100 ${height}" preserveAspectRatio="none" aria-hidden="true"><path class="route-base" d="${routeD}"/><path class="route-pending" d=""/><path class="route-done" d="${doneD}"/></svg></div></div>`;
  });
