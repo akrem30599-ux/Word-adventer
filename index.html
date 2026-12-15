@@ -2262,7 +2262,7 @@ function showMap(){
  document.getElementById("mapSheet").addEventListener("click",e=>{if(e.target.id==="mapSheet")e.currentTarget.hidden=true;});
  document.getElementById("mapSheetStart").onclick=()=>{const i=Number(document.getElementById("mapSheet").dataset.stage);document.getElementById("mapSheet").hidden=true;startStage(i);};
  document.getElementById("mapHome").onclick=showHome;
- requestAnimationFrame(()=>{const active=app.querySelector(".node.current");if(active)active.scrollIntoView({behavior:"smooth",block:"center",inline:"nearest"});});
+ requestAnimationFrame(()=>{drawMapPath();window.scrollTo({top:0,left:0,behavior:"auto"});document.documentElement.scrollTop=0;document.body.scrollTop=0;});
 }
 /* ---- Phase 1: hearts ---- */
 let inStage=false;document.body.classList.remove('in-stage');
