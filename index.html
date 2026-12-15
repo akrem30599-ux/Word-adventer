@@ -1723,6 +1723,84 @@ body.map-screen #app .worldsec{scroll-margin-top:12px}
  body.map-screen .map-stat svg{width:20px;height:20px}
 }
 
+
+/* Map polish pass 2 — clearer hierarchy, road depth and stage feedback. */
+body.map-screen #app .map-stats{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ align-items:stretch;gap:7px;
+}
+body.map-screen #app .map-stat{
+ min-width:0;min-height:46px;
+ border-radius:16px;
+ box-shadow:0 3px 0 #e5edf5,0 7px 14px rgba(47,76,110,.07);
+}
+body.map-screen #app .worldsec{
+ padding:9px 10px 16px!important;
+ border-radius:26px;
+ background:
+  radial-gradient(ellipse at 50% 22%,rgba(224,244,255,.32),transparent 55%),
+  linear-gradient(180deg,#fff 0%,#fbfdff 58%,#f4f9fc 100%)!important;
+}
+body.map-screen #app .worldsec>.world{
+ margin:1px 2px 10px!important;
+ padding:10px 12px!important;
+ border-radius:17px;
+ box-shadow:0 3px 0 #e9eff5,0 6px 14px rgba(52,76,104,.05);
+}
+body.map-screen #app .map{
+ padding-bottom:10px!important;
+}
+body.map-screen #app .map-route{overflow:visible}
+body.map-screen #app .road-shadow{stroke-width:39;opacity:.22}
+body.map-screen #app .road-edge,
+body.map-screen #app .road-done-edge{stroke-width:31}
+body.map-screen #app .road-asphalt,
+body.map-screen #app .road-done-asphalt{stroke-width:24}
+body.map-screen #app .road-center,
+body.map-screen #app .road-done-center{stroke-width:3.2;stroke-dasharray:8 12}
+body.map-screen #app .node{
+ border-width:3px;
+ box-shadow:0 6px 0 rgba(43,103,75,.14),0 12px 20px rgba(34,78,61,.10);
+ transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+}
+body.map-screen #app .node.done{
+ border-color:#83d5a5;
+ background:linear-gradient(180deg,#f5fff8,#e5f9ed);
+}
+body.map-screen #app .node.current{
+ border-color:#36b982;
+ box-shadow:0 0 0 5px rgba(54,185,130,.13),0 7px 0 rgba(29,135,91,.18),0 15px 24px rgba(31,108,77,.15);
+}
+body.map-screen #app .node:not(:disabled):active{transform:scale(.975)}
+body.map-screen #app .node .stars{
+ border-color:#ead8b1;
+ box-shadow:0 2px 5px rgba(66,48,24,.12),inset 0 1px 0 #fff;
+}
+body.map-screen #app .current-guide{
+ border-radius:16px;
+ box-shadow:0 3px 0 #d5efdf,0 7px 12px rgba(33,115,75,.08);
+}
+body.map-screen #app .current-guide img{
+ width:34px;height:34px;object-fit:contain;flex:0 0 34px;
+}
+@media(max-width:380px){
+ body.map-screen #app .map-stats{gap:5px}
+ body.map-screen #app .map-stat{
+  min-height:44px;height:44px;padding-inline:2px;
+  font-size:12px!important;gap:3px;
+ }
+ body.map-screen #app .worldsec{padding-inline:7px!important}
+ body.map-screen #app .worldsec>.world{padding:9px 7px!important}
+}
+@media(min-width:600px){
+ body.map-screen #app .worldsec{padding-inline:14px!important}
+ body.map-screen #app .map-stats{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ body.map-screen #app .node,
+ body.map-screen #app .current-guide{transition:none!important}
+}
+
 </style>
 </head>
 <body>
