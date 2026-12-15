@@ -1691,6 +1691,8 @@ function storyQuestion(){
 // Fox stage 3 interactions: entry wave, idle sleep, gem reaction
 let foxIdleTimer=null,foxEntered=false,foxLastMood="cheer",foxReactTimer=null;
 function foxReact(mood,backTo,ms){
+ const lottieState={happy:"happy",sad:"sad",victory:"celebrate",proud:"celebrate",cheer:"happy",think:"think",surprised:"celebrate"}[mood];
+ if(lottieState)foxPlay(lottieState);
  foxSetMood(mood);
  clearTimeout(foxReactTimer);
  foxReactTimer=setTimeout(()=>foxSetMood(backTo||foxLastMood),ms||1400);
@@ -1720,6 +1722,7 @@ function setActiveNav(id){
  });
 }
 function showHome(){
+ setTimeout(()=>foxPlay("idle"),600);
  setActiveNav("navHome");
  document.body.classList.add("home-screen");
  window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
@@ -2025,6 +2028,8 @@ const foxReduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function foxPlay(state){
  const box=document.querySelector(".fox-lottie");
  if(!box||!window.lottie||foxReduced())return false;
+ box.style.display="block";box.style.width="110px";box.style.height="110px";
+ const img=box.parentElement.querySelector(".foximg");if(img)img.style.display="none";
  try{
   if(foxAnim){foxAnim.destroy();foxAnim=null;}
   box.innerHTML="";
@@ -2033,6 +2038,9 @@ function foxPlay(state){
   return true;
  }catch(e){return false;}
 }
+document.addEventListener("click",e=>{
+ if(e.target.closest(".foxwrap")&&Date.now()-foxTapAt>1000){foxTapAt=Date.now();foxPlay("happy");}
+});
 document.addEventListener("visibilitychange",()=>{
  if(!foxAnim)return;
  document.hidden?foxAnim.pause():foxAnim.play();
@@ -2043,7 +2051,7 @@ function foxHTML(mood){
  const key=ASSETS[mood]?mood:"happy";
  const scarf=save.scarf||"green";
  const img=(scarf!=="green"&&SCARF_ASSETS[scarf]&&SCARF_ASSETS[scarf][key])||ASSETS[key];
- return `<span class="foxwrap"><img class="foximg fox-${mood||"idle"}" src="${img}" alt="فوكس">${acc?`<span class="acc">${acc.ic}</span>`:""}</span>`;
+ return `<span class="foxwrap"><span class="fox-lottie" style="display:none"></span><img class="foximg fox-${mood||"idle"}" src="${img}" alt="فوكس">${acc?`<span class="acc">${acc.ic}</span>`:""}</span>`;
 }
 function buddyHTML(msg,mood){ foxLastMood=mood||"cheer"; foxArmIdle();
  const map={happy:"happy",cheer:"cheer",sad:"sad",think:"think",proud:"victory",surprised:"surprised",sleep:"sleep",determined:"determined",victory:"victory",idle:"cheer"};
