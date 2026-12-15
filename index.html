@@ -1108,6 +1108,36 @@ body.in-stage #app .feedback{margin-top:5px!important;padding:6px 8px!important;
  body.in-stage #app .speaker{width:46px!important;height:46px!important}
 }
 
+
+/* Heart regeneration timer: dedicated row, never overlaps hearts or nearby controls */
+body.in-stage #app .hearts{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:5px!important;min-height:0!important;
+ height:auto!important;overflow:visible!important;position:relative!important;
+ margin:5px 0 10px!important;padding:0 4px!important;line-height:1.2!important;
+}
+body.in-stage #app .heart-icons{
+ display:block!important;min-height:27px!important;line-height:27px!important;
+ white-space:nowrap!important;letter-spacing:3px!important;
+}
+body.in-stage #app .hearttimer{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ position:static!important;inset:auto!important;transform:none!important;float:none!important;
+ box-sizing:border-box!important;min-height:25px!important;height:25px!important;
+ max-width:100%!important;width:max-content!important;padding:3px 12px!important;
+ margin:0 auto!important;border-radius:999px!important;background:#f0f5fb!important;
+ color:#53627b!important;font-size:12px!important;font-weight:800!important;
+ line-height:18px!important;white-space:nowrap!important;overflow:visible!important;
+}
+#heartsOverlay .overlay-card{gap:14px!important;padding:22px 20px!important}
+#heartsOverlay .overlay-card p{line-height:1.7!important;margin:0 auto 4px!important;max-width:32ch}
+#heartsOverlay .hearttimer{display:inline-flex;position:static;min-height:26px;align-items:center;line-height:1.5}
+@media(max-height:720px){
+ body.in-stage #app .hearts{gap:3px!important;margin:3px 0 7px!important}
+ body.in-stage #app .heart-icons{min-height:24px!important;line-height:24px!important}
+ body.in-stage #app .hearttimer{height:23px!important;min-height:23px!important;font-size:11px!important}
+}
+
 </style>
 <script defer src="assets/lottie_light.min.js"></script>
 </head>
@@ -1848,7 +1878,7 @@ function nextHeartIn(){
 function heartsHTML(){
  ensureHearts();
  const n=save.hearts.count;
- return `<div class="hearts" aria-label="القلوب المتبقية ${n}">${"❤️".repeat(n)}${"🤍".repeat(Math.max(0,CONFIG.MAX_HEARTS-n))}${n<CONFIG.MAX_HEARTS?`<div class="hearttimer">${nextHeartIn()}</div>`:""}</div>`;
+ return `<div class="hearts" aria-label="القلوب المتبقية ${n}"><span class="heart-icons">${"❤️".repeat(n)}${"🤍".repeat(Math.max(0,CONFIG.MAX_HEARTS-n))}</span>${n<CONFIG.MAX_HEARTS?`<span class="hearttimer" role="status">${nextHeartIn()}</span>`:""}</div>`;
 }
 function refreshHearts(){
  document.querySelectorAll(".hearts").forEach(el=>{el.outerHTML=heartsHTML();});
