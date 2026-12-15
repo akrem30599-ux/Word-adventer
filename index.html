@@ -1068,7 +1068,9 @@ function completeActivity(xp,kind){
 }
 function foxHTML(mood){
  const acc=save.shop&&save.shop.equipped?SHOP.find(x=>x.id===save.shop.equipped):null;
- const img=ASSETS[mood]||ASSETS.happy;
+ const key=ASSETS[mood]?mood:"happy";
+ const scarf=save.scarf||"green";
+ const img=(scarf!=="green"&&SCARF_ASSETS[scarf]&&SCARF_ASSETS[scarf][key])||ASSETS[key];
  return `<span class="foxwrap"><img class="foximg fox-${mood||"idle"}" src="${img}" alt="فوكس">${acc?`<span class="acc">${acc.ic}</span>`:""}</span>`;
 }
 function buddyHTML(msg,mood){ foxLastMood=mood||"cheer"; foxArmIdle();
