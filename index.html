@@ -784,12 +784,12 @@ function foxReact(mood,backTo,ms){
 }
 function foxSetMood(mood){
  if(mood!=="sleep")foxLastMood=mood;
- const img=document.querySelector(".buddy .foximg");
- if(!img)return;
+ const imgs=document.querySelectorAll(".buddy .foximg");
+ if(!imgs.length)return;
  const map={happy:"happy",cheer:"cheer",sad:"sad",think:"think",proud:"victory",surprised:"surprised",sleep:"sleep",determined:"determined",victory:"victory",idle:"cheer"};
  const key=map[mood]||"cheer",scarf=save.scarf||"green";
- img.src=(scarf!=="green"&&SCARF_ASSETS[scarf]&&SCARF_ASSETS[scarf][key])||ASSETS[key];
- img.className="foximg fox-"+mood;
+ const src=(scarf!=="green"&&SCARF_ASSETS[scarf]&&SCARF_ASSETS[scarf][key])||ASSETS[key];
+ imgs.forEach(img=>{img.src=src;img.className="foximg fox-"+mood;});
 }
 function foxArmIdle(){
  clearTimeout(foxIdleTimer);
@@ -1081,7 +1081,8 @@ function listenQ(){
  if(qIdx>=5){round=1;nextRound();return;}
  const w=words()[qIdx];
  const opts=shuffle([w,...shuffle(words().filter(x=>x!==w)).slice(0,3)]);
- app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · السؤال ${qIdx+1} من 5`)+`
+ app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · السؤال ${qIdx+1} من 5`)+
+ buddyHTML("استمع جيدًا واختر الصورة الصحيحة! 🦊","think")+`
  <div class="roundtag">🔊 الجولة 1: استمع واختر الصورة الصحيحة</div>${heartsHTML()}${comboHTML()}
  <button class="speaker" id="spk" aria-label="استمع إلى الكلمة">🔊</button>
  <p class="hintline">اضغط مكبر الصوت واستمع، ثم اختر الصورة</p>${replayHTML(w.en)}
@@ -1109,7 +1110,8 @@ function buildQ(){
  let tiles=shuffle(letters.map((ch,i)=>({ch,i})));
  if(tiles.map(t=>t.ch).join("")===letters.join("")&&letters.length>1)tiles=tiles.reverse();
  let pos=0;
- app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · الكلمة ${qIdx+1} من 5`)+`
+ app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · الكلمة ${qIdx+1} من 5`)+
+ buddyHTML("هيا نرتّب الحروف معًا! 🦊","think")+`
  <div class="roundtag">🔤 الجولة 2: رتّب الحروف لتكوين الكلمة</div>${heartsHTML()}${comboHTML()}
  <div class="bigemo">${wordPic(w,"wordimg big")}</div>
  <div class="arword">${esc(w.ar)} <button class="opt" id="spk" style="padding:4px 12px;font-size:18px" aria-label="استمع إلى النطق">🔊</button></div>
@@ -1141,7 +1143,8 @@ function memoryRound(){
  const arList=shuffle(ws.map((w,i)=>({w,i})));
  const enList=shuffle(ws.map((w,i)=>({w,i})));
  let selected=null,matched=0;
- app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · صِل 5 أزواج`)+`
+ app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · صِل 5 أزواج`)+
+ buddyHTML("ابحث عن الكلمة المطابقة! 🦊","think")+`
  <div class="roundtag">🔗 الجولة 3: صِل الكلمة العربية بالإنجليزية بسهم</div>${heartsHTML()}${comboHTML()}
  <p class="hintline">اسحب من كلمة إلى معناها، أو اضغط الكلمة ثم اضغط معناها 👆</p>
  <div class="connect-wrap" id="cwrap">
