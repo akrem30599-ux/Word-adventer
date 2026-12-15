@@ -1490,6 +1490,39 @@ body.map-sheet-open{overflow:hidden!important;overscroll-behavior:none}
  body.map-screen #app .node.current{animation:none}
  body.map-screen #app .node{transition:none}
 }
+
+/* Focused map fixes: opaque locked nodes and readable sticky stats */
+body.map-screen #app .node:disabled,
+body.map-screen #app .node.locked{
+  position:relative;z-index:4;opacity:1!important;filter:none!important;
+  background:#edf1f4!important;
+  border-color:#d3dce4!important;
+  box-shadow:0 6px 0 #c7d1da,0 9px 15px rgba(48,65,82,.12)!important;
+}
+body.map-screen #app .node.locked .nodeic,
+body.map-screen #app .node:disabled .nodeic{
+  opacity:1!important;filter:grayscale(1) brightness(.82)!important;
+}
+body.map-screen #app .nodeicwrap.locked .nodeic{
+  opacity:1!important;filter:grayscale(1) brightness(.82)!important;
+}
+body.map-screen #app .node.locked .lockbadge,
+body.map-screen #app .node:disabled .lockbadge{
+  z-index:6;right:-4px;bottom:-3px;width:20px;height:20px;
+  font-size:12px;line-height:1;background:#fff;border:1px solid #cbd5df;
+  box-shadow:0 2px 5px rgba(36,59,83,.2);
+}
+body.map-screen #app .node-row{z-index:2}
+body.map-screen #app .node{z-index:4}
+body.map-screen .map-stats{
+  position:sticky;top:0;z-index:80;
+  padding-top:calc(env(safe-area-inset-top) + 6px);
+  background:rgba(255,255,255,.88);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  box-shadow:0 5px 14px rgba(45,68,94,.10);
+}
+
 </style>
 </head>
 <body>
