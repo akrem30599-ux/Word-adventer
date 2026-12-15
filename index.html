@@ -1583,6 +1583,127 @@ body.map-screen #app .node .node-name{
   text-align:center;white-space:nowrap;text-overflow:ellipsis;
 }
 
+
+/* ===== Visual polish pass: home, map, learning, shop and navigation ===== */
+:root{
+ --ui-card-shadow:0 8px 22px rgba(10,25,55,.13);
+ --ui-soft-shadow:0 4px 12px rgba(10,25,55,.10);
+ --ui-focus-ring:0 0 0 3px rgba(49,230,255,.22);
+}
+#app .card,
+#app .missions,
+#app .worldsec,
+#app .overlay-card,
+#app .stage-card{
+ border-radius:20px;
+ box-shadow:var(--ui-soft-shadow);
+}
+#app .home-dashboard{gap:14px}
+#app .home-stats span,
+#app .home-stats button{
+ border-radius:16px;
+ box-shadow:0 3px 0 rgba(35,63,99,.07),0 5px 12px rgba(35,63,99,.06);
+ transition:transform .16s ease,box-shadow .16s ease;
+}
+#app .home-stats button:active{transform:translateY(1px);box-shadow:none}
+#app .home-dashboard .buddy .bubble{
+ border-radius:20px;
+ box-shadow:var(--ui-soft-shadow);
+}
+#app .home-stage{
+ border-radius:22px;
+ box-shadow:var(--ui-card-shadow);
+}
+#app .home-dashboard .continue-btn,
+#app .btn{
+ min-height:50px;
+ border-radius:16px;
+ box-shadow:0 4px 0 rgba(5,83,48,.16),0 7px 16px rgba(8,80,50,.10);
+ transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+#app .btn:active,
+#app .home-dashboard .continue-btn:active{
+ transform:translateY(2px);
+ box-shadow:0 1px 0 rgba(5,83,48,.14);
+ filter:brightness(.98);
+}
+#app .btn.ghost{box-shadow:none}
+#app .node{
+ box-shadow:0 7px 0 rgba(34,91,66,.12),0 12px 20px rgba(28,76,58,.10);
+ transition:transform .18s ease,box-shadow .18s ease;
+}
+#app .node.current{box-shadow:0 0 0 4px rgba(39,193,125,.14),0 8px 0 rgba(23,126,81,.17),0 14px 24px rgba(28,76,58,.14)}
+#app .node:active{transform:scale(.98)}
+#app .node .node-name{
+ max-width:78%;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+ border-radius:999px;
+ box-shadow:inset 0 1px 2px rgba(30,55,85,.06);
+}
+#app .opt,
+#app .chal,
+#app .mcard,
+#app .stage{
+ border-radius:17px;
+ transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+}
+#app .opt:active,
+#app .chal:active,
+#app .mcard:active,
+#app .stage:not(:disabled):active{transform:scale(.985)}
+#app .opt:focus-visible,
+#app .chal:focus-visible,
+#app .mcard:focus-visible,
+#app .stage:focus-visible,
+#app .shopitem button:focus-visible{
+ outline:3px solid rgba(49,230,255,.7);
+ outline-offset:3px;
+}
+#app .shopitem{
+ border-radius:19px;
+ box-shadow:var(--ui-soft-shadow);
+ transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+#app .shopitem:active{transform:translateY(1px)}
+#app .shopitem.equipped{box-shadow:0 0 0 2px rgba(53,224,138,.12),var(--ui-soft-shadow)}
+#app .shopitem button{min-height:42px;border-radius:14px}
+.bottomnav{
+ box-shadow:0 -7px 24px rgba(8,16,43,.13);
+ padding-top:9px;
+}
+.bottomnav button{
+ min-width:58px;
+ min-height:54px;
+ border-radius:15px;
+ transition:background .16s ease,color .16s ease,transform .16s ease;
+}
+.bottomnav button.active{
+ background:rgba(49,230,255,.10);
+}
+.bottomnav button:active{transform:translateY(1px)}
+#app .roundtag{border-radius:14px;box-shadow:var(--ui-soft-shadow)}
+#app .overlay-card{max-height:calc(100dvh - 32px);overflow:auto}
+@media(max-width:380px){
+ #app .home-stats{gap:5px}
+ #app .home-stats span,#app .home-stats button{padding-inline:2px;border-radius:13px}
+ #app .home-dashboard{gap:11px}
+ #app .node .node-name{max-width:76%}
+ .bottomnav button{min-width:0;padding-inline:7px}
+}
+@media(min-width:600px){
+ #app .home-dashboard,#app .map{max-width:560px;margin-inline:auto}
+ #app .shopgrid{gap:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ #app .home-stats span,#app .home-stats button,
+ #app .btn,#app .node,#app .opt,#app .chal,#app .mcard,
+ #app .stage,#app .shopitem,.bottomnav button{
+  transition:none!important;
+ }
+}
+
 </style>
 </head>
 <body>
