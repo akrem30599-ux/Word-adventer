@@ -228,6 +228,15 @@ footer{color:var(--muted)}
 .stile{background:#fff;border:3px solid var(--line);border-bottom-width:6px;border-radius:14px;padding:12px 18px;font:inherit;font-weight:900;font-size:19px;cursor:pointer;color:var(--text)}
 .stile:disabled{opacity:.25}
 .strength{font-size:13px;font-weight:800}
+
+.actgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:8px 0}
+.actcell{height:22px;border-radius:6px;background:#58cc02}
+.me-row{font-weight:900;color:#5b3df0;background:#eaf6ff;border-radius:10px;padding:4px 8px}
+.story-line{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;text-align:left}
+.sword{background:none;border:none;font:inherit;font-weight:800;font-size:20px;color:#24304d;cursor:pointer;padding:2px 3px;border-radius:8px}
+.sword:active{background:#eaf6ff;color:#5b3df0}
+.story-ar{color:var(--muted);font-size:15px;margin-top:6px;text-align:right}
+.story-q{font-size:22px;font-weight:900;text-align:center}
 </style>
 </head>
 <body>
@@ -243,6 +252,7 @@ footer{color:var(--muted)}
  <button id="navTrain"><span class="ic">🏋️</span>التدريب</button>
  <button id="navBook"><span class="ic">📒</span>الدفتر</button>
  <button id="navShop"><span class="ic">🛍️</span>المتجر</button>
+ <button id="navProfile"><span class="ic">👤</span>ملفي</button>
 </nav>
 <script>
 "use strict";
@@ -490,6 +500,161 @@ function startStrengthen(i){
  },pool.slice());
 }
 
+
+/* ---- Phase 4: backup, stats, stories, weekly challenge ---- */
+function exportProgress(){
+ const data={app:"word-adventure",version:2,exportedAt:new Date().toISOString(),save};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="word-adventure-progress.json";
+ a.click();URL.revokeObjectURL(a.href);
+ save.lastExport=Date.now();persist();
+}
+function importProgress(file){
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(!data||data.app!=="word-adventure"||!data.save||typeof data.save!=="object")
+    throw new Error("bad");
+   const imp=data.save;
+   const summary=`XP: ${imp.xp||0} · السلسلة: ${imp.learnStreak?imp.learnStreak.count:0} يوم · مراحل منجزة: ${Object.keys(imp.stars||{}).length}`;
+   if(!confirm(`استيراد هذا التقدم؟\n${summary}\nسيستبدل تقدمك الحالي.`))return;
+   localStorage.setItem("wordAdventureBackup",JSON.stringify(save));
+   save=imp;persist();showHome();
+   alert("تم استيراد تقدمك بنجاح 🎉");
+  }catch(e){alert("هذا الملف غير صالح أو تالف، ولم يتغير تقدمك الحالي.");}
+ };
+ reader.readAsText(file);
+}
+function weekKey(){
+ const d=new Date();const day=(d.getDay()+6)%7;
+ d.setDate(d.getDate()-day);
+ return d.toLocaleDateString("en-CA");
+}
+function seededRand(seed){let x=seed;return()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648;};}
+function weeklyBoard(){
+ const wk=weekKey();
+ let seed=0;for(const c of wk)seed+=c.charCodeAt(0)*7;
+ const rnd=seededRand(seed);
+ const names=["سارة 🦉","يوسف 🐼","مريم 🦋","عمر 🐯","ليلى 🌸","خالد 🦁","نور ⭐","آدم 🚀","هبة 🌈"];
+ const bots=names.map(name=>({name,xp:40+Math.floor(rnd()*260)}));
+ const myWeekXP=Object.entries(save.activityLog||{})
+  .filter(([date])=>date>=wk).reduce((a,[,xp])=>a+xp,0);
+ const board=[...bots,{name:"أنت 🦊",xp:myWeekXP,me:true}].sort((a,b)=>b.xp-a.xp);
+ return {wk,board,myWeekXP};
+}
+function showProfile(){
+ screenGen++;inReview=false;inStage=false;
+ const log=save.activityLog||{};
+ const days=[];for(let i=29;i>=0;i--){
+  const d=new Date(Date.now()-i*86400000).toLocaleDateString("en-CA");
+  days.push({d,xp:log[d]||0});
+ }
+ const learned=completedWords();
+ const mastered=learned.filter(w=>weakness(w.en)<0).length;
+ const weakest=[...learned].sort((a,b)=>weakness(b.en)-weakness(a.en)).slice(0,5).filter(w=>weakness(w.en)>0);
+ const {wk,board}=weeklyBoard();
+ const myRank=board.findIndex(b=>b.me)+1;
+ const exportDue=!save.lastExport||Date.now()-save.lastExport>7*86400000;
+ app.innerHTML=`<div class="roundtag">👤 ملفي وإحصائياتي</div>
+ ${buddyHTML(`أنت في المركز <b>${myRank}</b> في تحدي فوكس الأسبوعي 🦊 واصل لتتصدر!`,"proud")}
+ <div class="missions"><p>🏆 <b>تحدي فوكس الأسبوعي</b> (أسبوع ${wk})</p>
+ ${board.map((b,i)=>`<p class="${b.me?"me-row":""}">${i+1}. ${b.name} — ✨ ${b.xp} XP</p>`).join("")}
+ <p>المكافأة نهاية الأسبوع: الأول 💎50 · الثاني 💎30 · الثالث 💎20</p></div>
+ <div class="missions"><p>📊 <b>نشاط آخر 30 يومًا</b></p>
+ <div class="actgrid">${days.map(x=>`<span class="actcell" title="${x.d}: ${x.xp} XP" style="opacity:${x.xp?Math.min(1,.35+x.xp/60):.12}"></span>`).join("")}</div>
+ <p>كلمات تعلمتها: ${learned.length} من 110 · متقنة: ${mastered}</p>
+ ${weakest.length?`<p>أضعف كلماتك: ${weakest.map(w=>`${wordPic(w,"wordimg chip")} ${esc(w.ar)}`).join(" · ")}</p>`:""}
+ </div>
+ <div class="missions"><p>💾 <b>النسخ الاحتياطي</b>${exportDue?" — مرّ وقت على آخر تصدير، احمِ تقدمك!":""}</p>
+ <p><button class="mini" id="expBtn">تصدير تقدمي ⬇️</button>
+ <button class="mini" id="impBtn">استيراد تقدم ⬆️</button>
+ <input type="file" id="impFile" accept="application/json" hidden></p></div>
+ <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
+ document.getElementById("home").onclick=showHome;
+ document.getElementById("expBtn").onclick=()=>{exportProgress();showProfile();};
+ const impFile=document.getElementById("impFile");
+ document.getElementById("impBtn").onclick=()=>impFile.click();
+ impFile.onchange=()=>{if(impFile.files[0])importProgress(impFile.files[0]);};
+}
+/* ---- Stories ---- */
+const STORIES=[
+ {title:"فوكس والقطة",emo:"🦊",sentences:[
+   {en:"Fox sees a cat.",ar:"يرى فوكس قطة."},
+   {en:"The cat is happy.",ar:"القطة سعيدة."},
+   {en:"Fox loves the cat.",ar:"فوكس يحب القطة."},
+   {en:"They play in the house.",ar:"يلعبان في البيت."}],
+  questions:[
+   {q:"ماذا رأى فوكس؟",opts:["قطة","كلب","سمكة"],a:0},
+   {q:"أين لعبا؟",opts:["في المدرسة","في البيت","في السوق"],a:1}]},
+ {title:"رحلة إلى المدينة",emo:"🏙️",sentences:[
+   {en:"I see a big city.",ar:"أرى مدينة كبيرة."},
+   {en:"The train is fast.",ar:"القطار سريع."},
+   {en:"We love the park.",ar:"نحب الحديقة."},
+   {en:"The sun is happy today.",ar:"الشمس سعيدة اليوم."}],
+  questions:[
+   {q:"كيف كان القطار؟",opts:["بطيئًا","سريعًا","صغيرًا"],a:1},
+   {q:"ماذا نحب؟",opts:["الحديقة","السوق","الجسر"],a:0}]},
+];
+let storyIdx=0,storyQ=0,storyScore=0;
+function showStories(){
+ screenGen++;inReview=false;
+ app.innerHTML=`<div class="roundtag">📖 قصص قصيرة</div>
+ ${buddyHTML("اختر قصة واقرأها معي 🦊 اضغط أي كلمة إنجليزية لترى معناها وتسمع نطقها.","happy")}
+ <div class="challenges">${STORIES.map((st,i)=>`<button class="chal" data-story="${i}">${st.emo} ${st.title}<small>${st.sentences.length} جمل + سؤالان</small></button>`).join("")}</div>
+ <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
+ document.getElementById("home").onclick=showHome;
+ app.querySelectorAll("[data-story]").forEach(b=>b.onclick=()=>{storyIdx=+b.dataset.story;storyQ=0;storyScore=0;readStory();});
+}
+function readStory(){
+ const st=STORIES[storyIdx];
+ const allWords=STAGES.flatMap(x=>x.words);
+ const meaning=en=>{const w=allWords.find(x=>x.en.toLowerCase()===en.toLowerCase());return w?w.ar:"";};
+ app.innerHTML=`<div class="roundtag">${st.emo} ${st.title}</div>
+ ${st.sentences.map(sen=>`<div class="story-line" dir="ltr">${sen.en.split(" ").map(word=>{
+   const clean=word.replace(/[^A-Za-z]/g,"");
+   return `<button class="sword" data-w="${esc(clean)}">${esc(word)}</button>`;}).join(" ")}
+  <div class="story-ar" dir="rtl">${esc(sen.ar)}</div></div>`).join("")}
+ <div class="feedback" id="fb">اضغط كلمة لمعناها ونطقها 👆</div>
+ <button class="btn" id="toQ">أسئلة الفهم ❓</button>
+ <button class="btn ghost" id="home">عودة إلى القصص 📖</button>`;
+ document.getElementById("home").onclick=showStories;
+ document.getElementById("toQ").onclick=storyQuestion;
+ app.querySelectorAll(".sword").forEach(b=>b.onclick=()=>{
+  const m=meaning(b.dataset.w);
+  document.getElementById("fb").textContent=m?`${b.dataset.w} = ${m}`:b.dataset.w;
+  speak(b.dataset.w);
+ });
+}
+function storyQuestion(){
+ const st=STORIES[storyIdx];
+ if(storyQ>=st.questions.length){
+  completeActivity(10,'story');
+  app.innerHTML=`<div class="roundtag">📖 انتهت القصة</div>
+  ${buddyHTML(`أجبت عن ${storyScore} من ${st.questions.length} أسئلة صحيحة 🦊`,"proud")}
+  <button class="btn" id="again">قصص أخرى 📖</button>
+  <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
+  document.getElementById("again").onclick=showStories;
+  document.getElementById("home").onclick=showHome;
+  return;
+ }
+ const q=st.questions[storyQ];
+ app.innerHTML=`<div class="roundtag">❓ سؤال ${storyQ+1} من ${st.questions.length}</div>
+ <p class="story-q">${esc(q.q)}</p>
+ <div class="opts" style="grid-template-columns:1fr">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>
+ <div class="feedback" id="fb"></div>`;
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+  const ok=+b.dataset.i===q.a;
+  b.classList.add(ok?"good":"bad");
+  if(ok)storyScore++;
+  document.getElementById("fb").textContent=ok?"صحيح! 🎉":`الصحيح: ${q.opts[q.a]}`;
+  app.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+  later(()=>{storyQ++;storyQuestion();},1300);
+ });
+}
+
 function showHome(){
  screenGen++;inReview=false;inStage=false;
  const total=Object.values(save.stars).reduce((a,b)=>a+b,0);
@@ -680,6 +845,9 @@ function addXP(n){
  if(save.dailyGoalNext&&(!save.xpToday||save.xpToday.date!==today)){save.dailyGoal=save.dailyGoalNext;save.dailyGoalNext=null;}
  if(!save.xpToday||save.xpToday.date!==today)save.xpToday={date:today,xp:0,goalCelebrated:false};
  save.xpToday.xp+=n;
+ save.activityLog=save.activityLog||{};save.activityLog[today]=(save.activityLog[today]||0)+n;
+ const logKeys=Object.keys(save.activityLog).sort();
+ while(logKeys.length>90)delete save.activityLog[logKeys.shift()];
  if(save.dailyGoal&&save.xpToday.xp>=save.dailyGoal&&!save.xpToday.goalCelebrated){
   save.xpToday.goalCelebrated=true;confetti();
  }
@@ -1370,6 +1538,7 @@ function showTraining(){
   <button class="chal" id="tWrite" ${anyDone?"":"disabled"}>✍️ اسمع واكتب<small>اكتب الكلمة بنفسك</small></button>
   <button class="chal" id="tSentence" ${anyDone?"":"disabled"}>🧩 أكمل الجملة<small>استعمل الكلمة في جملة</small></button>
   <button class="chal" id="tSpeed" ${anyDone?"":"disabled"}>⚡ تحدي السرعة<small>30 ثانية</small></button>
+  <button class="chal" id="tStories">📖 قصص قصيرة<small>اقرأ وأجب</small></button>
   <button class="chal" id="tDaily" ${anyDone?"":"disabled"}>📅 التحدي اليومي<small>${dailyLabel()}</small></button>
   ${(window.SpeechRecognition||window.webkitSpeechRecognition)?`<button class="chal" id="tPron" ${anyDone?"":"disabled"}>🎤 تدريب النطق<small>قل الكلمة بصوتك</small></button>`:""}
  </div>
@@ -1377,7 +1546,7 @@ function showTraining(){
  document.getElementById("home").onclick=showHome;
  const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn;};
  bind("tMixed",startMixed);bind("tReview",startReviewMatch);bind("tWrite",startListenWrite);
- bind("tSentence",startSentence);bind("tSpeed",startSpeed);bind("tDaily",startDaily);bind("tPron",startPronounce);
+ bind("tSentence",startSentence);bind("tSpeed",startSpeed);bind("tDaily",startDaily);bind("tPron",startPronounce);bind("tStories",showStories);
 }
 
 /* ---- Placement & tier tests ---- */
@@ -1489,6 +1658,7 @@ document.getElementById("navHome").onclick=showHome;
 document.getElementById("navTrain").onclick=showTraining;
 document.getElementById("navBook").onclick=showNotebook;
 document.getElementById("navShop").onclick=showShop;
+document.getElementById("navProfile").onclick=showProfile;
 showHome();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 </script>
