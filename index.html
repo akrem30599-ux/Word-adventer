@@ -220,6 +220,14 @@ footer{color:var(--muted)}
 .citem.sel{border-color:var(--cyan);background:#eaf6ff;transform:scale(1.04)}
 .citem.done{border-color:var(--green);background:#d7ffb8;opacity:.85}
 .citem.bad{border-color:var(--red);background:#ffdfe0;animation:shake .3s}
+
+.sent-slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0;min-height:52px}
+.sent-slot{min-width:64px;padding:12px 10px;border-bottom:4px solid var(--cyan);text-align:center;font-weight:900;font-size:19px;color:#5b3df0}
+.sent-slot.filled{background:#eaf6ff;border-radius:12px 12px 0 0}
+.sent-tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.stile{background:#fff;border:3px solid var(--line);border-bottom-width:6px;border-radius:14px;padding:12px 18px;font:inherit;font-weight:900;font-size:19px;cursor:pointer;color:var(--text)}
+.stile:disabled{opacity:.25}
+.strength{font-size:13px;font-weight:800}
 </style>
 </head>
 <body>
@@ -461,6 +469,27 @@ function bindDailyGoal(){
  if(mb)mb.onclick=()=>{save.muted=!save.muted;persist();showHome();};
 }
 
+
+/* ---- Phase 3.3: skill strength decay ---- */
+function stageStrength(i){
+ const st=save.stageStrength&&save.stageStrength[i];
+ if(!st)return null;
+ const days=Math.floor((Date.now()-st.last)/86400000);
+ if(days<=3)return 100;
+ return Math.max(0,100-(days-3)*10);
+}
+function markStageStrength(i){
+ save.stageStrength=save.stageStrength||{};
+ save.stageStrength[i]={last:Date.now()};persist();
+}
+function startStrengthen(i){
+ inReview=true;
+ const pool=STAGES[i].words;
+ startTest(pool,`تقوية مرحلة ${STAGES[i].name}`,(score,total)=>{
+  if(score>=Math.ceil(total*0.6))markStageStrength(i);
+ },pool.slice());
+}
+
 function showHome(){
  screenGen++;inReview=false;inStage=false;
  const total=Object.values(save.stars).reduce((a,b)=>a+b,0);
@@ -489,6 +518,7 @@ function showHome(){
     <button class="node ${st>=2?"done":""} ${i===current?"current":""}" data-stage="${i}" ${unlocked?"":"disabled"}>
      <span class="emo">${unlocked?STAGES[i].emo:"🔒"}</span>${esc(STAGES[i].name)}
      <span class="stars">${"⭐".repeat(st)}${"☆".repeat(3-st)}</span>
+     ${(()=>{const str=stageStrength(i);return str===null?"":`<span class="strength" style="color:${str>=70?"#58cc02":str>=40?"#e08a00":"#ff4b4b"}">💪 قوة المهارة ${str}%</span>`;})()}
      ${unlocked?"":`<span class="lockmsg">${i===TIERS[tierOf(i)].from?"أنهِ المستوى السابق أو اجتز اختبار تحديد المستوى":"تحتاج ⭐⭐ في المرحلة السابقة"}</span>`}
     </button></div>`;
   }
@@ -610,7 +640,7 @@ function startStage(i){
  ensureHearts();persist();
  if(save.hearts.count===0){inStage=false;showHome();setTimeout(showHeartsEmpty,50);return;}
  stageIdx=i;round=0;qIdx=0;mistakes=0;doneSteps=0;mistakeWords=new Set();
- totalSteps=5+5+5; // 5 listen + 5 build + 5 matches
+ totalSteps=5+5+5+2; // listen + build + connect + 2 sentences
  nextRound();
 }
 function words(){return STAGES[stageIdx].words;}
@@ -710,7 +740,8 @@ function nextRound(){
  if(round===0)listenQ();
  else if(round===1)buildQ();
  else if(round===2)memoryRound();
- else if(round===3&&mistakeWords.size){reviewQueue=[...mistakeWords];reviewQ();}
+ else if(round===3)sentenceRoundQ();
+ else if(round===4&&mistakeWords.size){reviewQueue=[...mistakeWords];reviewQ();}
  else winStage();
 }
 /* ---- Round 1: listen & choose ---- */
@@ -854,6 +885,55 @@ function memoryRound(){
    tryConnect(from,item);
   }
  });
+}
+
+
+/* ---- Phase 3.1: sentence building round ---- */
+let sentRoundIdx=0;
+function sentenceRoundQ(){
+ if(qIdx===0)sentRoundIdx=0;
+ if(sentRoundIdx>=2){round=4;nextRound();return;}
+ const ws=words();
+ const w=ws[(stageIdx+sentRoundIdx*2)%ws.length];
+ const templates=[
+  {ar:`أرى ${w.ar}`,en:["I","see","a",w.en]},
+  {ar:`أحب ${w.ar}`,en:["I","love","the",w.en]},
+  {ar:`هذا ${w.ar}`,en:["This","is","a",w.en]},
+ ];
+ const tpl=templates[(stageIdx+sentRoundIdx)%templates.length];
+ const distractors=shuffle(["happy","big","now","very"].filter(d=>!tpl.en.includes(d))).slice(0,2);
+ const tiles=shuffle([...tpl.en,...distractors]);
+ let chosen=[];
+ app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · جملة ${sentRoundIdx+1} من 2`)+`
+ <div class="roundtag">🧩 الجولة 4: رتّب الكلمات لتكوين الجملة</div>${heartsHTML()}${comboHTML()}
+ ${buddyHTML(`ترجم إلى الإنجليزية: <b>${esc(tpl.ar)}</b>`,"think")}
+ <div class="sent-slots" id="slots" dir="ltr">${tpl.en.map(()=>`<span class="sent-slot"></span>`).join("")}</div>
+ <div class="sent-tiles" dir="ltr">${tiles.map((t,i)=>`<button class="stile" data-t="${esc(t)}" data-i="${i}">${esc(t)}</button>`).join("")}</div>
+ <button class="btn ghost" id="sentUndo">تراجع ↩️</button>
+ <div class="feedback" id="fb"></div>`;
+ const slotsEl=document.getElementById("slots");
+ function renderSlots(){
+  slotsEl.innerHTML=tpl.en.map((_,i)=>`<span class="sent-slot ${chosen[i]?"filled":""}">${chosen[i]?esc(chosen[i].t):""}</span>`).join("");
+ }
+ app.querySelectorAll(".stile").forEach(b=>b.onclick=()=>{
+  if(b.disabled||chosen.length>=tpl.en.length)return;
+  b.disabled=true;chosen.push({t:b.dataset.t,btn:b});renderSlots();
+  if(chosen.length<tpl.en.length)return;
+  const fb=document.getElementById("fb");
+  const ok=chosen.map(c=>c.t).join(" ")===tpl.en.join(" ");
+  if(ok){
+   fb.className="feedback good";fb.textContent=`جملة صحيحة! ${tpl.en.join(" ")} 🎉`;
+   speak(tpl.en.join(" "));recordWord(w.en,true);doneSteps++;
+   sentRoundIdx++;later(sentenceRoundQ,1400);
+  }else{
+   fb.className="feedback bad";fb.textContent="الترتيب غير صحيح، حاول مجددًا 💪";
+   mistakes++;mistakeWords.add(w.en);recordWord(w.en,false);loseHeart();
+   later(()=>{chosen.forEach(c=>c.btn.disabled=false);chosen=[];renderSlots();},900);
+  }
+ });
+ document.getElementById("sentUndo").onclick=()=>{
+  const last=chosen.pop();if(last){last.btn.disabled=false;renderSlots();}
+ };
 }
 
 /* ---- Review mistakes ---- */
@@ -1222,6 +1302,63 @@ function speedDone(){
 
 
 /* ---- Training hub ---- */
+
+/* ---- Phase 3.2: pronunciation practice ---- */
+function editDist(a,b){
+ const dp=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);
+ for(let j=0;j<=b.length;j++)dp[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)
+  dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+ return dp[a.length][b.length];
+}
+let pronQs=[],pronIdx=0,pronScore=0;
+function startPronounce(){
+ screenGen++;inReview=false;
+ const pool=completedWords();
+ pronQs=shuffle(pool).slice(0,5);pronIdx=0;pronScore=0;
+ pronQ();
+}
+function pronQ(){
+ if(pronIdx>=pronQs.length){
+  completeActivity(10,'pronounce');
+  app.innerHTML=`<div class="roundtag">🎤 انتهى تدريب النطق</div>
+  ${buddyHTML(`نطقت ${pronScore} من ${pronQs.length} كلمات صحيحة 🦊`,"proud")}
+  <button class="btn" id="again">تدريب جديد 🎤</button>
+  <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
+  document.getElementById("again").onclick=startPronounce;
+  document.getElementById("home").onclick=showHome;
+  return;
+ }
+ const w=pronQs[pronIdx];
+ app.innerHTML=`<div class="roundtag">🎤 انطق الكلمة (${pronIdx+1} من ${pronQs.length})</div>
+ <div class="bigemo">${wordPic(w,"wordimg big")}</div>
+ <div class="arword">${esc(w.ar)}</div>
+ <p class="hintline">اضغط الميكروفون وقل الكلمة بالإنجليزية. الصوت يعالجه متصفحك فقط.</p>
+ <button class="speaker" id="mic" aria-label="ابدأ النطق">🎤</button>
+ <div class="feedback" id="fb"></div>
+ <button class="btn ghost" id="skip">تخطَّ دون خصم ⏭️</button>
+ <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
+ document.getElementById("home").onclick=showHome;
+ document.getElementById("skip").onclick=()=>{pronIdx++;pronQ();};
+ document.getElementById("mic").onclick=()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const fb=document.getElementById("fb");
+  if(!SR){fb.className="feedback bad";fb.textContent="النطق غير مدعوم على هذا المتصفح.";return;}
+  const rec=new SR();rec.lang="en-US";rec.interimResults=false;rec.maxAlternatives=3;
+  fb.className="feedback";fb.textContent="🎧 أستمع إليك… تكلّم الآن";
+  rec.onresult=e=>{
+   const said=[...e.results[0]].map(r=>r.transcript.toLowerCase().replace(/[^a-z ]/g,"").trim());
+   const target=w.en.toLowerCase();
+   const ok=said.some(t=>t===target||(target.length>4&&editDist(t,target)<=1));
+   if(ok){pronScore++;fb.className="feedback good";fb.textContent=`نطق صحيح! ${w.en} 🎉`;recordWord(w.en,true);}
+   else{fb.className="feedback bad";fb.textContent=`سمعت «${said[0]||""}» والكلمة هي ${w.en} — اسمعها وحاول مجددًا`;speak(w.en);}
+   later(()=>{pronIdx++;pronQ();},1600);
+  };
+  rec.onerror=()=>{fb.className="feedback bad";fb.textContent="لم أتمكن من السماع. تحقق من إذن الميكروفون وحاول مجددًا.";};
+  try{rec.start();}catch(e){}
+ };
+}
+
 function showTraining(){
  screenGen++;inReview=false;inStage=false;
  const anyDone=Object.keys(save.stars).length>0;
@@ -1234,12 +1371,13 @@ function showTraining(){
   <button class="chal" id="tSentence" ${anyDone?"":"disabled"}>🧩 أكمل الجملة<small>استعمل الكلمة في جملة</small></button>
   <button class="chal" id="tSpeed" ${anyDone?"":"disabled"}>⚡ تحدي السرعة<small>30 ثانية</small></button>
   <button class="chal" id="tDaily" ${anyDone?"":"disabled"}>📅 التحدي اليومي<small>${dailyLabel()}</small></button>
+  ${(window.SpeechRecognition||window.webkitSpeechRecognition)?`<button class="chal" id="tPron" ${anyDone?"":"disabled"}>🎤 تدريب النطق<small>قل الكلمة بصوتك</small></button>`:""}
  </div>
  <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
  document.getElementById("home").onclick=showHome;
  const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn;};
  bind("tMixed",startMixed);bind("tReview",startReviewMatch);bind("tWrite",startListenWrite);
- bind("tSentence",startSentence);bind("tSpeed",startSpeed);bind("tDaily",startDaily);
+ bind("tSentence",startSentence);bind("tSpeed",startSpeed);bind("tDaily",startDaily);bind("tPron",startPronounce);
 }
 
 /* ---- Placement & tier tests ---- */
@@ -1320,7 +1458,7 @@ function confetti(){
  }
 }
 function winStage(){
- inStage=false;ensureHearts();persist();
+ inStage=false;ensureHearts();markStageStrength(stageIdx);persist();
  confetti();
  const firstTime=!(save.xpStages&&save.xpStages[stageIdx]);
  save.xpStages=save.xpStages||{};save.xpStages[stageIdx]=true;
