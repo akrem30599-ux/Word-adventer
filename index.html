@@ -842,6 +842,163 @@ body.in-stage #app .sent-tiles .stile{min-height:40px;padding:6px 8px}
 }
 @media(prefers-reduced-motion:reduce){body.in-stage #app *{scroll-behavior:auto!important}}
 
+
+/* ===== Cohesive mobile polish: stats, spacing and playable stage viewport ===== */
+body.home-screen .wrap h1{
+ margin:10px 0 13px!important;
+ letter-spacing:0;
+}
+body.home-screen #app{
+ border:1px solid #e7edf5;
+ box-shadow:0 8px 24px rgba(43,67,100,.08);
+}
+body.home-screen .home-dashboard{
+ gap:clamp(11px,2vh,17px)!important;
+}
+body.home-screen .home-stats{
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:8px!important;
+ align-items:stretch;
+}
+body.home-screen .home-stats .stat-chip{
+ min-height:58px;
+ border-radius:17px;
+ padding:7px 5px;
+}
+body.home-screen .home-stats .stat-streak{
+ grid-column:span 2;
+ justify-content:space-evenly;
+}
+body.home-screen .home-stats .stat-streak .streak-part{
+ flex-direction:row;
+ gap:5px;
+}
+body.home-screen .home-stats .stat-streak .streak-part .stat-icon{
+ width:23px;height:23px;
+}
+body.home-screen .home-stats .stat-hearts{
+ min-height:58px;
+}
+body.home-screen .home-dashboard .buddy{
+ gap:12px;
+}
+body.home-screen .home-dashboard .buddy .bubble{
+ border-color:#e5ebf4;
+ box-shadow:0 3px 0 #edf1f7;
+}
+body.home-screen .home-progress{
+ padding:2px 3px;
+}
+body.home-screen .home-stage{
+ gap:11px;
+ padding:clamp(13px,3.5vw,18px);
+}
+body.home-screen .home-stage-head{
+ min-height:42px;
+}
+body.home-screen .home-stage-head h2{
+ line-height:1.25;
+}
+body.home-screen .home-stage-info{
+ gap:12px;
+ padding:2px 0;
+}
+body.home-screen .home-dashboard .continue-btn{
+ min-height:56px;
+ border-radius:17px;
+}
+body.home-screen .home-map-link{
+ min-height:44px;
+ border-radius:14px;
+}
+@media(max-width:380px){
+ body.home-screen .home-stats{gap:6px!important}
+ body.home-screen .home-stats .stat-chip{min-height:53px;font-size:11px}
+ body.home-screen .home-stats .stat-streak .streak-part .stat-icon{width:20px;height:20px}
+ body.home-screen .wrap h1{margin:7px 0 10px!important}
+}
+
+/* Stage screens must scroll instead of clipping answers below the phone viewport */
+body.in-stage{
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ padding-bottom:18px!important;
+}
+body.in-stage .wrap{
+ min-height:100dvh;
+ box-sizing:border-box;
+ padding-bottom:22px!important;
+}
+body.in-stage #app{
+ overflow:visible!important;
+ min-height:0;
+ padding-bottom:18px;
+}
+body.in-stage .topbar{
+ position:sticky;
+ top:5px;
+ z-index:40;
+ box-shadow:0 3px 12px rgba(36,55,84,.08);
+}
+body.in-stage .feedback{
+ position:static!important;
+ bottom:auto!important;
+ margin:12px 0 4px;
+}
+body.in-stage .buddy{
+ margin:10px 0 12px;
+ gap:9px;
+}
+body.in-stage .buddy .foximg{
+ width:58px!important;
+ height:58px!important;
+}
+body.in-stage .roundtag{
+ margin:10px 0;
+ line-height:1.35;
+}
+body.in-stage .opts{
+ gap:10px;
+}
+body.in-stage .opt{
+ min-height:clamp(88px,15vh,124px);
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:5px;
+ padding:10px 7px;
+}
+body.in-stage .opt .wordimg{
+ width:clamp(48px,14vw,72px);
+ height:clamp(48px,14vw,72px);
+ object-fit:contain;
+}
+body.in-stage .opt .emo{
+ font-size:clamp(30px,8vw,40px);
+ margin:0;
+}
+body.in-stage .speaker{
+ margin:8px auto;
+ width:68px;
+ height:68px;
+}
+body.in-stage .hintline{
+ margin:5px 0 9px;
+}
+@media(max-height:650px){
+ body.in-stage .buddy{margin:6px 0}
+ body.in-stage .buddy .foximg{width:48px!important;height:48px!important}
+ body.in-stage .roundtag{margin:6px 0;font-size:15px}
+ body.in-stage .opt{min-height:78px;padding:7px 5px}
+ body.in-stage .opt .wordimg{width:44px;height:44px}
+ body.in-stage .speaker{width:58px;height:58px;font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){
+ body.home-screen .home-dashboard .continue-btn,
+ body.in-stage .opt{transition:none!important}
+}
+
 </style>
 </head>
 <body>
