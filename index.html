@@ -1343,6 +1343,48 @@ body.map-screen #app .tier-badge{position:absolute;top:10px;inset-inline-start:1
 body.map-screen #app .tier-badge small{font-size:11px;font-weight:800;color:#b25e00}
 </style>
 <script defer src="assets/lottie_light.min.js"></script>
+<style id="map-mobile-layout-fix">
+/* Map mobile repair: reserve room for the fixed navigation and prevent clipped labels. */
+html{scroll-padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+body.map-screen{overflow-x:hidden;min-height:100%;overscroll-behavior-x:none}
+body.map-screen #app{
+ box-sizing:border-box;width:100%;max-width:620px;
+ padding:8px 12px calc(138px + env(safe-area-inset-bottom))!important;
+ margin-inline:auto
+}
+body.map-screen #app .worldsec{
+ overflow:visible!important;padding:9px 8px 22px!important;
+}
+body.map-screen #app .map{
+ min-width:0;overflow:visible;padding:5px 0 8px!important;
+}
+body.map-screen #app .node-row{
+ box-sizing:border-box;min-height:104px!important;
+ margin:5px 0!important;position:relative;
+}
+body.map-screen #app .node{
+ flex:0 0 76px;width:76px!important;height:76px!important;
+ min-height:76px!important;max-height:76px!important;
+}
+body.map-screen #app .node-name{
+ top:78px;max-width:82px;overflow:hidden;text-overflow:ellipsis;
+}
+body.map-screen #app .node .stars{top:96px}
+body.map-screen #app #mappath{
+ display:block!important;max-width:100%;overflow:visible;
+}
+body.map-screen #app .current-guide{max-width:calc(100% - 86px);white-space:normal}
+@media(max-width:380px){
+ body.map-screen #app{padding-inline:9px!important}
+ body.map-screen #app .node-row{min-height:100px!important}
+ body.map-screen #app .node{flex-basis:70px;width:70px!important;height:70px!important;min-height:70px!important;max-height:70px!important}
+ body.map-screen #app .node-name{top:72px;max-width:76px;font-size:11px}
+ body.map-screen #app .node .stars{top:90px}
+}
+@media(prefers-reduced-motion:reduce){
+ body.map-screen #app .node.current{animation:none!important}
+}
+</style>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -3180,6 +3222,8 @@ document.getElementById("navTrain").onclick=showTraining;
 document.getElementById("navBook").onclick=showNotebook;
 document.getElementById("navShop").onclick=showShop;
 document.getElementById("navProfile").onclick=showProfile;
+window.addEventListener("resize",()=>{if(document.body.classList.contains("map-screen"))drawMapPath();},{passive:true});
+
 showHome();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 </script>
