@@ -1,0 +1,13 @@
+{
+  "name": "مغامرة الكلمات | Word Adventure",
+  "short_name": "مغامرة الكلمات",
+  "description": "لعبة تعليمية لتعلّم كلمات إنجليزية مع فوكس",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070b1f",
+  "theme_color": "#101735",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}
