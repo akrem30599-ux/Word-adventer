@@ -936,7 +936,7 @@ function showHome(){
   map+="</div></div>";
  });
  const anyDone=Object.keys(save.stars).length>0;
- app.innerHTML=buddyHTML(msg)+`
+ app.innerHTML=buddyHTML(msg)+`<button class="btn continue-btn" id="continueStage">▶️ تابع مرحلتك التالية</button>
  <div class="topstats"><span>⭐ ${total}</span><span>💎 ${save.gems||0}</span><span>🔥 ${save.learnStreak?save.learnStreak.count:0} يوم</span><span>🧊 ${save.freezes||0}</span><span>❤️ ${(()=>{ensureHearts();return save.hearts.count;})()}</span><span>✨ ${levelInfo().xp} XP</span></div>
  <div class="xpwrap"><div class="lvl">${levelInfo().cur.name}${levelInfo().next?` · التالي: ${levelInfo().next.name} عند ${levelInfo().next.xp} XP`:" · أعلى مستوى!"}</div>
  <div class="bar"><i style="width:${levelInfo().pct}%"></i></div></div>
@@ -984,6 +984,8 @@ function showHome(){
  document.getElementById("achBtn").onclick=showAchievements;
  const spd=document.getElementById("speedBtn"); if(spd)spd.onclick=startSpeed;
  document.getElementById("shopBtn").onclick=showShop;
+ const cs=document.getElementById("continueStage");
+ if(cs)cs.onclick=()=>{const i=STAGES.findIndex((_,j)=>isUnlocked(j)&&(save.stars[j]||0)<2);startStage(i<0?0:i);};
  const cl=document.getElementById("claimMissions");
  if(cl)cl.onclick=()=>{const m=missionsToday();if(missionDone()&&!m.claimed){m.claimed=true;save.gems=(save.gems||0)+30;persist();confetti();showHome();foxReact("surprised","cheer",2000);}};
  app.querySelectorAll("[data-tiertest]").forEach(b=>b.onclick=()=>startTierTest(+b.dataset.tiertest));
