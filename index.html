@@ -279,6 +279,22 @@ footer{color:var(--muted)}
  --font-main:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
 }
 body{font-family:var(--font-main);color:var(--text-main)}
+
+/* Step 2: unified components */
+.btn,.opt,button{min-height:var(--touch);transition:transform var(--dur-fast),box-shadow var(--dur-fast),background var(--dur)}
+.btn{height:var(--btn-h);border-radius:var(--radius-md);box-shadow:0 4px 0 var(--primary-dark)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--primary-dark)}
+.btn.ghost{box-shadow:0 4px 0 var(--border)}
+.btn.ghost:active{box-shadow:0 1px 0 var(--border)}
+.opt{border-radius:var(--radius-md);border:2px solid var(--border);box-shadow:0 3px 0 var(--border)}
+.opt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--border)}
+.opt.good{background:#d7ffb8!important;border-color:var(--success)!important}
+.opt.bad{background:#ffdfe0!important;border-color:var(--error)!important}
+button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none!important;transform:none!important}
+button:focus-visible,.opt:focus-visible{outline:3px solid var(--secondary);outline-offset:2px}
+.card,.missions,.shopitem{border-radius:var(--radius-lg);box-shadow:var(--shadow-card)}
+.bottomnav{padding-bottom:env(safe-area-inset-bottom);z-index:var(--z-nav)}
+@media (prefers-reduced-motion: reduce){.btn,.opt,button{transition:none}}
 </style>
 </head>
 <body>
