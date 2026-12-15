@@ -21,6 +21,9 @@ h1{margin:6px 0 2px;font-size:34px;text-align:center;color:var(--cyan);text-shad
 .stage:disabled{opacity:.38;cursor:not-allowed}
 .stage:not(:disabled):hover{border-color:var(--cyan)}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;color:var(--muted);font-weight:700}
+.exit-round{border:1px solid var(--line);border-radius:10px;padding:7px 11px;background:rgba(255,255,255,.06);color:var(--cyan);font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
 .bar{height:10px;background:#0a1030;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));width:0;transition:width .35s}
 .roundtag{text-align:center;font-size:20px;font-weight:800;margin:4px 0 14px}
@@ -132,8 +135,25 @@ const STAGES=[
 ];
 const WORLDS=[{name:"🌿 عالم الاكتشاف",from:0,to:2},{name:"📖 عالم المعرفة",from:3,to:5},{name:"🌍 عالم الحياة",from:6,to:9}];
 const app=document.getElementById("app");
+app.addEventListener("click",event=>{
+ if(event.target.closest("#exitRound")){
+  try{if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}
+  showHome();
+ }
+});
 let save={unlocked:1,stars:{}};
-try{const s=JSON.parse(localStorage.getItem("wordAdventure")||"null");if(s&&typeof s==="object")save=s;}catch(e){}
+try{
+ const stored=JSON.parse(localStorage.getItem("wordAdventure")||"null");
+ if(stored&&typeof stored==="object"&&!Array.isArray(stored)){
+  const source=stored.stars&&typeof stored.stars==="object"&&!Array.isArray(stored.stars)?stored.stars:{};
+  const safeStars={};
+  STAGES.forEach((_,i)=>{
+   const value=Number(source[i]);
+   if(Number.isFinite(value)&&value>0)safeStars[i]=Math.max(1,Math.min(3,Math.floor(value)));
+  });
+  save={...stored,stars:safeStars};
+ }
+}catch(e){}
 function persist(){try{localStorage.setItem("wordAdventure",JSON.stringify(save));}catch(e){}}
 let enVoice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();enVoice=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}catch(e){}}
@@ -154,7 +174,7 @@ let stageIdx=0,round=0,qIdx=0,mistakes=0,totalSteps=0,doneSteps=0,mistakeWords=n
 
 function progressHTML(label){
  const pct=totalSteps?Math.round(doneSteps/totalSteps*100):0;
- return `<div class="topbar"><span>${esc(label)}</span><span>⭐ ${Object.values(save.stars).reduce((a,b)=>a+b,0)}</span></div>
+ return `<div class="topbar"><span>${esc(label)}</span><span>⭐ ${Object.values(save.stars).reduce((a,b)=>a+b,0)}</span><button class="exit-round" id="exitRound" type="button">الخريطة</button></div>
  <div class="bar"><i style="width:${pct}%"></i></div>`;
 }
 function showHome(){
@@ -224,7 +244,7 @@ function listenQ(){
  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
    const fb=document.getElementById("fb");
    if(b.dataset.en===w.en){
-     b.classList.add("good");fb.className="feedback good";
+     b.classList.add("good");app.querySelectorAll(".opt").forEach(x=>x.disabled=true);fb.className="feedback good";
      fb.textContent=`أحسنت! ${w.ar} = ${w.en} 🎉`;speak(w.en);
      doneSteps++;qIdx++;setTimeout(listenQ,1100);
    }else{
@@ -256,6 +276,7 @@ function buildQ(){
      slots[pos].textContent=b.dataset.ch;slots[pos].classList.add("filled");
      b.classList.add("used");pos++;
      if(pos===letters.length){
+       app.querySelectorAll(".tile").forEach(x=>x.disabled=true);
        fb.className="feedback good";fb.textContent=`رائع! ${w.en} 🎉`;speak(w.en);
        doneSteps++;qIdx++;setTimeout(buildQ,1100);
      }
@@ -325,7 +346,7 @@ function reviewQ(){
  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
    const fb=document.getElementById("fb");
    if(b.dataset.en===w.en){
-     b.classList.add("good");fb.className="feedback good";
+     b.classList.add("good");app.querySelectorAll(".opt").forEach(x=>x.disabled=true);fb.className="feedback good";
      fb.textContent=`أحسنت! ${w.en} = ${w.ar} 🎉`;speak(w.en);
      reviewQueue.shift();setTimeout(reviewQ,1100);
    }else{
@@ -350,7 +371,7 @@ function mixedQ(){
  const w=mixedQs[mixedIdx];
  const pool=completedWords().filter(x=>x.en!==w.en);
  const opts=shuffle([w,...shuffle(pool).slice(0,3)]);
- app.innerHTML=`<div class="topbar"><span>🏆 اختبار مختلط · السؤال ${mixedIdx+1} من ${mixedQs.length}</span><span>دون إظهار الإجابة 🤫</span></div>
+ app.innerHTML=`<div class="topbar"><span>🏆 اختبار مختلط · السؤال ${mixedIdx+1} من ${mixedQs.length}</span><span>دون إظهار الإجابة 🤫</span><button class="exit-round" id="exitRound" type="button">الخريطة</button></div>
  <div class="bar"><i style="width:${Math.round(mixedIdx/mixedQs.length*100)}%"></i></div>`+
  buddyHTML(`ركّز يا بطل! 🦊 لن أخبرك إن كانت إجابتك صحيحة حتى نهاية الاختبار.`)+`
  <div class="roundtag">🔊 استمع واختر الصورة الصحيحة</div>
