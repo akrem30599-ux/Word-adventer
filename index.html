@@ -2233,6 +2233,20 @@ if(window.visualViewport){
  window.visualViewport.addEventListener("resize",()=>drawMapPath(),{passive:true});
 }
 
+/* Reattach route sizing when map sections are replaced or their nodes change. */
+const mapContentObserver=new MutationObserver(records=>{
+ const changed=records.some(record=>{
+  const target=record.target.nodeType===1?record.target:null;
+  if(target&&target.closest(".map"))return true;
+  return [...record.addedNodes].some(node=>node.nodeType===1&&
+   (node.matches(".map,.worldsec")||node.querySelector(".map")));
+ });
+ if(changed){observeMapLayout();drawMapPath();}
+});
+const mapApp=document.getElementById("app");
+if(mapApp)mapContentObserver.observe(mapApp,{childList:true,subtree:true});
+
+
 
 function showHome(){
  setTimeout(()=>{drawMapPath();window.scrollTo({top:0,left:0,behavior:"auto"});document.documentElement.scrollTop=0;document.body.scrollTop=0;const today=todayStr();
