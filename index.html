@@ -1184,7 +1184,7 @@ function showHeartsEmpty(){
  document.getElementById("hExit").onclick=()=>{d.remove();inStage=false;document.body.classList.remove('in-stage');showHome();};
 }
 
-function startStage(i){ foxReact('cheer','cheer',600); setTimeout(()=>{const im=document.querySelector('.buddy .foximg'); if(im)im.classList.add('fox-walk');},50);
+function startStage(i){ document.body.classList.remove('home-screen'); foxReact('cheer','cheer',600); setTimeout(()=>{const im=document.querySelector('.buddy .foximg'); if(im)im.classList.add('fox-walk');},50);
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=true;document.body.classList.add('in-stage');combo=0;maxCombo=0;
  ensureHearts();persist();
  if(save.hearts.count===0){inStage=false;document.body.classList.remove('in-stage');showHome();setTimeout(showHeartsEmpty,50);return;}
