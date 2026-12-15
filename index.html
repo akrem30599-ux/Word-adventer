@@ -1296,10 +1296,39 @@ body.map-screen #app #mapHome{display:flex;align-items:center;justify-content:ce
 .node .emo{font-size:26px;line-height:1}
 .node .stars{font-size:11px;letter-spacing:1px}
 .roundtag{font-size:16px}
+.nodeic{width:38px;height:38px}
 </style>
 <script defer src="assets/lottie_light.min.js"></script>
 </head>
 <body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="gGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ee23f"/><stop offset="1" stop-color="#46a302"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3ff"/><stop offset="1" stop-color="#1899d6"/></linearGradient>
+<linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd94d"/><stop offset="1" stop-color="#f5a623"/></linearGradient>
+<linearGradient id="gOrange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb04d"/><stop offset="1" stop-color="#f07d00"/></linearGradient>
+<linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a7a"/><stop offset="1" stop-color="#e63b3b"/></linearGradient>
+<linearGradient id="gGray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd9e8"/><stop offset="1" stop-color="#9fb0c6"/></linearGradient>
+</defs>
+<symbol id="icon-animals" viewBox="0 0 64 64"><circle cx="32" cy="37" r="19" fill="url(#gOrange)"/><path d="M16 24l-4-12 13 6zM48 24l4-12-13 6z" fill="url(#gOrange)"/><path d="M17 19l-2-5 6 3zM47 19l2-5-6 3z" fill="#ffd9b3"/><ellipse cx="32" cy="44" rx="10" ry="8" fill="#fff3e6"/><circle cx="25" cy="35" r="3.2" fill="#24304d"/><circle cx="39" cy="35" r="3.2" fill="#24304d"/><circle cx="26" cy="34" r="1" fill="#fff"/><circle cx="40" cy="34" r="1" fill="#fff"/><path d="M29 42h6l-3 4z" fill="#24304d"/><circle cx="18" cy="42" r="3.5" fill="#ffb3b3" opacity=".8"/><circle cx="46" cy="42" r="3.5" fill="#ffb3b3" opacity=".8"/></symbol>
+<symbol id="icon-food" viewBox="0 0 64 64"><path d="M32 20c-9-7-24 0-24 15 0 13 11 23 24 23s24-10 24-23c0-15-15-22-24-15z" fill="url(#gRed)"/><path d="M32 18c0-7 5-12 12-12 0 7-5 12-12 12z" fill="url(#gGreen)"/><ellipse cx="22" cy="32" rx="6" ry="10" fill="#fff" opacity=".35" transform="rotate(-20 22 32)"/></symbol>
+<symbol id="icon-colors" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="#fff" stroke="#dbe4f2" stroke-width="3"/><circle cx="32" cy="32" r="7" fill="#24304d"/><path d="M32 7a25 25 0 0 1 22 13L39 32z" fill="url(#gRed)"/><path d="M54 20a25 25 0 0 1-9 31L39 32z" fill="url(#gBlue)"/><path d="M45 51a25 25 0 0 1-26 0l13-19z" fill="url(#gGreen)"/><path d="M19 51a25 25 0 0 1-9-31l15 12z" fill="url(#gGold)"/><path d="M10 20A25 25 0 0 1 32 7v25z" fill="#ce82ff"/></symbol>
+<symbol id="icon-school" viewBox="0 0 64 64"><path d="M6 27L32 12l26 15-26 13z" fill="#24304d"/><path d="M17 34v13c0 7 30 7 30 0V34l-15 8z" fill="url(#gBlue)"/><rect x="54" y="27" width="4" height="18" rx="2" fill="url(#gGold)"/><circle cx="56" cy="48" r="4" fill="url(#gGold)"/></symbol>
+<symbol id="icon-home" viewBox="0 0 64 64"><path d="M6 32L32 8l26 24h-8v22H14V32z" fill="url(#gOrange)"/><path d="M6 32L32 8l26 24h-7L32 15 13 32z" fill="#e07b00"/><rect x="26" y="37" width="12" height="17" rx="4" fill="#24304d"/><circle cx="35" cy="46" r="1.8" fill="#ffc800"/><rect x="18" y="34" width="8" height="8" rx="2" fill="#bfe9ff"/><rect x="39" y="34" width="8" height="8" rx="2" fill="#bfe9ff"/></symbol>
+<symbol id="icon-nature" viewBox="0 0 64 64"><rect x="29" y="40" width="6" height="16" rx="3" fill="#a9713f"/><circle cx="32" cy="25" r="19" fill="url(#gGreen)"/><circle cx="18" cy="37" r="11" fill="#46a302"/><circle cx="46" cy="37" r="11" fill="#46a302"/><circle cx="24" cy="20" r="4" fill="#8ee06a"/><circle cx="40" cy="30" r="3" fill="#ff6b6b"/><circle cx="27" cy="36" r="3" fill="#ff6b6b"/></symbol>
+<symbol id="icon-family" viewBox="0 0 64 64"><circle cx="21" cy="21" r="10" fill="url(#gBlue)"/><circle cx="45" cy="23" r="9" fill="url(#gRed)"/><circle cx="33" cy="35" r="7" fill="url(#gGold)"/><path d="M5 56c0-11 32-11 32 0z" fill="url(#gBlue)"/><path d="M30 56c0-10 29-10 29 0z" fill="url(#gRed)"/><path d="M22 56c0-8 22-8 22 0z" fill="url(#gGold)"/></symbol>
+<symbol id="icon-body" viewBox="0 0 64 64"><circle cx="32" cy="13" r="10" fill="url(#gGold)"/><path d="M32 24v15M16 30h32M32 39L21 56M32 39l11 17" stroke="url(#gBlue)" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="28" cy="12" r="1.8" fill="#24304d"/><circle cx="36" cy="12" r="1.8" fill="#24304d"/><path d="M28 17q4 3 8 0" stroke="#24304d" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="icon-transport" viewBox="0 0 64 64"><rect x="6" y="27" width="52" height="19" rx="9" fill="url(#gBlue)"/><path d="M15 27l9-12h18l9 12z" fill="url(#gBlue)"/><path d="M19 26l7-9h6v9zM35 26v-9h6l7 9z" fill="#bfe9ff"/><circle cx="19" cy="48" r="8" fill="#24304d"/><circle cx="45" cy="48" r="8" fill="#24304d"/><circle cx="19" cy="48" r="3.5" fill="#dbe4f2"/><circle cx="45" cy="48" r="3.5" fill="#dbe4f2"/><circle cx="52" cy="35" r="3" fill="#ffe58a"/></symbol>
+<symbol id="icon-jobs" viewBox="0 0 64 64"><rect x="7" y="22" width="50" height="32" rx="8" fill="url(#gOrange)"/><path d="M7 32h50v6H7z" fill="#e07b00"/><path d="M24 22v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#24304d" stroke-width="5"/><rect x="25" y="32" width="14" height="10" rx="3" fill="url(#gGold)"/></symbol>
+<symbol id="icon-lock" viewBox="0 0 64 64"><rect x="13" y="28" width="38" height="29" rx="9" fill="url(#gGray)"/><path d="M21 28v-7a11 11 0 0 1 22 0v7" fill="none" stroke="#8fa0b8" stroke-width="7"/><circle cx="32" cy="41" r="5.5" fill="#24304d"/><rect x="30" y="41" width="4" height="8" rx="2" fill="#24304d"/></symbol>
+<symbol id="icon-star" viewBox="0 0 64 64"><path d="M32 5l7.5 17.5L58 25l-14 12.5L48 56 32 46.5 16 56l4-18.5L6 25l18.5-2.5z" fill="url(#gGold)" stroke="#e0a800" stroke-width="3" stroke-linejoin="round"/><path d="M32 12l4 10-4 14z" fill="#fff" opacity=".35"/></symbol>
+<symbol id="icon-star-empty" viewBox="0 0 64 64"><path d="M32 5l7.5 17.5L58 25l-14 12.5L48 56 32 46.5 16 56l4-18.5L6 25l18.5-2.5z" fill="#e6ecf5" stroke="#b8c2d4" stroke-width="3" stroke-linejoin="round"/></symbol>
+<symbol id="icon-crown" viewBox="0 0 64 64"><path d="M7 47L11 19l15 13L32 12l6 20 15-13 4 28z" fill="url(#gGold)" stroke="#e0a800" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="38" r="5" fill="url(#gRed)"/><circle cx="17" cy="42" r="3.5" fill="url(#gBlue)"/><circle cx="47" cy="42" r="3.5" fill="url(#gGreen)"/><rect x="7" y="47" width="50" height="8" rx="4" fill="url(#gOrange)"/></symbol>
+<symbol id="icon-medal" viewBox="0 0 64 64"><path d="M21 5l11 21L43 5h13L41 35H23L8 5z" fill="url(#gRed)"/><circle cx="32" cy="45" r="16" fill="url(#gGold)" stroke="#e0a800" stroke-width="3"/><path d="M32 36l2.7 6 6.3.7-4.7 4.2 1.4 6.1L32 49.7 26.3 53l1.4-6.1L23 42.7l6.3-.7z" fill="#fff" opacity=".85"/></symbol>
+<symbol id="icon-flag" viewBox="0 0 64 64"><rect x="13" y="5" width="6" height="54" rx="3" fill="#24304d"/><path d="M19 7h34l-9 12 9 12H19z" fill="url(#gGreen)"/><path d="M19 7h34l-9 12H19z" fill="#fff" opacity=".25"/><circle cx="16" cy="5" r="4" fill="url(#gGold)"/></symbol>
+<symbol id="world-discovery" viewBox="0 0 360 600"><rect width="360" height="600" fill="#dff3ff"/><circle cx="305" cy="70" r="34" fill="#ffe58a"/><ellipse cx="70" cy="85" rx="58" ry="22" fill="#fff"/><ellipse cx="95" cy="72" rx="38" ry="18" fill="#fff"/><ellipse cx="250" cy="160" rx="62" ry="23" fill="#fff" opacity=".9"/><path d="M0 420 Q90 335 180 420 T360 420 V600 H0Z" fill="#bde8a8"/><path d="M0 505 Q90 430 180 505 T360 505 V600 H0Z" fill="#8fd672"/><circle cx="45" cy="470" r="22" fill="#58b368"/><rect x="42" y="485" width="6" height="18" fill="#a9713f"/><circle cx="320" cy="450" r="26" fill="#58b368"/><rect x="317" y="468" width="6" height="20" fill="#a9713f"/></symbol>
+<symbol id="world-middle" viewBox="0 0 360 600"><rect width="360" height="600" fill="#d8f4ef"/><circle cx="60" cy="75" r="36" fill="#ffe58a"/><ellipse cx="260" cy="95" rx="60" ry="22" fill="#fff"/><path d="M0 450 Q120 380 240 450 T360 440 V600 H0Z" fill="#7fd1b9"/><path d="M0 525 Q120 465 240 525 T360 520 V600 H0Z" fill="#4fbfa5"/><path d="M30 520q15-12 30 0M90 555q15-12 30 0M260 545q15-12 30 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/></symbol>
+<symbol id="world-advanced" viewBox="0 0 360 600"><rect width="360" height="600" fill="#2b3566"/><circle cx="50" cy="70" r="3" fill="#fff"/><circle cx="130" cy="45" r="2.5" fill="#fff"/><circle cx="220" cy="85" r="3" fill="#fff"/><circle cx="320" cy="160" r="2.5" fill="#fff"/><path d="M295 55a34 34 0 1 0 22 58 27 27 0 0 1-22-58z" fill="#fff3c4"/><path d="M0 600 L110 325 L195 480 L275 295 L360 600Z" fill="#46508a"/><path d="M110 325l30 50h-60zM275 295l32 54h-64z" fill="#eef2ff"/><path d="M0 600 L70 460 L150 600Z" fill="#39436f"/></symbol>
+</svg>
 <svg xmlns="http://www.w3.org/2000/svg" class="ui-icon-sprite" aria-hidden="true" focusable="false">
  <defs>
   <linearGradient id="g-heart" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#ff8585"/><stop offset=".42" stop-color="#ff354b"/><stop offset="1" stop-color="#bd092d"/></linearGradient>
@@ -1879,6 +1908,8 @@ function setActiveNav(id){
   if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
  });
 }
+const STAGE_ICONS=['animals', 'food', 'colors', 'school', 'home', 'nature', 'family', 'body', 'transport', 'jobs'];
+function stageIcon(i,locked){return `<svg class="nodeic"><use href="#icon-${locked?"lock":(STAGE_ICONS[i]||"star")}"/></svg>`;}
 function showHome(){
  setTimeout(()=>{const today=todayStr();
   if(save.lastGreetDay!==today){save.lastGreetDay=today;persist();foxPlay("happy");}
@@ -1990,7 +2021,7 @@ function showMap(){
    const st=save.stars[i]||0,unlocked=isUnlocked(i);
    map+=`<div class="node-row ${i%2?"l":"r"}">
     <button class="node ${st>=2?"done":""} ${i===current?"current":""}" data-stage="${i}" ${unlocked?"":"disabled"}>
-     <span class="emo">${unlocked?STAGES[i].emo:"🔒"}</span>${esc(STAGES[i].name)}
+     ${stageIcon(i,!unlocked)}${esc(STAGES[i].name)}
      <span class="stars">${"⭐".repeat(st)}${"☆".repeat(3-st)}</span>
      ${(()=>{const str=stageStrength(i);return str===null?"":`<span class="strength" style="color:${str>=70?"#58cc02":str>=40?"#e08a00":"#ff4b4b"}">💪 قوة المهارة ${str}%</span>`;})()}
      ${unlocked?"":`<span class="lockmsg">${i===TIERS[tierOf(i)].from?"أنهِ المستوى السابق أو اجتز اختبار تحديد المستوى":"تحتاج ⭐⭐ في المرحلة السابقة"}</span>`}
