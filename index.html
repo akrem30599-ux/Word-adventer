@@ -506,6 +506,26 @@ body.home-screen .home-stage{flex-shrink:0}
  body.home-screen #app{padding:8px}
  body.home-screen .home-dashboard{gap:5px;justify-content:space-around}
 }
+
+/* Home refinement: remove duplicate banner, clarify hierarchy and active tab */
+body.home-screen .goal{display:none!important}
+body.home-screen .wrap{padding-top:max(5px,env(safe-area-inset-top));}
+body.home-screen h1{font-size:clamp(23px,6vw,29px);line-height:1.15;margin:3px 0 7px;text-shadow:none;letter-spacing:0}
+body.home-screen #app{border-radius:25px}
+body.home-screen .home-stats span{box-shadow:0 2px 0 #e6edf6;font-weight:850}
+body.home-screen .home-progress .bar{height:12px;border-radius:99px;background:#e8edf5;overflow:hidden}
+body.home-screen .home-progress .bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#49c5a0,#2eaa88);transition:width .25s ease}
+body.home-screen .home-stage{border-color:#e8edf4;box-shadow:0 5px 0 #e8edf4}
+body.home-screen .home-stage .badge{background:#e3f7ed;color:#19865f}
+body.home-screen .home-dashboard .continue-btn{background:linear-gradient(180deg,#56c7a5,#39b58f);box-shadow:0 5px 0 #279b78;color:#fff;font-weight:900}
+body.home-screen .home-dashboard .continue-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #279b78}
+.bottomnav button.active{color:#24a982;background:rgba(46,190,145,.12)}
+.bottomnav button.active .ic{transform:translateY(-2px)}
+.bottomnav button .ic{transition:transform .16s ease}
+@media(prefers-reduced-motion:reduce){
+ .bottomnav button .ic{transition:none}
+ body.home-screen .home-progress .bar i{transition:none}
+}
 </style>
 </head>
 <body>
@@ -905,6 +925,7 @@ function claimWeeklyReward(){
 }
 
 function showProfile(){
+ setActiveNav("navProfile");
  document.body.classList.remove("home-screen");
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  const log=save.activityLog||{};
@@ -1053,7 +1074,14 @@ function foxArmIdle(){
  foxArmIdle();
 },{passive:true}));
 
+function setActiveNav(id){
+ document.querySelectorAll(".bottomnav button").forEach(b=>{
+  const active=b.id===id;b.classList.toggle("active",active);
+  if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+ });
+}
 function showHome(){
+ setActiveNav("navHome");
  document.body.classList.add("home-screen");
  window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
  foxArmIdle();
@@ -1100,6 +1128,7 @@ function showHome(){
  requestAnimationFrame(()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;});
 }
 function showMap(){
+ setActiveNav("navHome");
  document.body.classList.remove("home-screen");
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  const total=Object.values(save.stars).reduce((a,b)=>a+b,0);
@@ -1659,6 +1688,7 @@ function mixedEnd(){
 
 /* ---- Word notebook ---- */
 function showNotebook(){
+ setActiveNav("navBook");
  document.body.classList.remove("home-screen");
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  const learnedStages=STAGES.map((st,i)=>({st,i})).filter(({i})=>(save.stars[i]||0)>0);
@@ -1843,6 +1873,7 @@ const SHOP=[
  {id:"freeze",ic:"🧊",name:"حماية السلسلة (يوم واحد)",price:CONFIG.FREEZE_PRICE,consumable:true}
 ];
 function showShop(){
+ setActiveNav("navShop");
  document.body.classList.remove("home-screen");
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  save.shop=save.shop||{owned:[],equipped:null};
@@ -2035,6 +2066,7 @@ function pronQ(){
 }
 
 function showTraining(){
+ setActiveNav("navTrain");
  document.body.classList.remove("home-screen");
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  const anyDone=Object.keys(save.stars).length>0;
