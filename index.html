@@ -738,6 +738,32 @@ body.home-screen .home-stats .stat-chip:active{
   body.home-screen .home-stats .stat-chip{transition:none}
 }
 
+
+/* 3D stat icon finish: glossy depth, consistent scale and accessible focus */
+body.home-screen .home-stats .stat-chip .stat-icon{
+  transform:translateY(-1px);
+  filter:drop-shadow(0 2px 0 rgba(35,54,82,.16))
+         drop-shadow(0 4px 4px rgba(35,54,82,.18));
+  transition:transform .16s ease,filter .16s ease;
+}
+body.home-screen .home-stats .stat-chip:active .stat-icon{
+  transform:translateY(1px) scale(.94);
+  filter:drop-shadow(0 1px 0 rgba(35,54,82,.14));
+}
+body.home-screen .home-stats .stat-hearts.empty .stat-icon{
+  filter:drop-shadow(0 2px 0 rgba(30,0,8,.28))
+         drop-shadow(0 3px 4px rgba(30,0,8,.24));
+}
+body.home-screen .home-stats .stat-chip:focus-visible{
+  outline:3px solid #345eea;
+  outline-offset:3px;
+  position:relative;
+  z-index:2;
+}
+@media(prefers-reduced-motion:reduce){
+  body.home-screen .home-stats .stat-chip .stat-icon{transition:none}
+}
+
 </style>
 </head>
 <body>
