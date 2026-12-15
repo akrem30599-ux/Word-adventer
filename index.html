@@ -1138,6 +1138,34 @@ body.in-stage #app .hearttimer{
  body.in-stage #app .hearttimer{height:23px!important;min-height:23px!important;font-size:11px!important}
 }
 
+
+/* Home heart countdown sits below the chip, outside its clipped button box */
+body.home-screen .home-stats .heart-stat-wrap{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ justify-content:flex-start!important;gap:3px!important;min-width:0!important;
+ width:100%!important;overflow:visible!important;
+}
+body.home-screen .home-stats .heart-stat-wrap .home-heart-stat{
+ width:100%!important;height:46px!important;min-height:46px!important;
+ max-height:46px!important;overflow:hidden!important;flex-direction:row!important;
+ gap:4px!important;padding:3px 2px!important;
+}
+body.home-screen .home-stats .heart-stat-wrap .home-heart-timer{
+ display:block!important;position:static!important;inset:auto!important;
+ transform:none!important;float:none!important;box-sizing:border-box!important;
+ width:100%!important;height:15px!important;min-height:15px!important;
+ max-height:15px!important;margin:0!important;padding:0 1px!important;
+ overflow:visible!important;text-align:center!important;white-space:nowrap!important;
+ font-size:10px!important;line-height:15px!important;font-weight:800!important;
+ font-variant-numeric:tabular-nums!important;letter-spacing:.2px!important;
+ color:#a34a55!important;
+}
+body.home-screen .home-stats .heart-stat-wrap .home-heart-timer[hidden]{display:none!important}
+body.home-screen .home-stats .heart-stat-wrap .home-heart-stat.empty+.home-heart-timer{color:#a51f37!important}
+@media(max-width:370px){
+ body.home-screen .home-stats .heart-stat-wrap .home-heart-timer{font-size:9px!important}
+}
+
 </style>
 <script defer src="assets/lottie_light.min.js"></script>
 </head>
@@ -1744,8 +1772,8 @@ function showHome(){
     <div class="heart-stat-wrap">
      <button type="button" class="stat-chip stat-hearts home-heart-stat ${save.hearts.count===0?"empty":""}" id="homeHeartAction" aria-label="القلوب ${save.hearts.count} من ${CONFIG.MAX_HEARTS}">
       <span class="heart-main"><svg class="stat-icon" aria-hidden="true"><use href="#i-heart"/></svg><b id="homeHeartCount">${save.hearts.count}/${CONFIG.MAX_HEARTS}</b></span>
-      <small class="home-heart-timer" id="homeHeartTimer" ${save.hearts.count>=CONFIG.MAX_HEARTS?'hidden':""}>${homeHeartCountdownText()}</small>
      </button>
+     <small class="home-heart-timer" id="homeHeartTimer" ${save.hearts.count>=CONFIG.MAX_HEARTS?'hidden':""}>${homeHeartCountdownText()}</small>
     </div>
     <button type="button" class="stat-chip stat-streak home-streak-stat" id="homeStreakAction" aria-label="السلسلة ${save.learnStreak?.count||0} يوم، اضغط لعرض التجميد">
      <svg class="stat-icon" aria-hidden="true"><use href="#i-fire"/></svg><b>${save.learnStreak?.count||0}</b>
