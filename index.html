@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مغامرة الكلمات | Word Adventure</title>
+<meta name="description" content="لعبة تعليمية بسيطة لتعلّم كلمات إنجليزية: استمع واختر، ابنِ الكلمة، وطابق البطاقات.">
+<style>
+:root{--bg:#070b1f;--panel:#101735;--panel2:#171f47;--text:#f4f7ff;--muted:#aeb9e8;--cyan:#31e6ff;--pink:#ff4fd8;--green:#35e08a;--gold:#ffd23f;--red:#ff5a6e;--line:#2b3a7d}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 600px at 80% -10%,#2a1660,transparent),radial-gradient(800px 500px at 10% 110%,#063b4d,transparent),var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1{margin:6px 0 2px;font-size:34px;text-align:center;color:var(--cyan);text-shadow:0 0 18px rgba(49,230,255,.55)}
+.sub{text-align:center;color:var(--muted);margin:0 0 14px}
+.goal{background:linear-gradient(90deg,rgba(49,230,255,.16),rgba(255,79,216,.16));border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:center;font-size:18px;font-weight:700;margin-bottom:16px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stage{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);border-radius:16px;padding:16px 10px;font-size:18px;font-weight:700;cursor:pointer;text-align:center}
+.stage .emo{font-size:38px;display:block;margin-bottom:6px}
+.stage .stars{color:var(--gold);font-size:16px;min-height:20px;display:block;margin-top:4px}
+.stage:disabled{opacity:.38;cursor:not-allowed}
+.stage:not(:disabled):hover{border-color:var(--cyan)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;color:var(--muted);font-weight:700}
+.bar{height:10px;background:#0a1030;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));width:0;transition:width .35s}
+.roundtag{text-align:center;font-size:20px;font-weight:800;margin:4px 0 14px}
+.speaker{display:block;margin:8px auto 6px;width:104px;height:104px;border-radius:50%;border:2px solid var(--cyan);background:radial-gradient(circle at 35% 30%,#3fd9ff,#1267d8);font-size:48px;cursor:pointer;box-shadow:0 0 26px rgba(49,230,255,.5)}
+.speaker:active{transform:scale(.96)}
+.hintline{text-align:center;color:var(--muted);margin:0 0 16px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{border:2px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);border-radius:16px;padding:14px 8px;font-size:19px;font-weight:700;cursor:pointer}
+.opt .emo{font-size:44px;display:block;margin-bottom:4px}
+.opt.good{border-color:var(--green);background:rgba(53,224,138,.18)}
+.opt.bad{border-color:var(--red);background:rgba(255,90,110,.18);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
+.bigemo{font-size:86px;text-align:center;line-height:1.15}
+.arword{text-align:center;font-size:30px;font-weight:800;color:var(--pink);margin:2px 0 14px}
+.slots{display:flex;gap:8px;justify-content:center;direction:ltr;margin-bottom:16px;flex-wrap:wrap}
+.slot{width:46px;height:56px;border:2px dashed var(--cyan);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;background:rgba(49,230,255,.06)}
+.slot.filled{border-style:solid;border-color:var(--green);background:rgba(53,224,138,.15)}
+.tiles{display:flex;gap:9px;justify-content:center;direction:ltr;flex-wrap:wrap}
+.tile{width:52px;height:60px;border:none;border-radius:13px;font-size:28px;font-weight:800;cursor:pointer;color:#101735;background:linear-gradient(180deg,#ffe97a,var(--gold));box-shadow:0 5px 0 #b98f12}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 #b98f12}
+.tile.used{visibility:hidden}
+.tile.bad{animation:shake .35s;background:linear-gradient(180deg,#ff9aa7,var(--red));color:#fff}
+.mem{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.mcard{height:86px;border:2px solid var(--line);border-radius:15px;background:linear-gradient(160deg,#26327a,#141c4d);color:var(--text);font-size:21px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.mcard .emo{font-size:30px}
+.mcard .q{font-size:32px;color:var(--pink)}
+.mcard.open{border-color:var(--cyan);background:rgba(49,230,255,.12)}
+.mcard.done{border-color:var(--green);background:rgba(53,224,138,.16);cursor:default}
+.mcard.en{direction:ltr}
+.btn{display:block;width:100%;border:none;border-radius:15px;padding:15px;font-size:19px;font-weight:800;cursor:pointer;margin-top:14px;background:linear-gradient(90deg,var(--green),#1db56e);color:#062b18}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.feedback{text-align:center;min-height:30px;font-size:19px;font-weight:800;margin-top:14px}
+.feedback.good{color:var(--green)} .feedback.bad{color:var(--red)}
+.win{text-align:center}
+.win .trophy{font-size:76px}
+.win .bigstars{font-size:44px;color:var(--gold);letter-spacing:6px}
+.win p{color:var(--muted);font-size:17px}
+.wordslearned{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.wordslearned span{border:1px solid var(--line);border-radius:99px;padding:6px 12px;background:rgba(255,255,255,.05);font-weight:700}
+.hidden{display:none}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>مغامرة الكلمات</h1>
+  <p class="sub">Word Adventure — تعلّم الإنجليزية باللعب</p>
+  <div class="goal">🎯 الهدف: تعلّم 5 كلمات في كل مرحلة واجمع النجوم ⭐</div>
+  <div id="app" class="card" aria-live="polite"></div>
+  <footer>كل مرحلة فيها 3 جولات: 🔊 استمع واختر · 🔤 ابنِ الكلمة · 🃏 طابق البطاقات</footer>
+</div>
+<script>
+"use strict";
+const STAGES=[
+ {name:"الحيوانات",emo:"🦁",words:[
+  {ar:"قطة",en:"Cat",emo:"🐱"},{ar:"كلب",en:"Dog",emo:"🐶"},{ar:"طائر",en:"Bird",emo:"🐦"},
+  {ar:"سمكة",en:"Fish",emo:"🐟"},{ar:"أسد",en:"Lion",emo:"🦁"}]},
+ {name:"الطعام",emo:"🍎",words:[
+  {ar:"تفاحة",en:"Apple",emo:"🍎"},{ar:"موزة",en:"Banana",emo:"🍌"},{ar:"خبز",en:"Bread",emo:"🍞"},
+  {ar:"حليب",en:"Milk",emo:"🥛"},{ar:"بيضة",en:"Egg",emo:"🥚"}]},
+ {name:"الألوان",emo:"🎨",words:[
+  {ar:"أحمر",en:"Red",emo:"🔴"},{ar:"أزرق",en:"Blue",emo:"🔵"},{ar:"أخضر",en:"Green",emo:"🟢"},
+  {ar:"أصفر",en:"Yellow",emo:"🟡"},{ar:"أسود",en:"Black",emo:"⚫"}]},
+ {name:"المدرسة",emo:"🎒",words:[
+  {ar:"كتاب",en:"Book",emo:"📚"},{ar:"قلم",en:"Pen",emo:"🖊️"},{ar:"حقيبة",en:"Bag",emo:"🎒"},
+  {ar:"مدرسة",en:"School",emo:"🏫"},{ar:"معلّمة",en:"Teacher",emo:"👩‍🏫"}]},
+ {name:"البيت",emo:"🏠",words:[
+  {ar:"بيت",en:"House",emo:"🏠"},{ar:"باب",en:"Door",emo:"🚪"},{ar:"مفتاح",en:"Key",emo:"🔑"},
+  {ar:"سرير",en:"Bed",emo:"🛏️"},{ar:"كرسي",en:"Chair",emo:"🪑"}]},
+ {name:"الطبيعة",emo:"🌳",words:[
+  {ar:"شمس",en:"Sun",emo:"☀️"},{ar:"قمر",en:"Moon",emo:"🌙"},{ar:"نجمة",en:"Star",emo:"⭐"},
+  {ar:"شجرة",en:"Tree",emo:"🌳"},{ar:"زهرة",en:"Flower",emo:"🌸"}]}
+];
+const app=document.getElementById("app");
+let save={unlocked:1,stars:{}};
+try{const s=JSON.parse(localStorage.getItem("wordAdventure")||"null");if(s&&typeof s==="object")save=s;}catch(e){}
+function persist(){try{localStorage.setItem("wordAdventure",JSON.stringify(save));}catch(e){}}
+function speak(text){try{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+let stageIdx=0,round=0,qIdx=0,mistakes=0,totalSteps=0,doneSteps=0;
+
+function progressHTML(label){
+ const pct=totalSteps?Math.round(doneSteps/totalSteps*100):0;
+ return `<div class="topbar"><span>${esc(label)}</span><span>⭐ ${Object.values(save.stars).reduce((a,b)=>a+b,0)}</span></div>
+ <div class="bar"><i style="width:${pct}%"></i></div>`;
+}
+function showHome(){
+ const total=Object.values(save.stars).reduce((a,b)=>a+b,0);
+ app.innerHTML=`<div class="roundtag">اختر مرحلة 👇 &nbsp;·&nbsp; نجومك: ⭐ ${total} من ${STAGES.length*3}</div>
+ <div class="stages">${STAGES.map((s,i)=>{
+   const locked=i>=save.unlocked,st=save.stars[i]||0;
+   return `<button class="stage" data-stage="${i}" ${locked?"disabled":""}>
+     <span class="emo">${locked?"🔒":s.emo}</span>${esc(s.name)}
+     <span class="stars">${"⭐".repeat(st)}${"☆".repeat(3-st)}</span></button>`;}).join("")}</div>
+ <p class="hintline" style="margin-top:14px">أنهِ مرحلة لفتح التي بعدها. الكلمات الخمس نفسها تتكرر في الجولات الثلاث حتى تحفظها.</p>`;
+ app.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>startStage(+b.dataset.stage));
+}
+function startStage(i){
+ stageIdx=i;round=0;qIdx=0;mistakes=0;doneSteps=0;
+ totalSteps=5+5+5; // 5 listen + 5 build + 5 matches
+ nextRound();
+}
+function words(){return STAGES[stageIdx].words;}
+function nextRound(){
+ qIdx=0;
+ if(round===0)listenQ();
+ else if(round===1)buildQ();
+ else if(round===2)memoryRound();
+ else winStage();
+}
+/* ---- Round 1: listen & choose ---- */
+function listenQ(){
+ if(qIdx>=5){round=1;nextRound();return;}
+ const w=words()[qIdx];
+ const opts=shuffle([w,...shuffle(words().filter(x=>x!==w)).slice(0,3)]);
+ app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · السؤال ${qIdx+1} من 5`)+`
+ <div class="roundtag">🔊 الجولة 1: استمع واختر الصورة الصحيحة</div>
+ <button class="speaker" id="spk" aria-label="استمع إلى الكلمة">🔊</button>
+ <p class="hintline">اضغط مكبر الصوت واستمع، ثم اختر الصورة</p>
+ <div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}"><span class="emo">${o.emo}</span>${esc(o.ar)}</button>`).join("")}</div>
+ <div class="feedback" id="fb"></div>`;
+ document.getElementById("spk").onclick=()=>speak(w.en);
+ setTimeout(()=>speak(w.en),350);
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+   const fb=document.getElementById("fb");
+   if(b.dataset.en===w.en){
+     b.classList.add("good");fb.className="feedback good";
+     fb.textContent=`أحسنت! ${w.ar} = ${w.en} 🎉`;speak(w.en);
+     doneSteps++;qIdx++;setTimeout(listenQ,1100);
+   }else{
+     b.classList.add("bad");b.disabled=true;mistakes++;
+     fb.className="feedback bad";fb.textContent="ليست هذه، استمع مرة أخرى وحاول 💪";
+   }
+ });
+}
+/* ---- Round 2: build the word ---- */
+function buildQ(){
+ if(qIdx>=5){round=2;nextRound();return;}
+ const w=words()[qIdx];
+ const letters=w.en.toUpperCase().split("");
+ let tiles=shuffle(letters.map((ch,i)=>({ch,i})));
+ if(tiles.map(t=>t.ch).join("")===letters.join("")&&letters.length>1)tiles=tiles.reverse();
+ let pos=0;
+ app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · الكلمة ${qIdx+1} من 5`)+`
+ <div class="roundtag">🔤 الجولة 2: رتّب الحروف لتكوين الكلمة</div>
+ <div class="bigemo">${w.emo}</div>
+ <div class="arword">${esc(w.ar)} <button class="opt" id="spk" style="padding:4px 12px;font-size:18px" aria-label="استمع إلى النطق">🔊</button></div>
+ <div class="slots">${letters.map(()=>`<div class="slot"></div>`).join("")}</div>
+ <div class="tiles">${tiles.map((t,i)=>`<button class="tile" data-ch="${t.ch}" data-i="${i}">${t.ch}</button>`).join("")}</div>
+ <div class="feedback" id="fb"></div>`;
+ document.getElementById("spk").onclick=()=>speak(w.en);
+ const slots=app.querySelectorAll(".slot");
+ app.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{
+   const fb=document.getElementById("fb");
+   if(b.dataset.ch===letters[pos]){
+     slots[pos].textContent=b.dataset.ch;slots[pos].classList.add("filled");
+     b.classList.add("used");pos++;
+     if(pos===letters.length){
+       fb.className="feedback good";fb.textContent=`رائع! ${w.en} 🎉`;speak(w.en);
+       doneSteps++;qIdx++;setTimeout(buildQ,1100);
+     }
+   }else{
+     b.classList.add("bad");mistakes++;
+     fb.className="feedback bad";fb.textContent="هذا الحرف ليس التالي، حاول مجددًا 💪";
+     setTimeout(()=>b.classList.remove("bad"),400);
+   }
+ });
+}
+/* ---- Round 3: memory match ---- */
+function memoryRound(){
+ const cards=shuffle(words().flatMap((w,i)=>[
+   {pair:i,kind:"ar",label:w.ar,emo:w.emo,en:w.en},
+   {pair:i,kind:"en",label:w.en,emo:"",en:w.en}
+ ]));
+ let open=[],matched=0,lock=false;
+ app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · طابق 5 أزواج`)+`
+ <div class="roundtag">🃏 الجولة 3: طابق الكلمة العربية مع الإنجليزية</div>
+ <div class="mem">${cards.map((c,i)=>`<button class="mcard ${c.kind}" data-i="${i}"><span class="q">؟</span></button>`).join("")}</div>
+ <div class="feedback" id="fb"></div>`;
+ const els=app.querySelectorAll(".mcard");
+ els.forEach(el=>el.onclick=()=>{
+   if(lock||el.classList.contains("open")||el.classList.contains("done"))return;
+   const c=cards[+el.dataset.i];
+   el.classList.add("open");
+   el.innerHTML=(c.emo?`<span class="emo">${c.emo}</span>`:"")+`<span>${esc(c.label)}</span>`;
+   if(c.kind==="en")speak(c.en);
+   open.push({el,c});
+   if(open.length<2)return;
+   lock=true;
+   const[a,b]=open;open=[];
+   if(a.c.pair===b.c.pair){
+     setTimeout(()=>{
+       a.el.classList.add("done");b.el.classList.add("done");
+       speak(a.c.en);matched++;doneSteps++;
+       const fb=document.getElementById("fb");
+       fb.className="feedback good";fb.textContent=`تطابق! ${a.c.en} 🎉 (${matched} من 5)`;
+       lock=false;
+       if(matched===5){round=3;setTimeout(nextRound,1000);}
+     },450);
+   }else{
+     mistakes++;
+     setTimeout(()=>{
+       [a,b].forEach(x=>{x.el.classList.remove("open");x.el.innerHTML='<span class="q">؟</span>';});
+       lock=false;
+     },850);
+   }
+ });
+}
+/* ---- Win ---- */
+function winStage(){
+ const stars=mistakes<=2?3:mistakes<=6?2:1;
+ if(stars>(save.stars[stageIdx]||0))save.stars[stageIdx]=stars;
+ if(stageIdx+2>save.unlocked&&stageIdx+1<STAGES.length)save.unlocked=stageIdx+2;
+ persist();
+ const last=stageIdx+1>=STAGES.length;
+ app.innerHTML=`<div class="win">
+  <div class="trophy">🏆</div>
+  <div class="roundtag">أنهيت مرحلة ${esc(STAGES[stageIdx].name)}!</div>
+  <div class="bigstars">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>
+  <p>تعلّمت 5 كلمات جديدة${mistakes?` · أخطاء: ${mistakes}`:" · دون أي خطأ! 🌟"}</p>
+  <div class="wordslearned">${words().map(w=>`<span>${w.emo} ${esc(w.ar)} = ${esc(w.en)}</span>`).join("")}</div>
+  ${last?`<p>🎓 أكملت كل المراحل! أنت بطل الكلمات.</p>`:`<button class="btn" id="next">المرحلة التالية: ${esc(STAGES[stageIdx+1].name)} ${STAGES[stageIdx+1].emo}</button>`}
+  <button class="btn ghost" id="home">عودة إلى المراحل</button></div>`;
+ const nx=document.getElementById("next");
+ if(nx)nx.onclick=()=>startStage(stageIdx+1);
+ document.getElementById("home").onclick=showHome;
+}
+showHome();
+</script>
+</body>
+</html>
