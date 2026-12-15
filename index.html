@@ -1354,6 +1354,58 @@ body.map-screen #app .map-landscape{position:relative;z-index:1;height:90px;marg
 body.map-screen #app .landscape{width:100%;height:90px;display:block;object-fit:cover}
 body.map-screen #app .tier-badge{position:absolute;top:10px;inset-inline-start:10px;display:flex;flex-direction:column;gap:1px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.88);color:#24304d;font-size:15px;font-weight:900;line-height:1.25;box-shadow:0 3px 8px rgba(36,48,77,.18)}
 body.map-screen #app .tier-badge small{font-size:11px;font-weight:800;color:#b25e00}
+
+/* Map polish: touch feedback, keyboard focus, compact screens and motion preferences */
+body.map-screen #app{
+ padding-top:max(12px,env(safe-area-inset-top))!important;
+ padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;
+}
+body.map-screen #app .worldsec{
+ isolation:isolate;
+}
+body.map-screen #app .node{
+ -webkit-user-select:none;user-select:none;
+ touch-action:manipulation;
+}
+body.map-screen #app .node:not(:disabled):active{
+ transform:translateY(3px) scale(.985);
+ box-shadow:0 2px 0 #dce6f3,0 5px 12px rgba(55,91,145,.10)!important;
+}
+body.map-screen #app .node:focus-visible{
+ outline:3px solid #f0a928!important;
+ outline-offset:4px;
+}
+body.map-screen #app .node:disabled{
+ cursor:not-allowed;
+}
+body.map-screen #app .worldsec>.world{
+ text-wrap:balance;
+}
+body.map-screen #app .banner{
+ width:100%;max-width:100%;
+}
+@media(max-width:360px){
+ body.map-screen #app{padding-left:9px!important;padding-right:9px!important}
+ body.map-screen #app .worldsec{padding:11px 7px 15px!important;border-radius:21px}
+ body.map-screen #app .node-row{min-height:106px;margin:11px 0!important}
+ body.map-screen #app .node{
+  width:clamp(116px,44%,150px)!important;min-height:106px;padding:8px 5px!important;
+  border-radius:20px!important;font-size:14px!important;
+ }
+ body.map-screen #app .node .emo{font-size:30px!important}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body.map-screen #app{max-width:760px;padding-top:8px!important}
+ body.map-screen #app .banner{height:78px;margin-top:8px!important}
+ body.map-screen #app .worldsec{margin:12px 0 16px!important}
+ body.map-screen #app .node-row{min-height:92px;margin:8px 0!important}
+ body.map-screen #app .node{min-height:88px}
+}
+@media(prefers-reduced-motion:reduce){
+ body.map-screen #app .node.current{animation:none!important}
+ body.map-screen #app .node{transition:none!important}
+}
+
 </style>
 <script defer src="assets/lottie_light.min.js"></script>
 <style id="map-mobile-layout-fix">
