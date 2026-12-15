@@ -2048,6 +2048,7 @@ function showHome(){
  requestAnimationFrame(()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;});
 }
 function showMap(){
+ setTimeout(()=>{drawMapPath();const cur=document.querySelector('.node.current');if(cur)cur.scrollIntoView({block:'center',behavior:'smooth'});},300);
  setActiveNav("navHome");document.body.classList.remove("home-screen");document.body.classList.add("map-screen");
  window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
