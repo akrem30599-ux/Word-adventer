@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
 <title>مغامرة الكلمات | Word Adventure</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#f7f9ff">
@@ -435,9 +436,14 @@ button:focus-visible{outline:3px solid #f0a900;outline-offset:3px}
 }
 
 /* ===== Compact one-screen home inspired by approved reference ===== */
-.home-dashboard{display:flex;flex-direction:column;gap:clamp(8px,1.8vh,14px);min-height:0}
-.home-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.home-stats span{min-width:0;text-align:center;white-space:nowrap;padding:9px 3px;border-radius:15px;background:#f5f8ff;border:1px solid #e3eaf7;color:#263b57;font-weight:900;font-size:clamp(12px,3.3vw,16px)}
+.home-dashboard{display:flex;flex-direction:column;gap:16px;min-height:0}
+.home-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.home-stats span,.home-stats button{min-width:0;text-align:center;white-space:nowrap;padding:9px 3px;border-radius:15px;background:#f5f8ff;border:1px solid #e3eaf7;color:#263b57;font:inherit;font-weight:900;font-size:clamp(11px,2.9vw,15px)}
+.home-stats button{cursor:pointer}
+.home-stats .home-heart-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15}
+.home-stats .home-heart-stat small{font-size:9px;font-weight:800;white-space:normal;line-height:1.2;color:inherit}
+.home-stats .home-heart-stat.empty{background:#8f1727;border-color:#741322;color:#fff;box-shadow:0 3px 0 #64101d}
+.home-stats .home-streak-stat{font-size:clamp(10px,2.6vw,13px);background:#fff8e9;border-color:#f5dfad;color:#754a08}
 .home-dashboard .buddy{margin:0;gap:10px}
 .home-dashboard .buddy .bubble{font-size:clamp(14px,3.7vw,17px);line-height:1.45;padding:10px 12px}
 .home-dashboard .buddy .foximg{width:clamp(70px,21vw,94px);height:clamp(70px,21vw,94px)}
@@ -447,14 +453,14 @@ button:focus-visible{outline:3px solid #f0a900;outline-offset:3px}
 .home-stage{background:#fff;border:1px solid var(--border);border-radius:24px;padding:clamp(12px,3.5vw,18px);box-shadow:0 4px 0 var(--border);display:flex;flex-direction:column;gap:10px}
 .home-stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .home-stage-head h2{margin:0;color:#1e3049;font-size:clamp(18px,5vw,23px)}
-.home-stage-head p{margin:4px 0 0;color:#69788b;font-size:14px}
+.home-stage-head p{margin:4px 0 0;color:#52647a;font-size:15px}
 .home-stage-info{display:flex;align-items:center;gap:14px}
 .home-stage-info .stage-num{font-size:clamp(34px,9vw,44px)}
 .home-stage-info div{display:flex;flex-direction:column;gap:3px}
 .home-stage-info b{font-size:clamp(18px,4.8vw,22px)}
-.home-stage-info small{color:#69788b;font-size:14px}
+.home-stage-info small{color:#52647a;font-size:15px}
 .home-dashboard .continue-btn{width:100%;min-height:54px;margin:0;border-radius:18px}
-.home-map-link{border:0;background:transparent;color:#47617d;font:inherit;font-weight:800;padding:7px;min-height:40px}
+.home-map-link{border:1.5px solid #d7e2ee;background:#f8fbff;color:#344e69;font:inherit;font-weight:800;padding:9px 12px;min-height:44px;border-radius:14px;box-shadow:0 2px 0 #e5edf5}
 body.home-screen{overflow:hidden}
 @media(max-height:720px){
  .home-dashboard{gap:7px}
@@ -471,7 +477,7 @@ body.home-screen{overflow:hidden}
 
 /* Home viewport fit: keep the landing dashboard visible without scrolling */
 body.home-screen .wrap{padding:5px 12px calc(78px + env(safe-area-inset-bottom));}
-body.home-screen .wrap h1{font-size:clamp(24px,6vw,30px);margin:2px 0 5px;line-height:1.2}
+body.home-screen .wrap h1{font-size:clamp(24px,6vw,30px);margin:12px 0 14px;line-height:1.2}
 body.home-screen .wrap>.sub,body.home-screen .wrap>footer{display:none}
 body.home-screen #app{padding:clamp(10px,2.5vw,14px);margin:0;overflow:visible}
 body.home-screen .bottomnav{background:rgba(255,255,255,.97);border-top:1px solid #e4eaf3;backdrop-filter:blur(12px)}
@@ -590,7 +596,16 @@ body.home-screen .home-dashboard .buddy .bubble{
   height:clamp(100px,26vw,118px);
  }
 }
-</style>
+
+body.home-screen .home-dashboard{gap:16px}
+body.home-screen .home-stage-head p,body.home-screen .home-stage-info small{color:#52647a;font-size:15px}
+body.home-screen .home-map-link{border:1.5px solid #d7e2ee;background:#f8fbff;color:#344e69;box-shadow:0 2px 0 #e5edf5}
+body.home-screen .home-map-link:active{transform:translateY(2px);box-shadow:none}
+body.home-screen .home-stats .home-heart-stat.empty{background:#8f1727;border-color:#741322;color:#fff}
+@media(max-width:370px){
+ body.home-screen .home-stats span,body.home-screen .home-stats button{font-size:10px;padding:6px 1px}
+ body.home-screen .home-stats .home-heart-stat small{font-size:8px}
+}</style>
 </head>
 <body>
 <div class="wrap">
@@ -1163,20 +1178,21 @@ function showHome(){
  app.innerHTML=`
   <div class="home-dashboard">
    <div class="home-stats">
-    <span>❤️ ${save.hearts.count}</span>
-    <span>💎 ${save.gems||0}</span>
-    <span>⭐ ${total}</span>
     <span>✨ ${levelInfo().xp} XP</span>
+    <span>⭐ ${total}</span>
+    <span>💎 ${save.gems||0}</span>
+    <button type="button" class="home-heart-stat ${save.hearts.count===0?"empty":""}" id="homeHeartAction" aria-label="القلوب المتبقية ${save.hearts.count}">❤️ ${save.hearts.count}${save.hearts.count===0?'<small>'+nextHeartIn()+'</small>':""}</button>
+    <span class="home-streak-stat" aria-label="السلسلة ${save.learnStreak?.count||0} يوم، تجميد ${save.freezes||0}">🔥 ${save.learnStreak?.count||0} · 🧊 ${save.freezes||0}</span>
    </div>
    ${buddyHTML(msg,"cheer")}
    <section class="home-progress">
-    <div class="home-progress-head"><b>رحلتك الحالية</b><span>${completed} من ${STAGES.length} مراحل</span></div>
+    <div class="home-progress-head"><b>رحلتك الحالية</b><span>${completed} من ${STAGES.length} مرحلة</span></div>
     <div class="bar"><i style="width:${Math.round(completed/STAGES.length*100)}%"></i></div>
    </section>
    <section class="home-stage">
     <div class="home-stage-head">
      <span class="badge">${current>=0?"متاح":"مكتمل"}</span>
-     <div><h2>${esc(WORLDS.find(w=>current>=w.from&&current<=w.to)?.name||"مغامرة الكلمات")} ${stageEmo}</h2><p>${current>=0?"تعلم كلمات جديدة واكتشف العالم":"لقد أتقنت جميع المراحل"}</p></div>
+     <div><h2>${esc(WORLDS.find(w=>current>=w.from&&current<=w.to)?.name||"مغامرة الكلمات")}</h2><p>${current>=0?"تعلم كلمات جديدة واكتشف العالم":"لقد أتقنت جميع المراحل"}</p></div>
     </div>
     <div class="home-stage-info">
      <strong class="stage-num">${current>=0?String(current+1).padStart(2,"0"):"🏆"}</strong>
@@ -1188,6 +1204,8 @@ function showHome(){
   </div>`;
  const cs=document.getElementById("continueStage");
  if(cs)cs.onclick=()=>{const i=STAGES.findIndex((_,j)=>isUnlocked(j)&&(save.stars[j]||0)<2);if(i<0)startReviewMatch();else startStage(i);};
+ const heartAction=document.getElementById("homeHeartAction");
+ if(heartAction)heartAction.onclick=()=>{if(save.hearts.count===0)showHeartsEmpty(current>=0?current:null);};
  document.getElementById("openFullMap").onclick=showMap;
  requestAnimationFrame(()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;});
 }
@@ -1274,13 +1292,13 @@ function loseHeart(){
  save.hearts.count=Math.max(0,save.hearts.count-1);persist();refreshHearts();
  if(save.hearts.count===0)showHeartsEmpty();
 }
-function showHeartsEmpty(){
+function showHeartsEmpty(nextStage=null){
  const old=document.getElementById("heartsOverlay");if(old)old.remove();
  const d=document.createElement("div");d.id="heartsOverlay";d.className="overlay";
  d.innerHTML=`<div class="overlay-card">
   <img class="foximg" src="${ASSETS.sad}" alt="فوكس">
   <h2>انتهت قلوبك 💔</h2>
-  <p>لا بأس يا بطل! الأخطاء جزء من التعلم، ونجومك وتقدمك محفوظان. ${nextHeartIn()}</p>
+  <p>لا بأس يا بطل! فوكس هنا معك. ${nextHeartIn()} يمكنك الانتظار أو شراء قلب بالجواهر.</p>
   <button class="btn" id="hRetry" disabled>إعادة المرحلة تحتاج قلبًا ❤️</button>
   <button class="btn" id="hBuy" ${(save.gems||0)>=CONFIG.HEART_PRICE?"":"disabled"}>شراء قلب بـ 💎 ${CONFIG.HEART_PRICE} ومتابعة</button>
   <button class="btn ghost" id="hExit">الخروج إلى الخريطة 🗺️</button>
@@ -1290,6 +1308,7 @@ function showHeartsEmpty(){
  document.getElementById("hBuy").onclick=()=>{
    if((save.gems||0)<CONFIG.HEART_PRICE)return;
    save.gems-=CONFIG.HEART_PRICE;save.hearts.count=Math.min(CONFIG.MAX_HEARTS,save.hearts.count+1);persist();refreshHearts();d.remove();
+   if(Number.isInteger(nextStage)){startStage(nextStage);}else{showHome();}
  };
  document.getElementById("hExit").onclick=()=>{d.remove();inStage=false;document.body.classList.remove('in-stage');showHome();};
 }
@@ -1297,7 +1316,7 @@ function showHeartsEmpty(){
 function startStage(i){ document.body.classList.remove('home-screen'); foxReact('cheer','cheer',600); setTimeout(()=>{const im=document.querySelector('.buddy .foximg'); if(im)im.classList.add('fox-walk');},50);
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=true;document.body.classList.add('in-stage');combo=0;maxCombo=0;
  ensureHearts();persist();
- if(save.hearts.count===0){inStage=false;document.body.classList.remove('in-stage');showHome();setTimeout(showHeartsEmpty,50);return;}
+ if(save.hearts.count===0){inStage=false;document.body.classList.remove('in-stage');showHome();setTimeout(()=>showHeartsEmpty(i),50);return;}
  stageIdx=i;round=0;qIdx=0;sentRoundIdx=0;mistakes=0;doneSteps=0;mistakeWords=new Set();
  totalSteps=5+5+5+2; // listen + build + connect + 2 sentences
  nextRound();
