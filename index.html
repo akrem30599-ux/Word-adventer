@@ -764,6 +764,16 @@ body.home-screen .home-stats .stat-chip:focus-visible{
   body.home-screen .home-stats .stat-chip .stat-icon{transition:none}
 }
 
+
+/* 3D illustrated bottom navigation icons */
+.bottomnav button .ic{width:34px;height:34px;display:grid;place-items:center;margin:0 auto 2px;font-size:0;line-height:1}
+.bottomnav button .ic svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 1px rgba(31,55,83,.2));transition:transform .18s ease,filter .18s ease}
+.bottomnav button.active .ic svg{transform:translateY(-2px) scale(1.08);filter:drop-shadow(0 4px 2px rgba(28,150,113,.28))}
+.bottomnav button>span:last-child{display:block;font-size:clamp(11px,3vw,13px);line-height:1.2}
+.bottomnav button{gap:1px;min-height:60px}
+@media(max-width:380px){.bottomnav button .ic{width:30px;height:30px}.bottomnav button{min-height:56px}}
+@media(prefers-reduced-motion:reduce){.bottomnav button .ic svg{transition:none}}
+
 </style>
 </head>
 <body>
@@ -791,11 +801,11 @@ body.home-screen .home-stats .stat-chip:focus-visible{
   <footer>كل مرحلة فيها 4 جولات: 🔊 استمع واختر · 🔤 ابنِ الكلمة · 🔗 صِل بسهم · 🧩 رتّب الجملة</footer>
 </div>
 <nav class="bottomnav" aria-label="التنقل الرئيسي">
- <button id="navHome"><span class="ic">🏠</span>الرئيسية</button>
- <button id="navTrain"><span class="ic">🏋️</span>التدريب</button>
- <button id="navBook"><span class="ic">📒</span>الدفتر</button>
- <button id="navShop"><span class="ic">🛍️</span>المتجر</button>
- <button id="navProfile"><span class="ic">👤</span>ملفي</button>
+ <button id="navHome"><span class="ic" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#nav-home"/></svg></span><span>الرئيسية</span></button>
+ <button id="navTrain"><span class="ic" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#nav-train"/></svg></span><span>التدريب</span></button>
+ <button id="navBook"><span class="ic" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#nav-book"/></svg></span><span>الدفتر</span></button>
+ <button id="navShop"><span class="ic" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#nav-shop"/></svg></span><span>المتجر</span></button>
+ <button id="navProfile"><span class="ic" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#nav-profile"/></svg></span><span>ملفي</span></button>
 </nav>
 <script>
 "use strict";
