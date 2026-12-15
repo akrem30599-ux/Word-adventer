@@ -1297,11 +1297,29 @@ body.map-screen #app #mapHome{display:flex;align-items:center;justify-content:ce
 .node .stars{font-size:11px;letter-spacing:1px}
 .roundtag{font-size:16px}
 .nodeic{width:38px;height:38px}
+/* Map screen v2: reliable SVG symbols, compact stats, winding trail and stage sheet */
+body.map-screen #app{padding:8px 12px 105px!important}body.map-screen #app>.roundtag{margin:0 0 7px!important;min-height:42px;padding:7px 12px!important;font-size:17px!important}body.map-screen #app>.roundtag span{font-size:13px;color:#d69a27}
+body.map-screen .map-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 9px}body.map-screen .map-stat{min-width:0;height:38px;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid #e1e8f0;border-radius:13px;background:linear-gradient(180deg,#fff,#f4f7fb);box-shadow:0 3px 0 #e2e8ef;color:#43516a;font-size:11px;font-weight:900;white-space:nowrap}body.map-screen .map-stat svg{width:21px;height:21px;display:block;flex-shrink:0}
+body.map-screen #app .map-landscape{height:76px;overflow:hidden;border-radius:16px;margin:5px 0 7px}body.map-screen #app .banner{height:76px!important;width:100%;margin:0!important;border:0;border-radius:16px;object-fit:cover}body.map-screen #app>.world{margin:5px 0 7px!important;padding:7px 10px;font-size:16px!important}
+body.map-screen #app .worldsec{margin:8px 0 12px!important;padding:8px 7px 12px!important;border-radius:20px}body.map-screen #app .worldsec>.world{margin:0 2px 5px!important;padding:7px 9px;font-size:15px!important}body.map-screen #app .world-progress{font-size:11px;color:#8491a5}
+body.map-screen #app .map{position:relative;isolation:isolate;padding:3px 0!important}body.map-screen #app .map::before{display:none!important}body.map-screen #app .map-route{position:absolute;z-index:0;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}body.map-screen #app .map-route path{fill:none;stroke-linecap:round;stroke-linejoin:round}body.map-screen #app .route-base{stroke:#dfc99e;stroke-width:8;opacity:.85}body.map-screen #app .route-done{stroke:#67c98c;stroke-width:8}
+body.map-screen #app .node-row{z-index:1;min-height:88px!important;margin:3px 0!important;display:flex;align-items:center}body.map-screen #app .node-row.r{justify-content:flex-start;padding-inline-start:10%!important}body.map-screen #app .node-row.l{justify-content:flex-end;padding-inline-end:10%!important}
+body.map-screen #app .node{width:74px!important;height:74px!important;min-height:74px!important;max-height:74px!important;flex:0 0 74px;box-sizing:border-box;padding:3px!important;gap:1px!important;border:2px solid #dce6ef!important;border-radius:50%!important;background:linear-gradient(180deg,#fff,#f0f6fb)!important;box-shadow:0 5px 0 #cbd8e5,0 8px 13px #455b781c!important;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#293b59!important;overflow:visible}
+body.map-screen #app .topic-icon{display:block!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px!important;overflow:visible}body.map-screen #app .node-name{display:block;max-width:68px;font-size:9px;line-height:1.1;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.map-screen #app .node .stars{display:block;margin:0!important;font-size:9px!important;line-height:1;letter-spacing:0;color:#e9ae28}
+body.map-screen #app .node.done{border-color:#8bdc9b!important;background:linear-gradient(180deg,#f5fff6,#ddf8e3)!important;box-shadow:0 5px 0 #9ad7a6,0 8px 13px #4a9b5c1c!important}body.map-screen #app .node.current{border:3px solid #42c77a!important;background:linear-gradient(180deg,#eafff1,#c9f6d9)!important;box-shadow:0 5px 0 #269e5a,0 0 0 4px #42c77a20!important;animation:mapNodePulse 1.9s ease-in-out infinite}@keyframes mapNodePulse{50%{transform:scale(1.045)}}
+body.map-screen #app .node:disabled{opacity:1!important;filter:grayscale(.45);background:linear-gradient(180deg,#f4f6f8,#e6ebf0)!important;box-shadow:0 5px 0 #cbd3dc!important}
+body.map-screen #app .current-guide{display:flex;align-items:center;gap:4px;margin-inline-start:7px;padding:4px 8px;border-radius:12px;background:#e8fff0;color:#258c53;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 2px 0 #c5ecd2}body.map-screen #app .current-guide img{width:27px;height:27px;object-fit:contain}
+body.map-screen #app .strengthen-btn{font-size:10px!important;padding:5px 7px!important;min-height:28px;margin:3px!important}
+body.map-screen #app .map-fox-bubble{position:fixed;z-index:1000;left:50%;bottom:100px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:min(90%,360px);padding:10px 14px;border:1px solid #e2eaf2;border-radius:17px;background:#fff;box-shadow:0 8px 28px #233b5c25;color:#3d4c64;font-size:13px;font-weight:800}body.map-screen #app .map-fox-bubble[hidden],body.map-screen #app .map-sheet-backdrop[hidden]{display:none!important}body.map-screen #app .map-fox-bubble img{width:38px;height:38px;object-fit:contain}
+body.map-screen #app .map-sheet-backdrop{position:fixed;z-index:1200;inset:0;background:#18243b66;display:flex;align-items:flex-end;justify-content:center}body.map-screen #app .map-sheet{position:relative;width:min(100%,620px);max-height:78dvh;overflow:auto;padding:14px 18px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:linear-gradient(180deg,#fff,#f7fbff);box-shadow:0 -8px 30px #172d4b22}
+body.map-screen #app .sheet-grip{width:42px;height:5px;border-radius:8px;background:#d8e0ea;margin:0 auto 12px}body.map-screen #app .sheet-close{position:absolute;top:12px;inset-inline-end:14px;border:0;background:#eef3f8;border-radius:50%;width:34px;height:34px;font-size:23px;color:#506078}body.map-screen #app .map-sheet h2{text-align:center;margin:4px 0;font-size:21px;color:#273b59}body.map-screen #app .sheet-subtitle{text-align:center;margin:0 0 12px;color:#8190a5;font-size:12px}
+body.map-screen #app .sheet-words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}body.map-screen #app .sheet-word{display:grid;grid-template-columns:35px 1fr;grid-template-rows:auto auto;align-items:center;padding:8px;border:1px solid #e4ebf3;border-radius:13px;background:#fff}body.map-screen #app .sheet-word>span{grid-row:1/3;font-size:25px}body.map-screen #app .sheet-word b{font-size:13px;color:#344762}body.map-screen #app .sheet-word small{font-size:11px;color:#8995a7}body.map-screen #app .map-start{width:100%;margin-top:14px}
+@media(max-width:380px){body.map-screen #app .node{width:70px!important;height:70px!important;min-height:70px!important;flex-basis:70px}body.map-screen #app .topic-icon{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex-basis:42px!important}}@media(prefers-reduced-motion:reduce){body.map-screen #app .node.current{animation:none}}
 </style>
 <script defer src="assets/lottie_light.min.js"></script>
 </head>
 <body>
-<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="gGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ee23f"/><stop offset="1" stop-color="#46a302"/></linearGradient>
 <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3ff"/><stop offset="1" stop-color="#1899d6"/></linearGradient>
 <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd94d"/><stop offset="1" stop-color="#f5a623"/></linearGradient>
@@ -1909,7 +1927,7 @@ function setActiveNav(id){
  });
 }
 const STAGE_ICONS=['animals', 'food', 'colors', 'school', 'home', 'nature', 'family', 'body', 'transport', 'jobs'];
-function stageIcon(i,locked){return `<svg class="nodeic"><use href="#icon-${locked?"lock":(STAGE_ICONS[i]||"star")}"/></svg>`;}
+function stageIcon(i,locked){return `<svg class="topic-icon" width="40" height="40" aria-hidden="true"><use href="#icon-${locked?"lock":(STAGE_ICONS[i]||"star")}"/></svg>`;}
 function showHome(){
  setTimeout(()=>{const today=todayStr();
   if(save.lastGreetDay!==today){save.lastGreetDay=today;persist();foxPlay("happy");}
@@ -1995,50 +2013,42 @@ function showHome(){
  requestAnimationFrame(()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;});
 }
 function showMap(){
- setActiveNav("navHome");
- document.body.classList.remove("home-screen");
- document.body.classList.add("map-screen");
+ setActiveNav("navHome");document.body.classList.remove("home-screen");document.body.classList.add("map-screen");
  window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
- const total=Object.values(save.stars).reduce((a,b)=>a+b,0);
- const current=STAGES.findIndex((_,i)=>isUnlocked(i)&&(save.stars[i]||0)<2);
+ const total=Object.values(save.stars).reduce((a,b)=>a+b,0),current=STAGES.findIndex((_,i)=>isUnlocked(i)&&(save.stars[i]||0)<2);
  let map="";
  WORLDS.forEach((w,wi)=>{
   const tier=TIERS.find(t=>t.from===w.from);
-  if(tier){
-   const locked=!tierUnlocked(tierOf(w.from));
-   const badge=save.tierTests&&save.tierTests[tierOf(w.from)]!==undefined?` · 🏅 اختبار المستوى: ${save.tierTests[tierOf(w.from)]}/10`:"";
-   map+=`<img class="banner" src="${ASSETS['banner'+tierOf(w.from)]}" alt="">
-   <div class="world" style="font-size:23px;color:#5b3df0">${tier.name}${locked?" 🔒":""}${badge}</div>`;
-   if(locked)map+=`<p class="hintline">يُفتح بإنهاء المستوى السابق بنجمتين ⭐⭐ أو باجتياز اختبار تحديد المستوى 🎓</p>`;
+  if(tier){const locked=!tierUnlocked(tierOf(w.from)),badge=save.tierTests&&save.tierTests[tierOf(w.from)]!==undefined?` · 🏅 اختبار المستوى: ${save.tierTests[tierOf(w.from)]}/10`:"";
+   map+=`<div class="map-landscape" aria-hidden="true"><img class="banner" src="${ASSETS['banner'+tierOf(w.from)]}" alt=""></div><div class="world">${tier.name}${locked?" 🔒":""}${badge}</div>`;
+   if(locked)map+=`<p class="hintline">يُفتح بإنهاء المستوى السابق أو باجتياز اختبار تحديد المستوى.</p>`;}
+  const wTotal=w.to-w.from+1,wDone=STAGES.slice(w.from,w.to+1).filter((_,k)=>(save.stars[w.from+k]||0)>=2).length,hues=[150,210,280,20,190,320,45];
+  map+=`<div class="worldsec" style="--world-hue:${hues[wi%hues.length]}"><div class="world">${w.name} <span class="world-progress">· إتقان ${Math.round(wDone/wTotal*100)}%</span></div><div class="map">`;
+  const count=w.to-w.from+1;let routeD="",doneD="";
+  for(let k=0;k<count;k++){
+   const i=w.from+k,st=save.stars[i]||0,unlocked=isUnlocked(i),x=k%2===0?27:73,y=48+k*112;
+   if(k===0)routeD=`M ${x} ${y}`;else routeD+=` C ${k%2===0?73:27} ${y-42}, ${x} ${y-42}, ${x} ${y}`;
+   if(st>=2){if(!doneD)doneD=`M ${x} ${y}`;else doneD+=` L ${x} ${y}`;}
+   const icon=STAGE_ICONS[i]||"star";
+   map+=`<div class="node-row ${k%2?"l":"r"}"><button class="node ${st>=2?"done":""} ${i===current?"current":""}" data-stage="${i}" data-locked="${unlocked?"0":"1"}" aria-label="المرحلة ${esc(STAGES[i].name)}${unlocked?"":" مقفلة"}"><svg class="topic-icon" width="44" height="44" aria-hidden="true"><use href="#icon-${unlocked?icon:"lock"}"/></svg><span class="node-name">${esc(STAGES[i].name)}</span><span class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</span></button>${i===current?`<div class="current-guide"><img src="${ASSETS.happy}" alt=""><span>ابدأ هنا!</span></div>`:""}${st>0&&(stageStrength(i)===null||stageStrength(i)<100)?`<button class="strengthen-btn" type="button" data-strengthen="${i}">💪 قوّها</button>`:""}</div>`;
   }
-  const wTotal=w.to-w.from+1;
-  const wDone=STAGES.slice(w.from,w.to+1).filter((_,k)=>(save.stars[w.from+k]||0)>=2).length;
-  const hues=[150,210,280,20,190,320,45];
-  map+=`<div class="worldsec" style="background:linear-gradient(180deg,hsla(${hues[wi%hues.length]},80%,55%,.14),transparent)">
-  <div class="world">${w.name} · إتقان ${Math.round(wDone/wTotal*100)}%</div><div class="map">`;
-  for(let i=w.from;i<=w.to;i++){
-   const st=save.stars[i]||0,unlocked=isUnlocked(i);
-   map+=`<div class="node-row ${i%2?"l":"r"}">
-    <button class="node ${st>=2?"done":""} ${i===current?"current":""}" data-stage="${i}" ${unlocked?"":"disabled"}>
-     ${stageIcon(i,!unlocked)}${esc(STAGES[i].name)}
-     <span class="stars">${"⭐".repeat(st)}${"☆".repeat(3-st)}</span>
-     ${(()=>{const str=stageStrength(i);return str===null?"":`<span class="strength" style="color:${str>=70?"#58cc02":str>=40?"#e08a00":"#ff4b4b"}">💪 قوة المهارة ${str}%</span>`;})()}
-     ${unlocked?"":`<span class="lockmsg">${i===TIERS[tierOf(i)].from?"أنهِ المستوى السابق أو اجتز اختبار تحديد المستوى":"تحتاج ⭐⭐ في المرحلة السابقة"}</span>`}
-    </button>
-    ${st>0&&(stageStrength(i)===null||stageStrength(i)<100)?`<button class="strengthen-btn" type="button" data-strengthen="${i}">💪 قوّها</button>`:""}
-   </div>`;
-  }
-  map+="</div></div>";
+  const height=Math.max(160,count*112);map+=`<svg class="map-route" viewBox="0 0 100 ${height}" preserveAspectRatio="none" aria-hidden="true"><path class="route-base" d="${routeD}"/><path class="route-done" d="${doneD}"/></svg></div></div>`;
  });
- app.innerHTML=`<div class="roundtag">🗺️ خريطة المغامرة · نجومك ⭐ ${total} من ${STAGES.length*3}</div>
- <p class="hintline">اختر مرحلة لمتابعة رحلتك. المراحل المقفلة تُفتح مع تقدمك.</p>${map}
- <button class="btn ghost" id="mapHome">🏠 العودة للرئيسية</button>`;
- app.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>startStage(+b.dataset.stage));
+ const heartCount=save.hearts?.count??CONFIG.MAX_HEARTS;
+ map=`<div class="map-stats" aria-label="إحصائيات اللاعب"><span class="map-stat"><svg><use href="#i-star"/></svg> XP ${save.xp||0}</span><span class="map-stat"><svg><use href="#i-gem"/></svg> ${save.gems||0}</span><span class="map-stat"><svg><use href="#i-fire"/></svg> ${save.learnStreak?.count||0}</span><span class="map-stat"><svg><use href="#i-heart"/></svg> ${heartCount}/${CONFIG.MAX_HEARTS}</span></div>`+map;
+ app.innerHTML=`<div class="roundtag">خريطة المغامرة <span>⭐ ${total} / ${STAGES.length*3}</span></div>${map}<button class="btn ghost" id="mapHome">العودة للرئيسية</button>
+ <div class="map-sheet-backdrop" id="mapSheet" hidden><section class="map-sheet" role="dialog" aria-modal="true" aria-labelledby="mapSheetTitle"><div class="sheet-grip"></div><button class="sheet-close" id="mapSheetClose" aria-label="إغلاق">×</button><h2 id="mapSheetTitle"></h2><p class="sheet-subtitle">الكلمات الخمس في هذه المرحلة</p><div class="sheet-words" id="mapSheetWords"></div><button class="btn map-start" id="mapSheetStart">ابدأ المرحلة</button></section></div>
+ <div class="map-fox-bubble" id="mapFoxBubble" hidden><img src="${ASSETS.happy}" alt=""><span></span></div>`;
+ app.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.stage);if(b.dataset.locked==="1"){const bubble=document.getElementById("mapFoxBubble");bubble.querySelector("span").textContent="أكمل المرحلة السابقة بنجمتين لفتح هذه المرحلة!";bubble.hidden=false;clearTimeout(window.mapFoxBubbleTimer);window.mapFoxBubbleTimer=setTimeout(()=>bubble.hidden=true,3200);return;}
+  const stage=STAGES[i],sheet=document.getElementById("mapSheet");document.getElementById("mapSheetTitle").textContent=stage.name;document.getElementById("mapSheetWords").innerHTML=stage.words.map(w=>`<div class="sheet-word"><span>${esc(w.emo||"")}</span><b>${esc(w.ar)}</b><small>${esc(w.en)}</small></div>`).join("");sheet.dataset.stage=String(i);sheet.hidden=false;});
  app.querySelectorAll("[data-strengthen]").forEach(b=>b.onclick=()=>startStrengthen(Number(b.dataset.strengthen)));
+ document.getElementById("mapSheetClose").onclick=()=>document.getElementById("mapSheet").hidden=true;
+ document.getElementById("mapSheet").addEventListener("click",e=>{if(e.target.id==="mapSheet")e.currentTarget.hidden=true;});
+ document.getElementById("mapSheetStart").onclick=()=>{const i=Number(document.getElementById("mapSheet").dataset.stage);document.getElementById("mapSheet").hidden=true;startStage(i);};
  document.getElementById("mapHome").onclick=showHome;
+ requestAnimationFrame(()=>{const active=app.querySelector(".node.current");if(active)active.scrollIntoView({behavior:"smooth",block:"center",inline:"nearest"});});
 }
-
 /* ---- Phase 1: hearts ---- */
 let inStage=false;document.body.classList.remove('in-stage');
 function ensureHearts(){
