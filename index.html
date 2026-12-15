@@ -670,7 +670,7 @@ function showProfile(){
  const learned=completedWords();
  const mastered=learned.filter(w=>weakness(w.en)<0).length;
  const weakest=learned.filter(w=>weakness(w.en)>0).sort((a,b)=>weakness(b.en)-weakness(a.en)).slice(0,5);
- const rewardMsg=claimWeeklyReward();
+ const rewardMsg=claimWeeklyReward(); if(rewardMsg)setTimeout(()=>foxReact("surprised","cheer",2200),400);
  const {wk,board}=weeklyBoard();
  const myRank=board.findIndex(b=>b.me)+1;
  const exportDue=(save.playDays||0)-(save.lastExportPlayDays||0)>=CONFIG.EXPORT_REMIND_PLAY_DAYS;
@@ -1903,7 +1903,7 @@ function winStage(){
  app.innerHTML=`<div class="win">
   <div class="trophy">🏆</div>
   <div class="roundtag">أنهيت مرحلة ${esc(STAGES[stageIdx].name)}!</div>
-  <div class="bigstars">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>
+  ${buddyHTML("أحسنت يا بطل! 🎉","victory")}<div class="bigstars">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>
   <p>تعلّمت 5 كلمات جديدة${mistakes?` · أخطاء: ${mistakes}`:" · دون أي خطأ! 🌟"}</p>
   <div class="wordslearned">${words().map(w=>`<span>${wordPic(w,"wordimg chip")} ${esc(w.ar)} = ${esc(w.en)}</span>`).join("")}</div>
   ${last&&passed?`<p>🎓 أكملت كل المراحل! أنت بطل الكلمات.</p>`
