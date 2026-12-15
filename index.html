@@ -384,6 +384,11 @@ body{background:linear-gradient(180deg,#bfe9ff 0%,#eaf7ff 30%,#fff6df 100%)}
 .wordimg{width:150px;height:150px;object-fit:contain;display:block;margin:8px auto;border-radius:24px}
 .arword{font-size:30px;font-weight:900;text-align:center;color:var(--navy)}
 .q{font-size:22px;font-weight:900;text-align:center}
+
+.journey{background:#fff;border:2px solid var(--border);border-radius:24px;padding:16px;margin:12px 0;box-shadow:0 4px 0 var(--border)}
+.journey .bar{margin:10px 0}
+.badge{display:inline-block;background:#eaffdc;color:#2f7d00;font-weight:900;border-radius:999px;padding:4px 12px;font-size:13px}
+.stage-num{font-size:40px;font-weight:900;color:var(--navy)}
 </style>
 </head>
 <body>
@@ -969,7 +974,11 @@ function showHome(){
   map+="</div></div>";
  });
  const anyDone=Object.keys(save.stars).length>0;
- app.innerHTML=buddyHTML(msg)+`<button class="btn continue-btn" id="continueStage">▶️ تابع مرحلتك التالية</button>
+ app.innerHTML=buddyHTML(msg)+`<div class="journey"><b>رحلتك الحالية</b> <span style="float:left;color:var(--text-muted)">${Object.keys(save.stars).length} من ${STAGES.length} مراحل</span>
+ <div class="bar"><i style="width:${Math.round(Object.keys(save.stars).length/STAGES.length*100)}%"></i></div>
+ <span class="badge">متاح</span> <b>${current>=0?esc(STAGES[current].name):"أكملت كل المراحل 🏆"}</b> ${current>=0?STAGES[current].emo:""}
+ <div><span class="stage-num">${current>=0?String(current+1).padStart(2,"0"):"🏆"}</span> <b>اكتشف الكلمات</b><br><span style="color:var(--text-muted)">تعلّم 5 كلمات جديدة</span></div></div>
+ <button class="btn continue-btn" id="continueStage">ابدأ المغامرة ←</button>
  <div class="topstats"><span>⭐ ${total}</span><span>💎 ${save.gems||0}</span><span>🔥 ${save.learnStreak?save.learnStreak.count:0} يوم</span><span title="تجميد السلسلة: يحمي سلسلتك يومًا تنقطع فيه">🧊 ${save.freezes||0} تجميد</span><span>❤️ ${(()=>{ensureHearts();return save.hearts.count;})()}</span><span>✨ ${levelInfo().xp} XP</span></div>
  <div class="xpwrap"><div class="lvl">${levelInfo().cur.name}${levelInfo().next?` · التالي: ${levelInfo().next.name} عند ${levelInfo().next.xp} XP`:" · أعلى مستوى!"}</div>
  <div class="bar"><i style="width:${levelInfo().pct}%"></i></div></div>
