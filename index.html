@@ -1750,7 +1750,9 @@ function setActiveNav(id){
  });
 }
 function showHome(){
- setTimeout(()=>foxPlay("idle"),600);
+ setTimeout(()=>{const today=todayStr();
+  if(save.lastGreetDay!==today){save.lastGreetDay=today;persist();foxPlay("happy");}
+  else foxPlay("idle");},600);
  setActiveNav("navHome");
  document.body.classList.add("home-screen");
  window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
@@ -2069,6 +2071,10 @@ function foxPlay(state){
 document.addEventListener("click",e=>{
  if(e.target.closest(".foxwrap")&&Date.now()-foxTapAt>1000){foxTapAt=Date.now();foxPlay("happy");}
 });
+if("IntersectionObserver" in window){
+ new IntersectionObserver(es=>{if(!foxAnim)return;
+  es.forEach(e=>e.isIntersecting?foxAnim.play():foxAnim.pause());}).observe(document.body);
+}
 document.addEventListener("visibilitychange",()=>{
  if(!foxAnim)return;
  document.hidden?foxAnim.pause():foxAnim.play();
