@@ -2175,32 +2175,44 @@ function stageIcon(i,locked){return `<span class="nodeicwrap${locked?" locked":"
 
 function drawMapPath(){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
- document.querySelectorAll(".worldsec").forEach((wrap,worldIndex)=>{
-  if(wrap.querySelector(".map-route"))return;const nodes=[...wrap.querySelectorAll(".node")];if(nodes.length<2)return;
-  const c=wrap.getBoundingClientRect();
-  const pts=nodes.map(n=>{const r=n.getBoundingClientRect();
-   return{x:r.left-c.left+r.width/2,y:r.top-c.top+r.height/2,done:n.classList.contains("done")};});
-  if(pts.some(p=>isNaN(p.x)||isNaN(p.y))||wrap.clientWidth===0)return;
-  const curve=list=>{let d=`M ${list[0].x} ${list[0].y}`;
-   for(let i=1;i<list.length;i++){const a=list[i-1],b=list[i],my=(a.y+b.y)/2;
-    d+=` C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.y}`;}return d;};
-  let svg=wrap.querySelector("#mappath");
-  if(!svg){svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
-   svg.id="mappath";svg.setAttribute("preserveAspectRatio","xMidYMin meet");
-   svg.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:0";
-   wrap.prepend(svg);}
-  const H=Math.max(wrap.clientHeight,wrap.scrollHeight);svg.setAttribute("viewBox",`0 0 ${wrap.clientWidth} ${H}`);
-  svg.setAttribute("width",wrap.clientWidth);svg.setAttribute("height",H);svg.style.height=H+"px";
-  let doneCount=0;while(doneCount<pts.length&&pts[doneCount].done)doneCount++;
-  const donePts=pts.slice(0,doneCount),gradientId=`road3d-${worldIndex}`;
-  svg.innerHTML=
-   `<defs><linearGradient id="${gradientId}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a35f"/><stop offset=".5" stop-color="#f2dfae"/><stop offset="1" stop-color="#c9a35f"/></linearGradient></defs>`+
-   `<path d="${curve(pts)}" fill="none" stroke="rgba(120,85,30,.35)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,5)"/>`+
-   `<path d="${curve(pts)}" fill="none" stroke="#a97e3f" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>`+
-   `<path d="${curve(pts)}" fill="none" stroke="url(#${gradientId})" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>`+
-   `<path d="${curve(pts)}" fill="none" stroke="#fff6dd" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 16" opacity=".8"/>`+
-   (donePts.length>1?`<path d="${curve(donePts)}" fill="none" stroke="#55bd80" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" opacity=".72"/>`:"");
- });
+  document.querySelectorAll(".worldsec .map").forEach(map=>{
+   const svg=map.querySelector(".map-route");
+   const nodes=[...map.querySelectorAll(".node")];
+   if(!svg||nodes.length<2||map.clientWidth===0)return;
+   const rect=map.getBoundingClientRect();
+   const pts=nodes.map(node=>{
+    const r=node.getBoundingClientRect();
+    return{x:r.left-rect.left+r.width/2,y:r.top-rect.top+r.height/2,done:node.classList.contains("done")};
+   });
+   if(pts.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)))return;
+   const curve=list=>{
+    if(list.length<2)return "";
+    let d=`M ${list[0].x} ${list[0].y}`;
+    for(let i=1;i<list.length;i++){
+     const a=list[i-1],b=list[i],mid=(a.y+b.y)/2;
+     d+=` C ${a.x} ${mid}, ${b.x} ${mid}, ${b.x} ${b.y}`;
+    }
+    return d;
+   };
+   const height=Math.max(map.clientHeight,map.scrollHeight,Math.ceil(pts[pts.length-1].y+24));
+   const width=map.clientWidth;
+   svg.setAttribute("viewBox",`0 0 ${width} ${height}`);
+   svg.setAttribute("width",String(width));
+   svg.setAttribute("height",String(height));
+   svg.setAttribute("preserveAspectRatio","none");
+   svg.style.width=width+"px";
+   svg.style.height=height+"px";
+   svg.style.position="absolute";
+   svg.style.inset="0 auto auto 0";
+   svg.style.pointerEvents="none";
+   svg.style.zIndex="0";
+   const base=svg.querySelector(".route-base");
+   const done=svg.querySelector(".route-done");
+   if(base)base.setAttribute("d",curve(pts));
+   let doneCount=0;
+   while(doneCount<pts.length&&pts[doneCount].done)doneCount++;
+   if(done)done.setAttribute("d",curve(pts.slice(0,doneCount)));
+  });
  }));
 }
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>drawMapPath());
