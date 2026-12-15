@@ -360,6 +360,19 @@ body.in-stage .wrap{padding-bottom:24px}
 .speaker{width:72px;height:72px;font-size:34px;margin:8px auto}
 .feedback{position:sticky;bottom:12px;background:#fff;border:2px solid var(--border);border-radius:16px;padding:10px;z-index:30}
 .hearts,.heartinfo{font-size:15px;color:#8c1d18;font-weight:700}
+
+/* Fox Adventure UI identity */
+:root{--navy:#24304d;--coral:#ff6b6b}
+body{background:linear-gradient(180deg,#bfe9ff 0%,#eaf7ff 30%,#fff6df 100%)}
+.topstats{background:#fff;border:2px solid var(--border);border-radius:999px;padding:8px 10px;box-shadow:0 4px 0 var(--border)}
+.topstats span{background:none;border:none;padding:2px 6px;font-weight:900}
+.worldsec{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35));border:2px solid rgba(255,255,255,.9);border-radius:28px}
+.node.current{animation:nodePulse 1.6s ease-in-out infinite}
+@keyframes nodePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.bigstars span{display:inline-block;animation:starPop .6s ease both}
+.bigstars span:nth-child(2){animation-delay:.25s}
+.bigstars span:nth-child(3){animation-delay:.5s}
+@media (prefers-reduced-motion: reduce){.node.current,.bigstars span{animation:none}}
 </style>
 </head>
 <body>
@@ -2005,7 +2018,7 @@ function winStage(){
  app.innerHTML=`<div class="win">
   <div class="trophy">🏆</div>
   <div class="roundtag">أنهيت مرحلة ${esc(STAGES[stageIdx].name)}!</div>
-  ${buddyHTML("أحسنت يا بطل! 🎉","victory")}<div class="bigstars">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>
+  ${buddyHTML("أحسنت يا بطل! 🎉","victory")}<div class="bigstars">${"⭐".repeat(stars).split("").map(x=>`<span>${x}</span>`).join("")}${"☆".repeat(3-stars)}</div>
   <p>تعلّمت 5 كلمات جديدة${mistakes?` · أخطاء: ${mistakes}`:" · دون أي خطأ! 🌟"}</p>
   <div class="wordslearned">${words().map(w=>`<span>${wordPic(w,"wordimg chip")} ${esc(w.ar)} = ${esc(w.en)}</span>`).join("")}</div>
   ${last&&passed?`<p>🎓 أكملت كل المراحل! أنت بطل الكلمات.</p>`
