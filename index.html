@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -351,6 +351,15 @@ h1{font-size:34px;font-weight:900;letter-spacing:-.5px;color:#24304d;text-align:
 .node.locked{opacity:.85}
 .shopitem button{background:#ffc800;color:#5c4300;font-weight:900;border:none;border-bottom:4px solid #e0a800;border-radius:12px;padding:10px;width:100%;cursor:pointer}
 .mini{background:#7c4dff;color:#fff;font-weight:800;border:none;border-radius:12px;padding:10px 14px;cursor:pointer}
+
+/* Video review fixes: compact stage, sticky header, feedback visible */
+body.in-stage .bottomnav{display:none}
+body.in-stage .wrap{padding-bottom:24px}
+.topbar{position:sticky;top:8px;z-index:40}
+.buddy .foximg{width:56px;height:56px}
+.speaker{width:72px;height:72px;font-size:34px;margin:8px auto}
+.feedback{position:sticky;bottom:12px;background:#fff;border:2px solid var(--border);border-radius:16px;padding:10px;z-index:30}
+.hearts,.heartinfo{font-size:15px;color:#8c1d18;font-weight:700}
 </style>
 </head>
 <body>
@@ -750,7 +759,7 @@ function claimWeeklyReward(){
 }
 
 function showProfile(){
- stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;
+ stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  const log=save.activityLog||{};
  const days=[];for(let i=29;i>=0;i--){
   const d=new Date(Date.now()-i*86400000).toLocaleDateString("en-CA");
@@ -900,7 +909,7 @@ function foxArmIdle(){
 function showHome(){
  foxArmIdle();
  if(!foxEntered){foxEntered=true;setTimeout(()=>foxReact("cheer","cheer",1800),350);}
- stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;
+ stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  const total=Object.values(save.stars).reduce((a,b)=>a+b,0);
  const learned=Object.keys(save.stars).length*5;
  const current=STAGES.findIndex((_,i)=>isUnlocked(i)&&(save.stars[i]||0)<2);
@@ -992,7 +1001,7 @@ function showHome(){
 }
 
 /* ---- Phase 1: hearts ---- */
-let inStage=false;
+let inStage=false;document.body.classList.remove('in-stage');
 function ensureHearts(){
  if(!save.hearts||typeof save.hearts.count!=="number")
   save.hearts={count:CONFIG.MAX_HEARTS,lastRegen:Date.now()};
@@ -1048,13 +1057,13 @@ function showHeartsEmpty(){
    if((save.gems||0)<CONFIG.HEART_PRICE)return;
    save.gems-=CONFIG.HEART_PRICE;save.hearts.count=Math.min(CONFIG.MAX_HEARTS,save.hearts.count+1);persist();refreshHearts();d.remove();
  };
- document.getElementById("hExit").onclick=()=>{d.remove();inStage=false;showHome();};
+ document.getElementById("hExit").onclick=()=>{d.remove();inStage=false;document.body.classList.remove('in-stage');showHome();};
 }
 
 function startStage(i){ foxReact('cheer','cheer',600); setTimeout(()=>{const im=document.querySelector('.buddy .foximg'); if(im)im.classList.add('fox-walk');},50);
- stopPronunciationRecognition();screenGen++;inReview=false;inStage=true;combo=0;maxCombo=0;
+ stopPronunciationRecognition();screenGen++;inReview=false;inStage=true;document.body.classList.add('in-stage');combo=0;maxCombo=0;
  ensureHearts();persist();
- if(save.hearts.count===0){inStage=false;showHome();setTimeout(showHeartsEmpty,50);return;}
+ if(save.hearts.count===0){inStage=false;document.body.classList.remove('in-stage');showHome();setTimeout(showHeartsEmpty,50);return;}
  stageIdx=i;round=0;qIdx=0;sentRoundIdx=0;mistakes=0;doneSteps=0;mistakeWords=new Set();
  totalSteps=5+5+5+2; // listen + build + connect + 2 sentences
  nextRound();
@@ -1509,7 +1518,7 @@ function mixedEnd(){
 
 /* ---- Word notebook ---- */
 function showNotebook(){
- stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;
+ stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  const learnedStages=STAGES.map((st,i)=>({st,i})).filter(({i})=>(save.stars[i]||0)>0);
  const total=learnedStages.length*5;
  let body="";
@@ -1668,7 +1677,7 @@ function achievements(){
  ];
 }
 function showAchievements(){
- stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;
+ stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  const list=achievements();
  app.innerHTML=`<div class="roundtag">🏅 إنجازاتي · ${list.filter(a=>a.done).length} من ${list.length}</div>`+
  buddyHTML("كل إنجاز خطوة في مغامرتك 🦊 واصل اللعب لفتحها كلها!","proud")+
@@ -1692,7 +1701,7 @@ const SHOP=[
  {id:"freeze",ic:"🧊",name:"حماية السلسلة (يوم واحد)",price:CONFIG.FREEZE_PRICE,consumable:true}
 ];
 function showShop(){
- stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;
+ stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  save.shop=save.shop||{owned:[],equipped:null};
  app.innerHTML=`<div class="roundtag">🛍️ متجر فوكس · جواهرك 💎 ${save.gems||0}</div>`+
  buddyHTML("اختر لي إكسسوارًا جديدًا! 🦊 الجواهر تُكسب من المهام اليومية والتعلّم، لا بالدفع.","happy")+
@@ -1883,7 +1892,7 @@ function pronQ(){
 }
 
 function showTraining(){
- stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;
+ stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  const anyDone=Object.keys(save.stars).length>0;
  app.innerHTML=`<div class="roundtag">🏋️ مركز التدريب</div>`+
  buddyHTML(anyDone?"اختر تدريبك اليوم 🦊 كل تدريب يقوّي كلماتك الضعيفة أولًا 🧠":"أنهِ أول مرحلة على الخريطة لتفتح التدريبات 🦊","cheer")+
@@ -1982,7 +1991,7 @@ function confetti(){
  }
 }
 function winStage(){
- inStage=false;ensureHearts();markStageStrength(stageIdx);persist();
+ inStage=false;document.body.classList.remove('in-stage');ensureHearts();markStageStrength(stageIdx);persist();
  confetti();
  const firstTime=!(save.xpStages&&save.xpStages[stageIdx]);
  save.xpStages=save.xpStages||{};save.xpStages[stageIdx]=true;
