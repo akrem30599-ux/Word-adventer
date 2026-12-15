@@ -1318,7 +1318,7 @@ body.map-screen #app .sheet-words{display:grid;grid-template-columns:repeat(2,mi
 .nodeic{width:54px;height:54px;object-fit:contain;border-radius:50%}
 
 /* Map path through node centers */
-.mapwrap{position:relative}
+.worldsec,.map{position:relative}
 #mappath{position:absolute;inset:0;pointer-events:none;z-index:0}
 .node-row{z-index:1}
 .node{width:72px!important;height:72px!important;aspect-ratio:1/1;border-radius:50%!important}
@@ -1941,7 +1941,7 @@ const STAGE_IMG={"animals": "data:image/webp;base64,UklGRrwKAABXRUJQVlA4ILAKAADw
 function stageIcon(i,locked){return locked?`<svg class="topic-icon" width="40" height="40"><use href="#icon-lock"/></svg>`:`<img class="nodeic" src="${STAGE_IMG[STAGE_ICONS[i]]}" alt="">`;}
 
 function drawMapPath(){
- document.querySelectorAll(".mapwrap").forEach(wrap=>{
+ document.querySelectorAll(".worldsec,.map").forEach(wrap=>{
   const nodes=[...wrap.querySelectorAll(".node")];if(nodes.length<2)return;
   const W=wrap.offsetWidth,H=wrap.offsetHeight;
   const pts=nodes.map(n=>({x:n.offsetLeft+n.offsetWidth/2,y:n.offsetTop+n.offsetHeight/2,
