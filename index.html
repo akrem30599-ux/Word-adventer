@@ -402,10 +402,11 @@ body{background:linear-gradient(180deg,#bfe9ff 0%,#eaf7ff 30%,#fff6df 100%)}
 #app .buddy .foximg{width:86px;height:86px;object-fit:contain;border-radius:20px}
 body.in-stage #app .buddy .foximg{width:58px;height:58px;border-radius:14px}
 /* FOX3D_HOME_V113: 3D Fox on home screen only, current fox stays as fallback */
-#app .fox3d-home{width:132px;height:152px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* FOX3D_QUALITY_V116: larger home Fox + brighter filmic rendering */
+#app .fox3d-home{width:154px;height:176px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #app .fox3d-home canvas{width:100%;height:100%;display:block}
 #app .fox3d-home.fox3d-ready .foxwrap{display:none}
-@media (max-width:400px){#app .fox3d-home{width:112px;height:130px}}
+@media (max-width:400px){#app .fox3d-home{width:140px;height:160px}}
 #app .topstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px}
 #app .topstats span{min-width:0;text-align:center;padding:9px 5px;border-radius:15px;font-size:clamp(13px,3.4vw,16px);white-space:nowrap;background:#f5f8ff;border:1px solid #e3eaf7;box-shadow:0 2px 0 #e8edf7}
 #app .journey{margin:14px 0 10px;padding:16px;border-radius:22px;box-shadow:0 4px 0 #e3e8f5}
@@ -3842,15 +3843,17 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch
          st.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
          st.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
          st.renderer.outputColorSpace=THREE.SRGBColorSpace;
+         st.renderer.toneMapping=THREE.ACESFilmicToneMapping;st.renderer.toneMappingExposure=1.18;
          st.scene=new THREE.Scene();
          /* FOX3D_FRAME_V115: frame full Fox (ears to boots) with jump headroom.
             Model is 1.0 tall, feet y=0, ears y=1.0, jump raises hips +0.17.
             Camera z=1.98/fov34 shows ~1.21 height centered y=.58: rest Fox
             ~83% of container, jump ears stay inside the top edge. */
-         st.camera=new THREE.PerspectiveCamera(34,132/152,.1,20);
+         st.camera=new THREE.PerspectiveCamera(34,154/176,.1,20);
          st.camera.position.set(0,.58,1.98);st.camera.lookAt(0,.58,0);
-         st.scene.add(new THREE.HemisphereLight(0xffffff,0xbfd9ff,1.15));
-         var sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(1.5,2.5,2);st.scene.add(sun);
+         st.scene.add(new THREE.HemisphereLight(0xffffff,0xbfd9ff,1.35));
+         var sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(1.5,2.5,2);st.scene.add(sun);
+         var fill=new THREE.DirectionalLight(0xdfeaff,.75);fill.position.set(-2,1.2,1.6);st.scene.add(fill);
          var model=gltf.scene;
          /* Bounds from raw geometry, not Box3.setFromObject: on this skinned
             mesh that under-measured height, scaling Fox ~2x and cropping
@@ -3866,6 +3869,8 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch
          box.getSize(size);box.getCenter(center);
          var scale=1.0/(size.y||1);model.scale.setScalar(scale);
          model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+         var maxAniso=8;try{maxAniso=Math.min(8,st.renderer.capabilities.getMaxAnisotropy());}catch(e){}
+         model.traverse(function(o){if(o.isMesh&&o.material){var ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(function(m){if(m.map){m.map.anisotropy=maxAniso;m.map.colorSpace=THREE.SRGBColorSpace;}if(m.normalMap){m.normalMap.anisotropy=maxAniso;if(m.normalScale)m.normalScale.set(.75,.75);}if('envMapIntensity' in m)m.envMapIntensity=.9;});}});
          st.scene.add(model);
          st.head=model.getObjectByName("head")||null;
          if(st.head)st.headBaseX=st.head.rotation.x;
