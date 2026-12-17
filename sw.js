@@ -1,5 +1,5 @@
-const CACHE = "word-adventure-v118";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg","./assets/lottie_light.min.js","./assets/fox/idle.json","./assets/fox/happy.json","./assets/fox/sad.json","./assets/fox/celebrate.json","./assets/fox/think.json"];
+const CACHE = "word-adventure-v119";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
