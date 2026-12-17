@@ -3843,14 +3843,28 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch
          st.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
          st.renderer.outputColorSpace=THREE.SRGBColorSpace;
          st.scene=new THREE.Scene();
+         /* FOX3D_FRAME_V115: frame full Fox (ears to boots) with jump headroom.
+            Model is 1.0 tall, feet y=0, ears y=1.0, jump raises hips +0.17.
+            Camera z=1.98/fov34 shows ~1.21 height centered y=.58: rest Fox
+            ~83% of container, jump ears stay inside the top edge. */
          st.camera=new THREE.PerspectiveCamera(34,132/152,.1,20);
-         st.camera.position.set(0,.62,2.55);st.camera.lookAt(0,.5,0);
+         st.camera.position.set(0,.58,1.98);st.camera.lookAt(0,.58,0);
          st.scene.add(new THREE.HemisphereLight(0xffffff,0xbfd9ff,1.15));
          var sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(1.5,2.5,2);st.scene.add(sun);
          var model=gltf.scene;
-         var box=new THREE.Box3().setFromObject(model),size=new THREE.Vector3(),center=new THREE.Vector3();
+         /* Bounds from raw geometry, not Box3.setFromObject: on this skinned
+            mesh that under-measured height, scaling Fox ~2x and cropping
+            his head (seen on Akrem's phone, v114). */
+         var box=new THREE.Box3();
+         model.traverse(function(o){
+           if(o.isMesh&&o.geometry){
+             o.geometry.computeBoundingBox();
+             box.union(o.geometry.boundingBox);
+           }
+         });
+         var size=new THREE.Vector3(),center=new THREE.Vector3();
          box.getSize(size);box.getCenter(center);
-         var scale=1.02/(size.y||1);model.scale.setScalar(scale);
+         var scale=1.0/(size.y||1);model.scale.setScalar(scale);
          model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
          st.scene.add(model);
          st.head=model.getObjectByName("head")||null;
