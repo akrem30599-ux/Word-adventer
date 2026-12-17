@@ -2503,6 +2503,45 @@ const FOX_NEW_IMG={blink:"data:image/webp;base64,UklGRmZuAABXRUJQVlA4WAoAAAAQAAA
 const FOX_MOOD_MAP={idle:"idle",happy:"thumbs",cheer:"celebrate",think:"think",sad:"sad",surprised:"surprised",victory:"star",proud:"star",determined:"angry",sleep:"sad",encouraging:"thumbs",explaining:"wave",wave:"wave",run:"run",angry:"angry",star:"star",thumbs:"thumbs",celebrate:"celebrate"};
 window.FOX_NEW_IMG=FOX_NEW_IMG;
 function foxNewSrc(mood){return FOX_NEW_IMG[FOX_MOOD_MAP[mood]||"idle"]||FOX_NEW_IMG.idle;}
+
+/* FOX_CONTROLLER_V121: reusable hybrid Fox controller (multi-part SVG-ready).
+   One mood -> expression pose + CSS animation class + sparkles mapping.
+   Whole-image poses now; layered head/eyes/arms/tail parts plug into
+   FoxAnim.apply later without touching game logic, saves or rewards. */
+const FOX_ANIM_MAP={
+ idle:{pose:"idle",anim:"foxAlive",sparkles:false},
+ happy:{pose:"thumbs",anim:"foxAliveJump",sparkles:true},
+ cheer:{pose:"celebrate",anim:"foxAliveCelebrate",sparkles:true},
+ think:{pose:"think",anim:"foxAliveThink",sparkles:false},
+ sad:{pose:"sad",anim:"foxAliveSad",sparkles:false},
+ surprised:{pose:"surprised",anim:"foxAlivePop",sparkles:false},
+ victory:{pose:"star",anim:"foxAliveCelebrate",sparkles:true},
+ proud:{pose:"star",anim:"foxAliveCelebrate",sparkles:true},
+ determined:{pose:"angry",anim:"foxAliveShake",sparkles:false},
+ sleep:{pose:"sad",anim:"foxAliveSad",sparkles:false},
+ encouraging:{pose:"thumbs",anim:"foxAliveJump",sparkles:true},
+ explaining:{pose:"wave",anim:"foxAliveWave",sparkles:false},
+ wave:{pose:"wave",anim:"foxAliveWave",sparkles:false},
+ run:{pose:"run",anim:"foxAliveRun",sparkles:false}
+};
+window.FoxAnim={
+ map:FOX_ANIM_MAP,
+ reduced(){try{return matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}},
+ pose(mood){return (FOX_ANIM_MAP[mood]||FOX_ANIM_MAP.idle).pose;},
+ apply(img,mood){
+  const cfg=FOX_ANIM_MAP[mood]||FOX_ANIM_MAP.idle;
+  img.src=FOX_NEW_IMG[cfg.pose]||FOX_NEW_IMG.idle;
+  img.className="foximg foxnew-img fox-"+mood;
+  img.dataset.foxAnim=cfg.anim;
+  const w=img.closest(".foxwrap");
+  if(w)w.classList.toggle("fox-celebrating",!!cfg.sparkles);
+ },
+ setMood(mood){document.querySelectorAll(".buddy .foximg,.shop-preview .foximg").forEach(img=>this.apply(img,mood));},
+ blinkNow(){
+  if(document.hidden||this.reduced())return;
+  if(window.FoxAnim)window.FoxAnim.blinkNow();
+ }
+};
 function foxReact(mood,backTo,ms){
  foxSetMood(mood);
  clearTimeout(foxReactTimer);
@@ -2512,8 +2551,7 @@ function foxSetMood(mood){
  if(mood!=="sleep")foxLastMood=mood;
  const imgs=document.querySelectorAll(".buddy .foximg,.shop-preview .foximg");
  if(!imgs.length)return;
- const src=foxNewSrc(mood);
- imgs.forEach(img=>{img.src=src;img.className="foximg foxnew-img fox-"+mood;const w=img.closest(".foxwrap");if(w)w.classList.toggle("fox-celebrating",["victory","proud","cheer","happy"].includes(mood));});
+ imgs.forEach(img=>window.FoxAnim.apply(img,mood));
 }
 
 /* FOX_ANIM_V120: blink, pause when hidden, win celebrate/star cycle */
