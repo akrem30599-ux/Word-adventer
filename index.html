@@ -3870,6 +3870,8 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch
    if(!document.hidden&&st.ready&&st.container&&st.container.isConnected&&!st.raf){st.clock.getDelta();loop();}
  });
  window.addEventListener("resize",resize);
+ /* FOX3D_INIT_FIX_V114: first showHome() ran before this script defined initFox3DHome, so start lazy load now if home is already showing */
+ if(document.getElementById("fox3dHome"))window.initFox3DHome();
 })();
 </script>
 </body>
