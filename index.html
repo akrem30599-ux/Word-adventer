@@ -110,5 +110,16 @@
  <button id="navShop" aria-label="المتجر" style="--w:131;"><span class="sr">المتجر</span></button>
  <button id="navProfile" aria-label="ملفي" style="--w:143;"><span class="sr">ملفي</span></button>
 </nav>
+
+<script>
+/* Keep the installed PWA in sync with the latest app shell and portrait UI. */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+      .then(function (registration) { return registration.update(); })
+      .catch(function (error) { console.warn("PWA update unavailable:", error); });
+  });
+}
+</script>
 </body>
 </html>
