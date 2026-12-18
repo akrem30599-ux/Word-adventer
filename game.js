@@ -634,15 +634,11 @@ function showHome(){
     <span class="stat-chip stat-gems" aria-label="الجواهر ${save.gems||0}"><svg class="stat-icon" aria-hidden="true"><use href="#i-gem"/></svg><b>${save.gems||0}</b></span>
     <span class="stat-chip stat-xp" aria-label="نقاط الخبرة ${levelInfo().xp}"><svg class="stat-icon" aria-hidden="true"><use href="#i-xp"/></svg><b>${levelInfo().xp}<small>XP</small></b></span>
    </div>
+   <section class="home-adventure-board" aria-label="عالم المغامرة">
    <section class="home-world-scene">
     <div class="world-sparkle sparkle-a" aria-hidden="true">✦</div><div class="world-sparkle sparkle-b" aria-hidden="true">✦</div>
     <div class="home-castle" aria-hidden="true">🏰</div>
     <div class="buddy home-buddy"><div id="foxNewHome" class="foxnew-home" role="button" tabindex="0" aria-label="فوكس، اضغط للتحية" title="اضغط على فوكس">${foxHTML("cheer")}</div><div class="bubble" id="foxHomeBubble">${msg.replace("🦊","")}</div></div>
-   </section>
-   ${(()=>{const due=srsDueWords().length;return due?`<section class="home-progress home-review"><div class="home-progress-head"><b>🧠 مراجعة اليوم</b><span>${due} كلمة مستحقة</span></div><button class="btn continue-btn" id="srsHome">راجع الآن قبل أن تنسى ←</button></section>`:"";})()}
-   <section class="home-progress journey-progress">
-    <div class="home-progress-head"><b>رحلتك الحالية · ⭐ ${total}</b><span>${completed} من ${STAGES.length} مرحلة</span></div>
-    <div class="bar"><i style="width:${Math.round(completed/STAGES.length*100)}%"></i></div>
    </section>
    <section class="home-stage wood">
     <div class="ws-head"><span class="ws-globe" aria-hidden="true">🌍</span><h2>${esc(WORLDS.find(w=>current>=w.from&&current<=w.to)?.name||"العالم الأول")}</h2><span class="ws-num" aria-label="المرحلة"><b>${current>=0?current+1:"🏆"}</b></span></div>
@@ -657,6 +653,13 @@ function showHome(){
     <button class="btn continue-btn" id="continueStage"><span class="play" aria-hidden="true">▶</span> ${current>=0?"ابدأ المغامرة":"راجع كلماتك"}</button>
     <button class="home-map-link" id="openFullMap"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 8 8-4 10 4 8-4v20l-8 4-10-4-8 4Z" fill="#bde8ff" stroke="#438fbd" stroke-width="1.8" stroke-linejoin="round"/><path d="m11 4 0 20m10-16v20" stroke="#438fbd" stroke-width="1.6"/><path d="m7 17 5-5 4 3 5-6 5 4" fill="none" stroke="#27a982" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 7c-2 0-3.5 1.5-3.5 3.3 0 2.3 3.5 5.7 3.5 5.7s3.5-3.4 3.5-5.7C25.5 8.5 24 7 22 7Z" fill="#ff7b55" stroke="#fff" stroke-width="1"/></svg>استكشاف خريطة المراحل</button>
    </section>
+   </section>
+   ${(()=>{const due=srsDueWords().length;return due?`<section class="home-progress home-review"><div class="home-progress-head"><b>🧠 مراجعة اليوم</b><span>${due} كلمة مستحقة</span></div><button class="btn continue-btn" id="srsHome">راجع الآن قبل أن تنسى ←</button></section>`:"";})()}
+   <section class="home-progress journey-progress">
+    <div class="home-progress-head"><b>رحلتك الحالية · ⭐ ${total}</b><span>${completed} من ${STAGES.length} مرحلة</span></div>
+    <div class="bar"><i style="width:${Math.round(completed/STAGES.length*100)}%"></i></div>
+   </section>
+
    ${degreeCardHTML()}
   </div>`;
  if(window.homeHeartCountdown)clearInterval(window.homeHeartCountdown);
