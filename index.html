@@ -15,11 +15,12 @@
 /* REFACTOR_V136 loader: external image bundles (WebP base64) then game */
 (function(){
  var bundles=["images/words.b64.json?v=136","images/fox.b64.json?v=136","images/scarves.b64.json?v=136","images/map.b64.json?v=136"];
- function fill(target,flat){
+ function fill(target,flat,prefix){
    Object.keys(flat).forEach(function(key){
-     var parts=key.split("-").slice(1),node=target;
-     for(var i=0;i<parts.length-1;i++){ if(!node[parts[i]])node[parts[i]]={}; node=node[parts[i]]; }
-     node[parts[parts.length-1]]="data:"+flat[key].mime+";base64,"+flat[key].b64;
+     /* Bundle keys already contain the target name (for example fox_new_img-idle).
+        Strip that prefix so game code can read FOX_NEW_IMG.idle directly. */
+     var assetName=key.indexOf(prefix)===0?key.slice(prefix.length):key.split("-").slice(1).join("-");
+     target[assetName]="data:"+flat[key].mime+";base64,"+flat[key].b64;
    });
  }
  var targets={ASSETS:ASSETS,WORDIMG:WORDIMG,SCARF_ASSETS:SCARF_ASSETS,FOX_NEW_IMG:FOX_NEW_IMG,FOX_RIG_IMG:FOX_RIG_IMG,STAGE_IMG:STAGE_IMG,LANDSCAPE_IMG:LANDSCAPE_IMG};
@@ -27,7 +28,7 @@
    return new Promise(function(res,rej){var x=new XMLHttpRequest();x.open("GET",u);x.onload=function(){try{res(JSON.parse(x.responseText));}catch(e){rej(e);}};x.onerror=rej;x.send();}); }
  Promise.allSettled(bundles.map(getJSON))
  .then(function(results){
-   results.forEach(function(r){ if(r.status==="fulfilled"){ Object.keys(r.value).forEach(function(name){ if(targets[name])fill(targets[name],r.value[name]); }); }});
+   results.forEach(function(r){ if(r.status==="fulfilled"){ Object.keys(r.value).forEach(function(name){ if(targets[name])fill(targets[name],r.value[name],name.toLowerCase()+"-"); }); }});
    window.FOX_NEW_IMG=FOX_NEW_IMG; var loadGame=function(){var sc=document.createElement("script"); sc.src="game.js?v=137"; document.body.appendChild(sc);}; if(document.body)loadGame(); else document.addEventListener("DOMContentLoaded",loadGame);
  });
 })();
