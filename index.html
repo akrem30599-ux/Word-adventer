@@ -1326,6 +1326,16 @@ body.fox-paused #app .foximg.foxnew-img,body.fox-paused .fox-sparkles i{animatio
 #app .foxnew-home .foxrig{inset:2%}
 body.fox-paused #app .foxrig *,body.fox-paused #app .foxrig{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){#app .foxrig img.fr-tail,#app .foxrig span.fr-tilt,#app .foxrig img.fr-blink{animation:none!important}#app .foxrig img.fr-base,#app .foxrig span.fr-head{animation-duration:6s!important}}
+
+/* EDU_DEGREES_V126 */
+.degree-card{background:linear-gradient(135deg,#fff7d6,#e8fff3);border:2px solid #ffd66b;border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 6px 18px #0001}
+.degree-card h3{margin:0 0 6px;font-size:20px}.degree-card p{margin:4px 0;color:#40506a}
+.degree-bar{height:14px;background:#e6edf5;border-radius:99px;overflow:hidden;margin:10px 0}
+.degree-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb020,#22b573);border-radius:99px;transition:width .5s}
+.degree-row{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border:2px solid #e6edf5;border-radius:16px;padding:10px 12px;margin:8px 0}
+.degree-row.current{border-color:#ffb020;background:#fffaf0}.degree-row.locked{opacity:.55}
+.degree-row small{display:block;color:#63738c}.degree-badge{font-size:26px}
+.degree-write{width:100%;font-size:22px;padding:14px;border:2px solid #bcd;border-radius:16px;text-align:center;direction:ltr;box-sizing:border-box}
 </style>
 <!-- FOX_INTEGRATION_V119: Lottie retired, new Fox uses CSS animation -->
 <style id="map-mobile-layout-fix">
@@ -2259,7 +2269,7 @@ function migrateSave(raw){
  if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
  const isObj=v=>v&&typeof v==="object"&&!Array.isArray(v);
  // reject structurally corrupt fields instead of silently keeping them
- for(const k of ["stars","wordStats","shop","learnStreak","hearts","activityLog","missions","reminder","stageStrength","srs"])
+ for(const k of ["stars","wordStats","shop","learnStreak","hearts","activityLog","missions","reminder","stageStrength","srs","degrees"])
   if(raw[k]!==undefined&&!isObj(raw[k]))return null;
  if(raw.shop&&raw.shop.owned!==undefined&&!Array.isArray(raw.shop.owned))return null;
  if(raw.learnStreak&&(typeof raw.learnStreak.date!=="string"||typeof raw.learnStreak.count!=="number"))return null;
@@ -2417,6 +2427,7 @@ function showProfile(){
  <p>أخطاء آخر 30 يومًا: ${days.reduce((a,x)=>a+x.mistakes,0)} · أخطاء اليوم: ${days[days.length-1].mistakes}</p>
  ${weakest.length?`<p>أضعف كلماتك: ${weakest.map(w=>`${wordPic(w,"wordimg chip")} ${esc(w.ar)}`).join(" · ")}</p>`:""}
  </div>
+ ${degreePathHTML()}
  <div class="missions"><p>💾 <b>النسخ الاحتياطي</b>${exportDue?" — مرّ وقت على آخر تصدير، احمِ تقدمك!":""}</p>
  <p><button class="mini" id="expBtn">تصدير تقدمي ⬇️</button>
  <button class="mini" id="impBtn">استيراد تقدم ⬆️</button>
@@ -2755,6 +2766,7 @@ function showHome(){
    </div>
    <div class="buddy home-buddy"><div id="foxNewHome" class="foxnew-home" role="button" tabindex="0" aria-label="فوكس، اضغط للتحية" title="اضغط على فوكس">${foxHTML("cheer")}</div><div class="bubble" id="foxHomeBubble">${msg.replace("🦊","")}</div></div>
    ${(()=>{const due=srsDueWords().length;return due?`<section class="home-progress"><div class="home-progress-head"><b>🧠 مراجعة اليوم</b><span>${due} كلمة مستحقة</span></div><button class="btn continue-btn" id="srsHome">راجع الآن قبل أن تنسى ←</button></section>`:"";})()}
+   ${degreeCardHTML()}
    <section class="home-progress">
     <div class="home-progress-head"><b>رحلتك الحالية · ⭐ ${total}</b><span>${completed} من ${STAGES.length} مرحلة</span></div>
     <div class="bar"><i style="width:${Math.round(completed/STAGES.length*100)}%"></i></div>
@@ -2967,6 +2979,86 @@ function srsUpdate(en,ok){save.srs=save.srs||{};const today=todayStr();
 function srsLabel(en){const r=srsState(en);if(!r)return "جديدة 🌱";
  const stars="⭐".repeat(r.mastery)+"☆".repeat(5-r.mastery);
  return r.due<=todayStr()?stars+" · مستحقة اليوم 🔁":stars+" · مراجعة "+r.due;}
+
+/* EDU_DEGREES_V126: graded learning degrees (CEFR-aligned ladder) */
+const DEGREES=[
+ {id:1,cefr:"A1.1",name:"الأساسيات",icon:"🌱",from:0,to:4,focus:"كلمات الحياة اليومية الأولى: تعرّف واستماع"},
+ {id:2,cefr:"A1.2",name:"بناء الجمل",icon:"🌿",from:5,to:9,focus:"ربط الكلمات في جمل قصيرة واسترجاع المعنى"},
+ {id:3,cefr:"A2.1",name:"التعبير اليومي",icon:"🌳",from:10,to:12,focus:"أفعال وصفات وطقس: استرجاع دون صور"},
+ {id:4,cefr:"A2.2",name:"المواقف الحقيقية",icon:"🧭",from:13,to:15,focus:"مدينة ووقت وسفر: إنتاج وكتابة"},
+ {id:5,cefr:"B1.1",name:"الأفكار والمشاعر",icon:"💡",from:16,to:18,focus:"مشاعر وعلوم وبيئة: فهم في سياق"},
+ {id:6,cefr:"B1.2",name:"الإتقان",icon:"🏆",from:19,to:21,focus:"عمل وتقنية وأفكار: إنتاج واثق"}];
+function degreeWords(d){return STAGES.slice(d.from,d.to+1).flatMap(x=>x.words);}
+function degreeProgress(d){
+ const stages=d.to-d.from+1;
+ const passed=STAGES.slice(d.from,d.to+1).filter((_,k)=>(save.stars[d.from+k]||0)>=2).length;
+ const words=degreeWords(d);
+ const mastery=words.reduce((a,w)=>a+((srsState(w.en)||{}).mastery||0),0)/(words.length*5);
+ const pct=Math.round((passed/stages)*50+mastery*50);
+ return {pct,passed,stages,masteryPct:Math.round(mastery*100),words:words.length,passedAll:passed===stages};
+}
+function degreeCertified(d){
+ const cert=(save.degrees&&save.degrees.certified)||[];
+ if(cert.includes(d.id))return true;
+ const p=degreeProgress(d);
+ return p.passedAll&&p.pct>=80;
+}
+function degreeSync(){
+ save.degrees=save.degrees||{certified:[]};
+ if(!Array.isArray(save.degrees.certified))save.degrees.certified=[];
+ let changed=false;
+ for(const d of DEGREES){
+  if(!save.degrees.certified.includes(d.id)&&degreeCertified(d)){
+   save.degrees.certified.push(d.id);save.gems=(save.gems||0)+20;changed=true;
+  }
+ }
+ if(changed)persist();
+ return save.degrees;
+}
+function currentDegree(){
+ degreeSync();
+ const placed=(save.degrees&&save.degrees.placementDegree)||1;
+ const firstOpen=DEGREES.find(d=>!degreeCertified(d));
+ if(!firstOpen)return DEGREES[DEGREES.length-1];
+ const target=Math.max(firstOpen.id,Math.min(placed,DEGREES.length));
+ return DEGREES.slice(target-1).find(d=>!degreeCertified(d))||DEGREES[DEGREES.length-1];
+}
+function degreeNextStep(d){
+ const p=degreeProgress(d);
+ if(degreeCertified(d))return "حصلت على شهادة هذه الدرجة 🎓";
+ const nextStage=STAGES.findIndex((_,i)=>i>=d.from&&i<=d.to&&(save.stars[i]||0)<2);
+ if(nextStage>=0)return `الخطوة التالية: أكمل مرحلة «${STAGES[nextStage].name}» بنجمتين على الأقل`;
+ const due=srsDueWords().filter(w=>degreeWords(d).some(x=>x.en===w.en)).length;
+ if(due)return `الخطوة التالية: راجع ${due} كلمة مستحقة لرفع تقدم الدرجة إلى 80٪`;
+ return "الخطوة التالية: واصل المراجعة المتباعدة حتى يبلغ تقدمك 80٪";
+}
+function degreeCardHTML(){
+ const d=currentDegree(),p=degreeProgress(d);
+ const cert=degreeCertified(d);
+ return `<section class="degree-card" id="degreeCard"><h3>${d.icon} الدرجة ${d.id}: ${d.name} <small>(${d.cefr})</small></h3>
+ <p>${d.focus}</p><div class="degree-bar"><i style="width:${p.pct}%"></i></div>
+ <p><b>${p.pct}٪</b> · مراحل ${p.passed}/${p.stages} · إتقان كلمات ${p.masteryPct}٪ · ${p.words} كلمة</p>
+ <p>${cert?"🎓 شهادة الدرجة محققة (+20 💎)":degreeNextStep(d)}</p></section>`;
+}
+function degreePathHTML(){
+ degreeSync();const cur=currentDegree();
+ return `<div class="missions"><p>🎓 <b>سلم الدرجات التعليمية</b></p>
+ <p>تُمنح شهادة الدرجة (+20 💎) عند إكمال مراحلها بنجمتين وبلوغ تقدم 80٪ (مراحل + إتقان مراجعة).</p>
+ ${DEGREES.map(d=>{const p=degreeProgress(d),cert=degreeCertified(d);
+  const locked=!cert&&d.id>cur.id;
+  return `<div class="degree-row ${d.id===cur.id?"current":""} ${locked?"locked":""}">
+   <div><b>${d.icon} الدرجة ${d.id}: ${d.name} (${d.cefr})</b>
+   <small>مراحل ${d.from+1}–${d.to+1} · ${p.words} كلمة · ${d.focus}</small>
+   <small>${cert?"🎓 شهادة محققة":locked?"🔒 تُفتح بعد شهادة الدرجة السابقة":degreeNextStep(d)}</small></div>
+   <div class="degree-badge">${cert?"🎓":p.pct+"٪"}</div></div>`;}).join("")}</div>`;
+}
+function degreeOfStage(i){return DEGREES.find(d=>i>=d.from&&i<=d.to)||DEGREES[0];}
+function degreeQuestionMode(w){
+ const m=(srsState(w.en)||{}).mastery||0;
+ if(m>=4)return 3;
+ if(m>=2)return 2;
+ return srsIdx%2;
+}
 let srsQueue=[],srsIdx=0,srsRight=0;
 function startSRSReview(){stopPronunciationRecognition();screenGen++;inReview=true;inStage=false;
  srsQueue=srsDueWords().slice(0,10);srsIdx=0;srsRight=0;
@@ -2978,19 +3070,31 @@ function srsQ(){if(srsIdx>=srsQueue.length){confetti();completeActivity(10,'srs'
   app.innerHTML=buddyHTML(`أنهيت مراجعة اليوم 🧠 أجبت ${srsRight} من ${srsQueue.length} · +10 XP. الكلمات الصواب ستعود بعد أيام، والخطأ سيعود قريبًا حتى تتقنه 🦊`,"celebrate")+
   `<button class="btn" id="home">عودة إلى الخريطة 🗺️</button>`;
   document.getElementById("home").onclick=showHome;return;}
- const w=srsQueue[srsIdx],type=srsIdx%3;
+ const w=srsQueue[srsIdx],type=degreeQuestionMode(w);
  const pool=STAGES.flatMap(x=>x.words).filter(x=>x.en!==w.en);
  const opts=shuffle([w,...shuffle(pool).slice(0,3)]);
- const prompt=type===0?`🔊 استمع واختر الصورة الصحيحة`:type===1?`ما معنى <b>${esc(w.en)}</b>؟`:`كيف نقول «${esc(w.ar)}» بالإنجليزية؟`;
+ const prompt=type===0?`🔊 استمع واختر الصورة الصحيحة`:type===1?`ما معنى <b>${esc(w.en)}</b>؟`:type===2?`كيف نقول «${esc(w.ar)}» بالإنجليزية؟`:`✍️ اكتب بالإنجليزية: «${esc(w.ar)}»`;
  app.innerHTML=`<div class="topbar"><span>🧠 مراجعة متباعدة</span><span>${srsIdx+1} من ${srsQueue.length}</span></div>`+
   buddyHTML("استرجع من ذاكرتك قبل أن تنظر 🦊 هكذا تثبت الكلمة","think")+
   `<div class="roundtag">${prompt}</div>`+
   (type===0?`<button class="speaker" id="spk">🔊</button>`:"")+
-  `<div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}">${type===2?esc(o.en):wordPic(o)+esc(o.ar)}</button>`).join("")}</div>
-   <div class="feedback" id="fb"></div>
+  (type===3?`<input class="degree-write" id="degreeWrite" autocomplete="off" autocapitalize="off" placeholder="Type in English"><button class="btn" id="degreeCheck">تحقق ✓</button>`
+   :`<div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}">${type===2?esc(o.en):wordPic(o)+esc(o.ar)}</button>`).join("")}</div>`)+
+  `<div class="feedback" id="fb"></div>
    <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
  document.getElementById("home").onclick=showHome;
  const spk=document.getElementById("spk");if(spk){spk.onclick=()=>speak(w.en);later(()=>speak(w.en),300);}
+ const dw=document.getElementById("degreeWrite");
+ if(dw){const check=()=>{const fb=document.getElementById("fb");
+   const ok=dw.value.trim().toLowerCase()===w.en.toLowerCase();
+   dw.disabled=true;document.getElementById("degreeCheck").disabled=true;
+   if(ok)srsRight++;fb.className="feedback "+(ok?"good":"bad");
+   speak(w.en);recordWord(w.en,ok);
+   fb.textContent=ok?`إنتاج ممتاز! ${w.en} = ${w.ar} 🎉`:`تذكّر: ${w.en} تعني ${w.ar} — ستعود إليك قريبًا`;
+   srsIdx++;later(srsQ,1400);};
+  document.getElementById("degreeCheck").onclick=check;
+  dw.onkeydown=e=>{if(e.key==="Enter")check();};setTimeout(()=>dw.focus(),100);}
+
  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
   const fb=document.getElementById("fb");const ok=b.dataset.en===w.en;
   app.querySelectorAll(".opt").forEach(x=>x.disabled=true);
@@ -3138,10 +3242,10 @@ function listenQ(){
  const opts=shuffle([w,...shuffle(words().filter(x=>x!==w)).slice(0,3)]);
  app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · السؤال ${qIdx+1} من 5`)+
  buddyHTML("ركّز يا بطل، أنا معك! 🦊","think")+`
- <div class="roundtag">🔊 الجولة 1: استمع واختر الصورة الصحيحة</div>${heartsHTML()}${comboHTML()}
+ <div class="roundtag">${degreeOfStage(stageIdx).id>=3?"🔊 الجولة 1: استمع واختر الكلمة الإنجليزية":"🔊 الجولة 1: استمع واختر الصورة الصحيحة"}</div>${heartsHTML()}${comboHTML()}
  <button class="speaker" id="spk" aria-label="استمع إلى الكلمة">🔊</button>
  <p class="hintline">اضغط مكبر الصوت واستمع، ثم اختر الصورة</p>${replayHTML(w.en)}
- <div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}" data-ar="${esc(o.ar)}">${wordPic(o)}${esc(o.ar)}</button>`).join("")}</div>
+ <div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}" data-ar="${esc(o.ar)}">${degreeOfStage(stageIdx).id>=3?esc(o.en):wordPic(o)+esc(o.ar)}</button>`).join("")}</div>
  <div class="feedback" id="fb"></div>`;
  document.getElementById("spk").onclick=()=>{foxReact("think","cheer",1200);speak(w.en);};
  later(()=>speak(w.en),350);
@@ -3169,7 +3273,7 @@ function buildQ(){
  buddyHTML("هيا نرتّب الحروف معًا! 🦊","think")+`
  <div class="roundtag">🔤 الجولة 2: رتّب الحروف لتكوين الكلمة</div>${heartsHTML()}${comboHTML()}
  <div class="bigemo">${wordPic(w,"wordimg big")}</div>
- <div class="arword">${esc(w.ar)} <button class="opt" id="spk" style="padding:4px 12px;font-size:18px" aria-label="استمع إلى النطق">🔊</button></div>
+ <div class="arword">${degreeOfStage(stageIdx).id>=5?"🎧 استمع وابنِ الكلمة":esc(w.ar)} <button class="opt" id="spk" style="padding:4px 12px;font-size:18px" aria-label="استمع إلى النطق">🔊</button></div>
  <div class="slots">${letters.map(()=>`<div class="slot"></div>`).join("")}</div>
  <div class="tiles">${tiles.map((t,i)=>`<button class="tile" data-ch="${t.ch}" data-i="${i}">${t.ch}</button>`).join("")}</div>
  <div class="feedback" id="fb"></div>`;
@@ -3893,7 +3997,7 @@ function showTraining(){
  document.body.classList.remove("home-screen");
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  const anyDone=Object.keys(save.stars).length>0;
- app.innerHTML=`<div class="roundtag">🏋️ مركز التدريب</div>`+
+ app.innerHTML=`<div class="roundtag">🏋️ مركز التدريب</div>`+degreeCardHTML()+
  buddyHTML(anyDone?"اختر تدريبك اليوم 🦊 كل تدريب يقوّي كلماتك الضعيفة أولًا 🧠":"أنهِ أول مرحلة على الخريطة لتفتح التدريبات 🦊","cheer")+
  `<div class="challenges">
   <button class="chal" id="tSRS" ${anyDone?"":"disabled"}>🧠 مراجعة متباعدة<small>${srsDueWords().length} كلمة مستحقة اليوم</small></button>
@@ -3927,9 +4031,12 @@ function startPlacement(){
    const level=score>=9?"advanced":score>=6?"intermediate":"beginner";
    const rank={beginner:0,intermediate:1,advanced:2};
    if(!save.placement||rank[level]>rank[save.placement])save.placement=level;
+   save.degrees=save.degrees||{certified:[]};
+   const pd=level==="advanced"?5:level==="intermediate"?3:1;
+   if(pd>(save.degrees.placementDegree||0))save.degrees.placementDegree=pd;
    persist();
    const names={beginner:"🌱 مستوى المبتدئ",intermediate:"🌿 مستوى المتوسط",advanced:"🌳 مستوى المتقدم"};
-   return `<p>🦊 فوكس: مستواك المناسب هو <b>${names[level]}</b>${level!=="beginner"?" — فتحته لك على الخريطة! 🔓":" — ابدأ من أول الخريطة وستتقدم بسرعة!"}</p>`;
+   return `<p>🦊 فوكس: مستواك المناسب هو <b>${names[level]}</b> — درجتك التعليمية: <b>الدرجة ${pd} (${DEGREES[pd-1].cefr}) ${DEGREES[pd-1].name}</b>${level!=="beginner"?" — فتحته لك على الخريطة! 🔓":" — ابدأ من أول الخريطة وستتقدم بسرعة!"}</p>`;
  },pool);
 }
 function startTierTest(t){

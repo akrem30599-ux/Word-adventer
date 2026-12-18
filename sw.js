@@ -1,5 +1,5 @@
-/* OFFLINE_FIX_V125 */
-const CACHE = "word-adventure-v125";
+/* EDU_DEGREES_V126 */
+const CACHE = "word-adventure-v126";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
