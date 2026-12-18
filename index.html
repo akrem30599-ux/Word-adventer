@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#f7f9ff">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="description" content="لعبة تعليمية بسيطة لتعلّم كلمات إنجليزية: استمع واختر، ابنِ الكلمة، وطابق البطاقات.">
-<link rel="stylesheet" href="style.css?v=136">
+<link rel="stylesheet" href="style.css?v=137">
 <script src="data.js?v=136"></script>
 <script>
 /* REFACTOR_V136 loader: external image bundles (WebP base64) then game */
@@ -28,7 +28,7 @@
  Promise.allSettled(bundles.map(getJSON))
  .then(function(results){
    results.forEach(function(r){ if(r.status==="fulfilled"){ Object.keys(r.value).forEach(function(name){ if(targets[name])fill(targets[name],r.value[name]); }); }});
-   window.FOX_NEW_IMG=FOX_NEW_IMG; var loadGame=function(){var sc=document.createElement("script"); sc.src="game.js?v=136"; document.body.appendChild(sc);}; if(document.body)loadGame(); else document.addEventListener("DOMContentLoaded",loadGame);
+   window.FOX_NEW_IMG=FOX_NEW_IMG; var loadGame=function(){var sc=document.createElement("script"); sc.src="game.js?v=137"; document.body.appendChild(sc);}; if(document.body)loadGame(); else document.addEventListener("DOMContentLoaded",loadGame);
  });
 })();
 </script>
