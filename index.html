@@ -2259,7 +2259,7 @@ function migrateSave(raw){
  if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
  const isObj=v=>v&&typeof v==="object"&&!Array.isArray(v);
  // reject structurally corrupt fields instead of silently keeping them
- for(const k of ["stars","wordStats","shop","learnStreak","hearts","activityLog","missions","reminder","stageStrength"])
+ for(const k of ["stars","wordStats","shop","learnStreak","hearts","activityLog","missions","reminder","stageStrength","srs"])
   if(raw[k]!==undefined&&!isObj(raw[k]))return null;
  if(raw.shop&&raw.shop.owned!==undefined&&!Array.isArray(raw.shop.owned))return null;
  if(raw.learnStreak&&(typeof raw.learnStreak.date!=="string"||typeof raw.learnStreak.count!=="number"))return null;
@@ -2754,6 +2754,7 @@ function showHome(){
     <span class="stat-chip stat-xp" aria-label="نقاط الخبرة ${levelInfo().xp}"><svg class="stat-icon" aria-hidden="true"><use href="#i-xp"/></svg><b>${levelInfo().xp}<small>XP</small></b></span>
    </div>
    <div class="buddy home-buddy"><div id="foxNewHome" class="foxnew-home" role="button" tabindex="0" aria-label="فوكس، اضغط للتحية" title="اضغط على فوكس">${foxHTML("cheer")}</div><div class="bubble" id="foxHomeBubble">${msg.replace("🦊","")}</div></div>
+   ${(()=>{const due=srsDueWords().length;return due?`<section class="home-progress"><div class="home-progress-head"><b>🧠 مراجعة اليوم</b><span>${due} كلمة مستحقة</span></div><button class="btn continue-btn" id="srsHome">راجع الآن قبل أن تنسى ←</button></section>`:"";})()}
    <section class="home-progress">
     <div class="home-progress-head"><b>رحلتك الحالية · ⭐ ${total}</b><span>${completed} من ${STAGES.length} مرحلة</span></div>
     <div class="bar"><i style="width:${Math.round(completed/STAGES.length*100)}%"></i></div>
@@ -2787,6 +2788,7 @@ function showHome(){
  window.homeHeartCountdown=setInterval(updateHomeHeart,1000);
  const cs=document.getElementById("continueStage");
  if(cs)cs.onclick=()=>{const i=STAGES.findIndex((_,j)=>isUnlocked(j)&&(save.stars[j]||0)<2);if(i<0)startReviewMatch();else startStage(i);};
+ const srsBtn=document.getElementById("srsHome");if(srsBtn)srsBtn.onclick=startSRSReview;
  const heartAction=document.getElementById("homeHeartAction");
  if(heartAction)heartAction.onclick=()=>{if(save.hearts.count===0)showHeartsEmpty(current>=0?current:null);};
  const streakAction=document.getElementById("homeStreakAction");
@@ -2944,6 +2946,60 @@ function isUnlocked(i){
  return (save.stars[i-1]||0)>=2;
 }
 function replayHTML(en){return `<div class="replay"><button data-speak="${esc(en)}" data-rate="0.6">🐢 نطق بطيء</button><button data-speak="${esc(en)}" data-rate="1">🔊 نطق طبيعي</button></div>`;}
+
+/* EDU_SRS_V123: spaced repetition (Leitner/SM-2 simplified) */
+function srsState(en){save.srs=save.srs||{};return save.srs[en]||null;}
+function srsDueWords(){const today=todayStr();const done=new Set(Object.keys(save.stars||{}).map(Number));
+ const pool=STAGES.flatMap((st,i)=>done.has(i)?st.words:[]);
+ return pool.filter(w=>{const r=srsState(w.en);return !r||!r.due||r.due<=today;})
+  .sort((a,b)=>{const ra=srsState(a.en),rb=srsState(b.en);
+   const da=ra&&ra.due?ra.due:"0000",db=rb&&rb.due?rb.due:"0000";
+   return da<db?-1:da>db?1:weakness(b.en)-weakness(a.en);});}
+function srsUpdate(en,ok){save.srs=save.srs||{};const today=todayStr();
+ let r=save.srs[en]||{interval:0,ease:2.5,due:today,reps:0,mastery:0,last:""};
+ if(ok){if(r.last===today&&r.reps>0){save.srs[en]=r;return r;}
+  r.reps++;r.mastery=Math.min(5,r.mastery+1);r.ease=Math.min(2.8,(r.ease||2.5)+0.05);
+  r.interval=r.reps===1?1:r.reps===2?3:Math.min(60,Math.max(4,Math.round((r.interval||3)*r.ease)));
+ }else{r.reps=Math.max(0,r.reps-1);r.mastery=Math.max(0,r.mastery-1);
+  r.ease=Math.max(1.3,(r.ease||2.5)-0.2);r.interval=0;}
+ const d=new Date();d.setDate(d.getDate()+r.interval);
+ r.due=d.toLocaleDateString("en-CA");r.last=today;save.srs[en]=r;return r;}
+function srsLabel(en){const r=srsState(en);if(!r)return "جديدة 🌱";
+ const stars="⭐".repeat(r.mastery)+"☆".repeat(5-r.mastery);
+ return r.due<=todayStr()?stars+" · مستحقة اليوم 🔁":stars+" · مراجعة "+r.due;}
+let srsQueue=[],srsIdx=0,srsRight=0;
+function startSRSReview(){stopPronunciationRecognition();screenGen++;inReview=true;inStage=false;
+ srsQueue=srsDueWords().slice(0,10);srsIdx=0;srsRight=0;
+ if(!srsQueue.length){app.innerHTML=buddyHTML("لا كلمات مستحقة اليوم 🎉 ذاكرتك في موعدها، عد غدًا أو أكمل مرحلة جديدة 🦊","cheer")+
+  `<button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
+  document.getElementById("home").onclick=showHome;return;}
+ srsQ();}
+function srsQ(){if(srsIdx>=srsQueue.length){confetti();completeActivity(10,'srs');
+  app.innerHTML=buddyHTML(`أنهيت مراجعة اليوم 🧠 أجبت ${srsRight} من ${srsQueue.length} · +10 XP. الكلمات الصواب ستعود بعد أيام، والخطأ سيعود قريبًا حتى تتقنه 🦊`,"celebrate")+
+  `<button class="btn" id="home">عودة إلى الخريطة 🗺️</button>`;
+  document.getElementById("home").onclick=showHome;return;}
+ const w=srsQueue[srsIdx],type=srsIdx%3;
+ const pool=STAGES.flatMap(x=>x.words).filter(x=>x.en!==w.en);
+ const opts=shuffle([w,...shuffle(pool).slice(0,3)]);
+ const prompt=type===0?`🔊 استمع واختر الصورة الصحيحة`:type===1?`ما معنى <b>${esc(w.en)}</b>؟`:`كيف نقول «${esc(w.ar)}» بالإنجليزية؟`;
+ app.innerHTML=`<div class="topbar"><span>🧠 مراجعة متباعدة</span><span>${srsIdx+1} من ${srsQueue.length}</span></div>`+
+  buddyHTML("استرجع من ذاكرتك قبل أن تنظر 🦊 هكذا تثبت الكلمة","think")+
+  `<div class="roundtag">${prompt}</div>`+
+  (type===0?`<button class="speaker" id="spk">🔊</button>`:"")+
+  `<div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}">${type===2?esc(o.en):wordPic(o)+esc(o.ar)}</button>`).join("")}</div>
+   <div class="feedback" id="fb"></div>
+   <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
+ document.getElementById("home").onclick=showHome;
+ const spk=document.getElementById("spk");if(spk){spk.onclick=()=>speak(w.en);later(()=>speak(w.en),300);}
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+  const fb=document.getElementById("fb");const ok=b.dataset.en===w.en;
+  app.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+  b.classList.add(ok?"good":"bad");if(ok)srsRight++;
+  fb.className="feedback "+(ok?"good":"bad");
+  speak(w.en);recordWord(w.en,ok);
+  fb.textContent=ok?`أحسنت! ${w.en} = ${w.ar} 🎉 ستعود بعد ${srsState(w.en)?.interval||1} يوم`:`تذكّر: ${w.en} تعني ${w.ar} — ستعود إليك قريبًا`;
+  srsIdx++;later(srsQ,1400);});}
+
 function recordWord(en,ok){ foxReact(ok?"happy":"sad",ok?"cheer":"cheer",ok?900:1600);
  resultSound(ok);
  if(!ok){activityEntry(todayStr()).mistakes++;}
@@ -2952,6 +3008,7 @@ function recordWord(en,ok){ foxReact(ok?"happy":"sad",ok?"cheer":"cheer",ok?900:
  save.wordStats=save.wordStats||{};
  const st=save.wordStats[en]=save.wordStats[en]||{wrong:0,correct:0};
  if(ok)st.correct++;else st.wrong++;
+ srsUpdate(en,ok);
  const m=missionsToday();m.answers++;
  if(ok&&wasWeak&&inReview)m.hard++;
  touchLearnDay();persist();
@@ -3421,7 +3478,7 @@ function showNotebook(){
    st.words.forEach(w=>{
     const weak=weakness(w.en)>0;
     body+=`<div class="nb-row ${weak?"weak":""}">${wordPic(w,"wordimg nb")}
-     <span class="w">${esc(w.en)} = ${esc(w.ar)}${weak?` <span class="weak-tag">تحتاج مراجعة</span>`:""}<small>${esc(st.name)}</small></span>
+     <span class="w">${esc(w.en)} = ${esc(w.ar)}${weak?` <span class="weak-tag">تحتاج مراجعة</span>`:""}<small>${esc(st.name)} · ${srsLabel(w.en)}</small></span>
      <button data-speak="${esc(w.en)}" data-rate="0.6" aria-label="نطق بطيء">🐢</button>
      <button data-speak="${esc(w.en)}" data-rate="1" aria-label="نطق طبيعي">🔊</button></div>`;
    });
@@ -3791,6 +3848,7 @@ function showTraining(){
  app.innerHTML=`<div class="roundtag">🏋️ مركز التدريب</div>`+
  buddyHTML(anyDone?"اختر تدريبك اليوم 🦊 كل تدريب يقوّي كلماتك الضعيفة أولًا 🧠":"أنهِ أول مرحلة على الخريطة لتفتح التدريبات 🦊","cheer")+
  `<div class="challenges">
+  <button class="chal" id="tSRS" ${anyDone?"":"disabled"}>🧠 مراجعة متباعدة<small>${srsDueWords().length} كلمة مستحقة اليوم</small></button>
   <button class="chal" id="tMixed" ${anyDone?"":"disabled"}>🏆 اختبار مختلط<small>10 أسئلة ذكية</small></button>
   <button class="chal" id="tReview" ${anyDone?"":"disabled"}>🃏 مراجعة كلماتي<small>مطابقة البطاقات</small></button>
   <button class="chal" id="tWrite" ${anyDone?"":"disabled"}>✍️ اسمع واكتب<small>اكتب الكلمة بنفسك</small></button>
@@ -3803,7 +3861,7 @@ function showTraining(){
  <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
  document.getElementById("home").onclick=showHome;
  const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn;};
- bind("tMixed",startMixed);bind("tReview",startReviewMatch);bind("tWrite",startListenWrite);
+ bind("tSRS",startSRSReview);bind("tMixed",startMixed);bind("tReview",startReviewMatch);bind("tWrite",startListenWrite);
  bind("tSentence",startSentence);bind("tSpeed",startSpeed);bind("tDaily",startDaily);bind("tPron",startPronounce);bind("tStories",showStories);
 }
 
