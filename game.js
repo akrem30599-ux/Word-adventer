@@ -616,7 +616,11 @@ function showHome(){
  const stageName=current>=0?STAGES[current].name:"كل المراحل مكتملة";
  const stageEmo=current>=0?STAGES[current].emo:"🏆";
  app.innerHTML=`
-  <div class="home-dashboard">
+  <div class="home-dashboard adventure-home">
+   <header class="adventure-brand" aria-label="مغامرة الكلمات Word Adventure">
+    <span class="brand-crown" aria-hidden="true">👑</span>
+    <div><strong>مغامرة الكلمات</strong><small>Word Adventure</small></div>
+   </header>
    <div class="home-stats" aria-label="إحصائيات اللاعب">
     <div class="heart-stat-wrap">
      <button type="button" class="stat-chip stat-hearts home-heart-stat ${save.hearts.count===0?"empty":""}" id="homeHeartAction" aria-label="القلوب ${save.hearts.count} من ${CONFIG.MAX_HEARTS}">
@@ -630,14 +634,18 @@ function showHome(){
     <span class="stat-chip stat-gems" aria-label="الجواهر ${save.gems||0}"><svg class="stat-icon" aria-hidden="true"><use href="#i-gem"/></svg><b>${save.gems||0}</b></span>
     <span class="stat-chip stat-xp" aria-label="نقاط الخبرة ${levelInfo().xp}"><svg class="stat-icon" aria-hidden="true"><use href="#i-xp"/></svg><b>${levelInfo().xp}<small>XP</small></b></span>
    </div>
-   <div class="buddy home-buddy"><div id="foxNewHome" class="foxnew-home" role="button" tabindex="0" aria-label="فوكس، اضغط للتحية" title="اضغط على فوكس">${foxHTML("cheer")}</div><div class="bubble" id="foxHomeBubble">${msg.replace("🦊","")}</div></div>
-   ${(()=>{const due=srsDueWords().length;return due?`<section class="home-progress"><div class="home-progress-head"><b>🧠 مراجعة اليوم</b><span>${due} كلمة مستحقة</span></div><button class="btn continue-btn" id="srsHome">راجع الآن قبل أن تنسى ←</button></section>`:"";})()}
-   <section class="home-progress">
+   <section class="home-world-scene">
+    <div class="world-sparkle sparkle-a" aria-hidden="true">✦</div><div class="world-sparkle sparkle-b" aria-hidden="true">✦</div>
+    <div class="home-castle" aria-hidden="true">🏰</div>
+    <div class="buddy home-buddy"><div id="foxNewHome" class="foxnew-home" role="button" tabindex="0" aria-label="فوكس، اضغط للتحية" title="اضغط على فوكس">${foxHTML("cheer")}</div><div class="bubble" id="foxHomeBubble">${msg.replace("🦊","")}</div></div>
+   </section>
+   ${(()=>{const due=srsDueWords().length;return due?`<section class="home-progress home-review"><div class="home-progress-head"><b>🧠 مراجعة اليوم</b><span>${due} كلمة مستحقة</span></div><button class="btn continue-btn" id="srsHome">راجع الآن قبل أن تنسى ←</button></section>`:"";})()}
+   <section class="home-progress journey-progress">
     <div class="home-progress-head"><b>رحلتك الحالية · ⭐ ${total}</b><span>${completed} من ${STAGES.length} مرحلة</span></div>
     <div class="bar"><i style="width:${Math.round(completed/STAGES.length*100)}%"></i></div>
    </section>
    <section class="home-stage wood">
-    <div class="ws-head"><span class="ws-globe" aria-hidden="true">🌍</span><h2>${esc(WORLDS.find(w=>current>=w.from&&current<=w.to)?.name||"مغامرة الكلمات")}</h2><span class="ws-num" aria-label="المرحلة"><b>${current>=0?current+1:"🏆"}</b></span></div>
+    <div class="ws-head"><span class="ws-globe" aria-hidden="true">🌍</span><h2>${esc(WORLDS.find(w=>current>=w.from&&current<=w.to)?.name||"العالم الأول")}</h2><span class="ws-num" aria-label="المرحلة"><b>${current>=0?current+1:"🏆"}</b></span></div>
     <div class="ws-body">
      <div class="ws-thumb" role="img" aria-label="${esc(stageName)}"><span class="ws-chip">${stageEmo} ${esc(stageName)}</span></div>
      <div class="ws-info">
