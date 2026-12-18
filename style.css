@@ -2618,3 +2618,73 @@ body.home-screen .bottomnav.sprite button.active{
  body.home-screen .home-stage .continue-btn{min-height:58px!important}
  body.home-screen .bottomnav.sprite{min-height:72px!important}
 }
+
+
+/* FINAL ASSET WIRING: portrait world + live, visible navigation controls */
+body.home-screen .home-world-scene{
+ background-image:url("images/home-world.svg")!important;
+ background-size:cover!important;background-position:62% center!important;
+}
+body.home-screen .home-world-scene .home-castle{display:none!important}
+body.home-screen .home-stage .ws-thumb{
+ background-image:url("images/home-world.svg")!important;
+ background-size:cover!important;background-position:70% 55%!important;
+ border:2px solid #fff!important;box-shadow:inset 0 0 0 2px #e9a64b,0 3px 0 #9b5b1d!important;
+}
+body.home-screen .home-buddy #foxNewHome{
+ width:clamp(150px,43vw,210px)!important;height:clamp(190px,34vh,285px)!important;
+ flex:0 0 auto!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;
+}
+body.home-screen .home-buddy #foxNewHome img.fox-hero{
+ display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;
+ filter:drop-shadow(0 7px 5px #163b4c66)!important;
+}
+body.home-screen .bottomnav.sprite{
+ position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+ display:flex!important;align-items:flex-end!important;justify-content:space-around!important;
+ gap:4px!important;min-height:82px!important;padding:8px 6px calc(8px + env(safe-area-inset-bottom))!important;
+ background:linear-gradient(180deg,#f5c879 0%,#c9782b 48%,#874014 100%)!important;
+ border:4px solid #71370e!important;border-bottom:0!important;border-radius:24px 24px 0 0!important;
+ box-shadow:inset 0 3px 0 #fff0ad,0 -4px 14px #20374b55!important;backdrop-filter:none!important;
+}
+body.home-screen .bottomnav.sprite button{
+ position:relative!important;display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+ align-items:center!important;justify-content:flex-end!important;gap:2px!important;
+ width:auto!important;min-width:0!important;height:66px!important;aspect-ratio:auto!important;
+ padding:5px 2px 4px!important;margin:0!important;
+ border:3px solid #8c4b17!important;border-bottom-width:6px!important;border-radius:17px!important;
+ background:linear-gradient(180deg,#5fc8ff,#1472d6 65%,#0c438e)!important;
+ box-shadow:inset 0 3px 0 #ffffffa8,0 2px 0 #542c0c!important;
+ filter:none!important;color:#fff!important;text-shadow:0 2px 2px #17345e!important;
+}
+body.home-screen .bottomnav.sprite button:before{
+ display:block!important;position:static!important;width:auto!important;height:auto!important;
+ clip:auto!important;overflow:visible!important;font-size:27px!important;line-height:1.05!important;
+ filter:drop-shadow(0 2px 1px #17345e66)!important
+}
+body.home-screen .bottomnav.sprite button:after{
+ position:static!important;display:block!important;font-size:clamp(10px,2.8vw,13px)!important;
+ font-weight:1000!important;line-height:1.1!important;white-space:nowrap!important;color:#fff!important
+}
+body.home-screen .bottomnav.sprite #navBook:before{content:"📒"}
+body.home-screen .bottomnav.sprite #navBook:after{content:"الدفتر"}
+body.home-screen .bottomnav.sprite #navTrain:before{content:"🎓"}
+body.home-screen .bottomnav.sprite #navTrain:after{content:"التدريب"}
+body.home-screen .bottomnav.sprite #navHome:before{content:"🏠"}
+body.home-screen .bottomnav.sprite #navHome:after{content:"الرئيسية"}
+body.home-screen .bottomnav.sprite #navShop:before{content:"🛍️"}
+body.home-screen .bottomnav.sprite #navShop:after{content:"المتجر"}
+body.home-screen .bottomnav.sprite #navProfile:before{content:"👤"}
+body.home-screen .bottomnav.sprite #navProfile:after{content:"ملفي"}
+body.home-screen .bottomnav.sprite #navHome.active{
+ height:76px!important;transform:translateY(-5px)!important;
+ background:linear-gradient(180deg,#aaff36,#4bc500 62%,#278400)!important;
+ border-color:#f6cf4c!important;border-bottom-color:#7d4a13!important;
+ box-shadow:inset 0 3px 0 #ffffffb0,0 3px 0 #75400f,0 0 0 2px #fff2a0!important
+}
+body.home-screen .bottomnav.sprite button .sr{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important}
+@media(max-width:390px){
+ body.home-screen .bottomnav.sprite{min-height:76px!important;gap:3px!important;padding-left:4px!important;padding-right:4px!important}
+ body.home-screen .bottomnav.sprite button{height:61px!important;border-radius:14px!important}
+ body.home-screen .bottomnav.sprite #navHome.active{height:70px!important}
+}
