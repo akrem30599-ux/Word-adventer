@@ -602,6 +602,8 @@ function showHome(){
  setActiveNav("navHome");
  document.body.classList.remove("map-screen");
  document.body.classList.add("home-screen");
+ const homeWorldImage=LANDSCAPE_IMG.home||LANDSCAPE_IMG[0];
+ if(homeWorldImage)document.body.style.setProperty("--home-world-bg",'url("'+homeWorldImage+'")');
  window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
  foxArmIdle();
  if(!foxEntered){foxEntered=true;setTimeout(()=>foxReact("cheer","cheer",1800),350);}
