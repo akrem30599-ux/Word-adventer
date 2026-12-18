@@ -1,4 +1,4 @@
-/* REFACTOR_V131 game · HEARTS_COMPLETE_V136: streak-3 heart, first-3-stars heart,
+/* REFACTOR_V131 game · HEARTS_COMPLETE_V136 · HOME_EXACT_V137: streak-3 heart, first-3-stars heart,
    Friday golden free lesson, 3 perfect lessons = bonus heart above cap (max 6). */
 
 "use strict";
@@ -212,7 +212,7 @@ function migrateSave(raw){
  out.gems=Math.max(0,Number(out.gems)||0);
  if(out.hearts)out.hearts={count:Math.max(0,Math.min(CONFIG.MAX_HEARTS+1,Math.floor(out.hearts.count))),
    lastRegen:Number(out.hearts.lastRegen)||Date.now()};
- // HEARTS_COMPLETE_V136 fields: additive, old saves simply get safe defaults
+ // HEARTS_COMPLETE_V136 · HOME_EXACT_V137 fields: additive, old saves simply get safe defaults
  out.perfectLessons=Math.max(0,Math.min(2,Math.floor(Number(out.perfectLessons)||0)));
  out.heartStreak3RewardFor=Math.max(0,Math.floor(Number(out.heartStreak3RewardFor)||0));
  out.goldenFridayDate=(typeof out.goldenFridayDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(out.goldenFridayDate))?out.goldenFridayDate:undefined;
@@ -630,27 +630,25 @@ function showHome(){
     <span class="stat-chip stat-gems" aria-label="الجواهر ${save.gems||0}"><svg class="stat-icon" aria-hidden="true"><use href="#i-gem"/></svg><b>${save.gems||0}</b></span>
     <span class="stat-chip stat-xp" aria-label="نقاط الخبرة ${levelInfo().xp}"><svg class="stat-icon" aria-hidden="true"><use href="#i-xp"/></svg><b>${levelInfo().xp}<small>XP</small></b></span>
    </div>
-   <div class="buddy home-buddy" style="background-image:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 45%,rgba(255,255,255,0)),url(${LANDSCAPE_IMG.home||LANDSCAPE_IMG[0]||""})"><div id="foxNewHome" class="foxnew-home" role="button" tabindex="0" aria-label="فوكس، اضغط للتحية" title="اضغط على فوكس">${foxHTML("cheer")}</div><div class="bubble" id="foxHomeBubble">${msg.replace("🦊","")}</div></div>
+   <div class="buddy home-buddy"><div id="foxNewHome" class="foxnew-home" role="button" tabindex="0" aria-label="فوكس، اضغط للتحية" title="اضغط على فوكس">${foxHTML("cheer")}</div><div class="bubble" id="foxHomeBubble">${msg.replace("🦊","")}</div></div>
+   ${(()=>{const due=srsDueWords().length;return due?`<section class="home-progress"><div class="home-progress-head"><b>🧠 مراجعة اليوم</b><span>${due} كلمة مستحقة</span></div><button class="btn continue-btn" id="srsHome">راجع الآن قبل أن تنسى ←</button></section>`:"";})()}
    <section class="home-progress">
-    <div class="home-progress-head"><b>رحلتك الحالية : <span class="journey-star">⭐</span> ${total}</b><span>${completed} من ${STAGES.length} مرحلة</span></div>
+    <div class="home-progress-head"><b>رحلتك الحالية · ⭐ ${total}</b><span>${completed} من ${STAGES.length} مرحلة</span></div>
     <div class="bar"><i style="width:${Math.round(completed/STAGES.length*100)}%"></i></div>
    </section>
-   <section class="home-stage">
-    <div class="home-stage-side">
-     <span class="badge">${current>=0?"متاح":"مكتمل"}</span>
-     <div class="home-stage-info">
-      <strong class="stage-num">${current>=0?String(current+1).padStart(2,"0"):"🏆"}</strong>
-      <div><b>${esc(stageName)}</b><small>${current>=0?"تعلّم 5 كلمات جديدة":"أحسنت! واصل التدريب"}</small></div>
+   <section class="home-stage wood">
+    <div class="ws-head"><span class="ws-globe" aria-hidden="true">🌍</span><h2>${esc(WORLDS.find(w=>current>=w.from&&current<=w.to)?.name||"مغامرة الكلمات")}</h2><span class="ws-num" aria-label="المرحلة"><b>${current>=0?current+1:"🏆"}</b></span></div>
+    <div class="ws-body">
+     <div class="ws-thumb" role="img" aria-label="${esc(stageName)}"><span class="ws-chip">${stageEmo} ${esc(stageName)}</span></div>
+     <div class="ws-info">
+      <div class="ws-row"><span class="ws-ic" aria-hidden="true">📖</span><div><small>الكلمات الجديدة</small><b>${current>=0?STAGES[current].words.length:"✔"}</b></div></div>
+      <div class="ws-row"><span class="ws-ic" aria-hidden="true">⭐</span><div><small>النجوم الممكنة</small><b class="ws-stars">⭐⭐⭐</b></div></div>
+      <div class="ws-status">${current>=0?"✔ متاح":"🏆 مكتمل"}</div>
      </div>
-     <button class="home-map-link" id="openFullMap"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 8 8-4 10 4 8-4v20l-8 4-10-4-8 4Z" fill="#bde8ff" stroke="#438fbd" stroke-width="1.8" stroke-linejoin="round"/><path d="m11 4 0 20m10-16v20" stroke="#438fbd" stroke-width="1.6"/><path d="m7 17 5-5 4 3 5-6 5 4" fill="none" stroke="#27a982" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 7c-2 0-3.5 1.5-3.5 3.3 0 2.3 3.5 5.7 3.5 5.7s3.5-3.4 3.5-5.7C25.5 8.5 24 7 22 7Z" fill="#ff7b55" stroke="#fff" stroke-width="1"/></svg>استكشف خريطة المراحل</button>
     </div>
-    <div class="home-stage-main">
-     <h2>${esc(WORLDS.find(w=>current>=w.from&&current<=w.to)?.name||"مغامرة الكلمات")}</h2>
-     <p>${current>=0?"تعلم كلمات جديدة واكتشف العالم":"لقد أتقنت جميع المراحل"}</p>
-     <button class="btn continue-btn" id="continueStage">${current>=0?"ابدأ المغامرة ←":"راجع كلماتك ←"}</button>
-    </div>
+    <button class="btn continue-btn" id="continueStage"><span class="play" aria-hidden="true">▶</span> ${current>=0?"ابدأ المغامرة":"راجع كلماتك"}</button>
+    <button class="home-map-link" id="openFullMap"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 8 8-4 10 4 8-4v20l-8 4-10-4-8 4Z" fill="#bde8ff" stroke="#438fbd" stroke-width="1.8" stroke-linejoin="round"/><path d="m11 4 0 20m10-16v20" stroke="#438fbd" stroke-width="1.6"/><path d="m7 17 5-5 4 3 5-6 5 4" fill="none" stroke="#27a982" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 7c-2 0-3.5 1.5-3.5 3.3 0 2.3 3.5 5.7 3.5 5.7s3.5-3.4 3.5-5.7C25.5 8.5 24 7 22 7Z" fill="#ff7b55" stroke="#fff" stroke-width="1"/></svg>استكشاف خريطة المراحل</button>
    </section>
-   ${(()=>{const due=srsDueWords().length;return due?`<section class="home-progress"><div class="home-progress-head"><b>🧠 مراجعة اليوم</b><span>${due} كلمة مستحقة</span></div><button class="btn continue-btn" id="srsHome">راجع الآن قبل أن تنسى ←</button></section>`:"";})()}
    ${degreeCardHTML()}
   </div>`;
  if(window.homeHeartCountdown)clearInterval(window.homeHeartCountdown);
@@ -778,7 +776,7 @@ function refreshHearts(){
 /* HEARTS_PER_LESSON_V128: one heart per NEW lesson, regen 1 per 30 minutes.
    Wrong answers no longer lose hearts; replay/review/training/tests/IELTS/stories are free. */
 function isNewLesson(i){return !(save.stars&&save.stars[i]>0);}
-/* HEARTS_COMPLETE_V136 — the rest of Akrem's approved hearts system.
+/* HEARTS_COMPLETE_V136 · HOME_EXACT_V137 — the rest of Akrem's approved hearts system.
    Earned hearts may rise 1 above the cap (hard max MAX_HEARTS+1 = 6) so a
    one-time reward is never silently lost at a full bar; regen/buy/refill
    still stop at MAX_HEARTS. */
@@ -1162,7 +1160,7 @@ function touchLearnDay(){
  save.learnStreak={date:today,count};save.playDays=(save.playDays||0)+1;
  if(count>0&&count%7===0)save.freezes=Math.min(CONFIG.MAX_FREEZES,(save.freezes||0)+1); // earn a freeze every 7 days
  persist();
- // HEARTS_COMPLETE_V136: +1 heart once each time the streak reaches a multiple of 3
+ // HEARTS_COMPLETE_V136 · HOME_EXACT_V137: +1 heart once each time the streak reaches a multiple of 3
  if(count>0&&count%3===0&&save.heartStreak3RewardFor!==count){
   save.heartStreak3RewardFor=count;persist();
   grantEarnedHeart(`🔥 سلسلة ${count} أيام! ربحت قلبًا ❤️`);
@@ -2305,7 +2303,7 @@ function winStage(){
  const prevStars=save.stars[stageIdx]||0,wasNewLesson=!(prevStars>0);
  if(stars>prevStars)save.stars[stageIdx]=stars;
  persist();
- // HEARTS_COMPLETE_V136 rewards (each anti-farm: once per stage / counter resets)
+ // HEARTS_COMPLETE_V136 · HOME_EXACT_V137 rewards (each anti-farm: once per stage / counter resets)
  const heartNotes=[];
  if(stars===3&&prevStars<3){
   grantEarnedHeart("⭐⭐⭐ ثلاث نجوم كاملة! ربحت قلبًا ❤️");
@@ -2380,7 +2378,7 @@ window.FoxAnim={
  var IMG=window.FOX_NEW_IMG||{};
  var timer=0;
  function reduced(){try{return matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}}
- function setPose(box,name){var img=box.querySelector("img.foxnew-img");if(img&&IMG[name])img.src=IMG[name];box.classList.toggle("rig-on",name==="idle");}
+ function setPose(box,name){if(box.dataset.fixedFox)return;var img=box.querySelector("img.foxnew-img");if(img&&IMG[name])img.src=IMG[name];box.classList.toggle("rig-on",name==="idle");}
  function speakFox(box,text){
    var bubble=document.getElementById("foxHomeBubble");
    if(bubble)bubble.textContent=text;
@@ -2410,7 +2408,7 @@ window.FoxAnim={
    var box=document.getElementById("foxNewHome");
    if(!box||box.dataset.foxnewReady)return;
    box.dataset.foxnewReady="1";
-   box.innerHTML='<img class="foxnew-img" src="'+IMG.wave+'" alt="فوكس يلوّح لك" draggable="false">'+(window.foxRigHTML?window.foxRigHTML():"");
+   box.dataset.fixedFox="1";box.innerHTML='<img class="foxnew-img fox-hero" src="'+((window.HOME137&&window.HOME137["fox-hero"])||IMG.wave)+'" alt="فوكس" draggable="false">';
    clearTimeout(timer);
    timer=setTimeout(function(){setPose(box,"idle");},2000);
    if(!box.dataset.foxCycle){box.dataset.foxCycle="1";var flip=false;
