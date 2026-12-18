@@ -647,7 +647,7 @@ function showHome(){
    <section class="home-stage wood">
     <div class="ws-head"><span class="ws-globe" aria-hidden="true">🌍</span><h2>${esc(WORLDS.find(w=>current>=w.from&&current<=w.to)?.name||"العالم الأول")}</h2><span class="ws-num" aria-label="المرحلة"><b>${current>=0?current+1:"🏆"}</b></span></div>
     <div class="ws-body">
-     <div class="ws-thumb" role="img" aria-label="${esc(stageName)}"><span class="ws-chip">${stageEmo} ${esc(stageName)}</span></div>
+     <div class="ws-thumb stage-art" role="img" aria-label="${esc(stageName)}"><span class="ws-stage-art" aria-hidden="true">${stageEmo}</span><span class="ws-chip">${esc(stageName)}</span></div>
      <div class="ws-info">
       <div class="ws-row"><span class="ws-ic" aria-hidden="true">📖</span><div><small>الكلمات الجديدة</small><b>${current>=0?STAGES[current].words.length:"✔"}</b></div></div>
       <div class="ws-row"><span class="ws-ic" aria-hidden="true">⭐</span><div><small>النجوم الممكنة</small><b class="ws-stars">⭐⭐⭐</b></div></div>
