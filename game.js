@@ -1,4 +1,5 @@
-/* REFACTOR_V131 game */
+/* REFACTOR_V131 game · HEARTS_COMPLETE_V136: streak-3 heart, first-3-stars heart,
+   Friday golden free lesson, 3 perfect lessons = bonus heart above cap (max 6). */
 
 "use strict";
 function tierOf(i){return TIERS.findIndex(t=>i>=t.from&&i<=t.to);}
@@ -209,8 +210,12 @@ function migrateSave(raw){
  out.stars=safeStars;
  out.xp=Math.max(0,Number(out.xp)||0);
  out.gems=Math.max(0,Number(out.gems)||0);
- if(out.hearts)out.hearts={count:Math.max(0,Math.min(CONFIG.MAX_HEARTS,Math.floor(out.hearts.count))),
+ if(out.hearts)out.hearts={count:Math.max(0,Math.min(CONFIG.MAX_HEARTS+1,Math.floor(out.hearts.count))),
    lastRegen:Number(out.hearts.lastRegen)||Date.now()};
+ // HEARTS_COMPLETE_V136 fields: additive, old saves simply get safe defaults
+ out.perfectLessons=Math.max(0,Math.min(2,Math.floor(Number(out.perfectLessons)||0)));
+ out.heartStreak3RewardFor=Math.max(0,Math.floor(Number(out.heartStreak3RewardFor)||0));
+ out.goldenFridayDate=(typeof out.goldenFridayDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(out.goldenFridayDate))?out.goldenFridayDate:undefined;
  if(out.learnStreak)out.learnStreak={date:out.learnStreak.date,
    count:Math.max(0,Math.floor(out.learnStreak.count))};
  out.freezes=Math.max(0,Math.min(CONFIG.MAX_FREEZES,Math.floor(Number(out.freezes)||0)));
@@ -704,7 +709,7 @@ function showMap(){
    const i=w.from+k,st=save.stars[i]||0,unlocked=isUnlocked(i),x=k%2===0?27:73,y=56+k*MAP_STEP;
    if(k===0)routeD=`M ${x} ${y}`;else routeD+=` C ${k%2===0?73:27} ${y-42}, ${x} ${y-42}, ${x} ${y}`;
    const icon=STAGE_ICONS[i]||"star";
-   map+=`<div class="node-row ${k%2?"l":"r"}"><button class="node ${st>=2?"done":""} ${!unlocked?"locked":""} ${i===current?"current":""} ${i===current&&st===0?"no-stars":""}" data-stage="${i}" data-locked="${unlocked?"0":"1"}" aria-label="المرحلة ${esc(STAGES[i].name)}${unlocked?"":" مقفلة"}">${stageIcon(i,!unlocked)}<span class="node-name">${esc(STAGES[i].name)}</span>${unlocked&&st>0?`<span class="stars" role="img" aria-label="${st} من 3 نجوم">${'<svg class="star-earned" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg>'.repeat(st)}${'<svg class="star-empty" aria-hidden="true" focusable="false"><use href="#icon-star-empty"></use></svg>'.repeat(3-st)}</span>`:""}</button>${i===current&&heartCountForMap>0?`<div class="current-guide"><img src="${foxNewSrc("happy")}" alt=""><span>ابدأ هنا!</span></div>`:""}${st>0&&(stageStrength(i)===null||stageStrength(i)<100)?`<button class="strengthen-btn" type="button" data-strengthen="${i}">💪 قوّها</button>`:""}</div>`;
+   map+=`<div class="node-row ${k%2?"l":"r"}"><button class="node ${st>=2?"done":""} ${!unlocked?"locked":""} ${i===current?"current":""} ${i===current&&st===0?"no-stars":""}" data-stage="${i}" data-locked="${unlocked?"0":"1"}" aria-label="المرحلة ${esc(STAGES[i].name)}${unlocked?"":" مقفلة"}">${stageIcon(i,!unlocked)}<span class="node-name">${esc(STAGES[i].name)}</span>${unlocked&&st>0?`<span class="stars" role="img" aria-label="${st} من 3 نجوم">${'<svg class="star-earned" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg>'.repeat(st)}${'<svg class="star-empty" aria-hidden="true" focusable="false"><use href="#icon-star-empty"></use></svg>'.repeat(3-st)}</span>`:""}</button>${i===current&&(heartCountForMap>0||goldenFridayAvailable())?`<div class="current-guide"><img src="${foxNewSrc("happy")}" alt=""><span>ابدأ هنا!</span></div>`:""}${st>0&&(stageStrength(i)===null||stageStrength(i)<100)?`<button class="strengthen-btn" type="button" data-strengthen="${i}">💪 قوّها</button>`:""}</div>`;
   }
   const height=Math.max(160,count*MAP_STEP),roadId="road-"+wi;map+=`<svg class="map-route" data-road="${roadId}" viewBox="0 0 100 ${height}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="${roadId}-asphalt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--road-asphalt-top)"/><stop offset=".48" stop-color="var(--road-asphalt-mid)"/><stop offset="1" stop-color="var(--road-asphalt-bottom)"/></linearGradient><linearGradient id="${roadId}-done" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--road-green-top)"/><stop offset=".5" stop-color="var(--road-green-mid)"/><stop offset="1" stop-color="var(--road-green-bottom)"/></linearGradient><filter id="${roadId}-shadow" x="-30%" y="-20%" width="160%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feOffset in="blur" dx="0" dy="8" result="offset"/><feFlood flood-color="var(--road-shadow-color)" flood-opacity=".2" result="shadow-color"/><feComposite in="shadow-color" in2="offset" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/></feMerge></filter></defs><path class="road-shadow" filter="url(#${roadId}-shadow)" d="${routeD}"/><path class="road-edge" d="${routeD}"/><path class="road-asphalt" stroke="url(#${roadId}-asphalt)" d="${routeD}"/><path class="road-center" d="${routeD}"/><path class="road-highlight" d="${routeD}"/><path class="road-done-edge" d=""/><path class="road-done-asphalt" stroke="url(#${roadId}-done)" d=""/><path class="road-done-center" d=""/><path class="road-done-highlight" d=""/></svg></div></div>`;
  });
@@ -722,7 +727,7 @@ function showMap(){
  document.getElementById("mapSheetClose").onclick=closeMapSheet;
  mapSheet.addEventListener("click",e=>{if(e.target===mapSheet)closeMapSheet();});
  mapSheet.querySelector(".map-sheet").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();closeMapSheet();return;}if(e.key==="Tab"){const focusables=[...mapSheet.querySelectorAll("button:not([disabled]),a[href],[tabindex]:not([tabindex='-1'])")];if(!focusables.length)return;const first=focusables[0],last=focusables[focusables.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
- document.getElementById("mapSheetStart").onclick=()=>{const i=Number(mapSheet.dataset.stage);ensureHearts();mapSheet.hidden=true;document.body.classList.remove("map-sheet-open");if(mapSheetTrigger)mapSheetTrigger.setAttribute("aria-expanded","false");if(isNewLesson(i)&&save.hearts.count===0){showHeartsEmpty(i);return;}startStage(i);};
+ document.getElementById("mapSheetStart").onclick=()=>{const i=Number(mapSheet.dataset.stage);ensureHearts();mapSheet.hidden=true;document.body.classList.remove("map-sheet-open");if(mapSheetTrigger)mapSheetTrigger.setAttribute("aria-expanded","false");if(isNewLesson(i)&&save.hearts.count===0&&!goldenFridayAvailable()){showHeartsEmpty(i);return;}startStage(i);};
  document.getElementById("mapHome").onclick=showHome;
  observeMapLayout();scheduleMapPathDraw();
 }
@@ -732,6 +737,9 @@ function ensureHearts(){
  if(!save.hearts||typeof save.hearts.count!=="number")
   save.hearts={count:CONFIG.MAX_HEARTS,lastRegen:Date.now()};
  if(save.hearts.stage!==undefined)delete save.hearts.stage; // migrate per-stage hearts to shared
+ if(typeof save.perfectLessons!=="number"||!(save.perfectLessons>=0))save.perfectLessons=0;
+ if(save.perfectLessons>2)save.perfectLessons=2;
+ if(typeof save.heartStreak3RewardFor!=="number"||!(save.heartStreak3RewardFor>=0))save.heartStreak3RewardFor=0;
  regenHearts();
 }
 function regenHearts(){
@@ -762,7 +770,7 @@ function nextHeartIn(){
 function heartsHTML(){
  ensureHearts();
  const n=save.hearts.count;
- return `<div class="hearts" aria-label="القلوب المتبقية ${n}"><span class="heart-icons">${"❤️".repeat(n)}${"🤍".repeat(Math.max(0,CONFIG.MAX_HEARTS-n))}</span>${n<CONFIG.MAX_HEARTS?`<span class="hearttimer" role="status">${nextHeartIn()}</span>`:""}</div>`;
+ return `<div class="hearts" aria-label="القلوب المتبقية ${n}"><span class="heart-icons">${"❤️".repeat(Math.min(n,CONFIG.MAX_HEARTS))}${n>CONFIG.MAX_HEARTS?"💛":""}${"🤍".repeat(Math.max(0,CONFIG.MAX_HEARTS-n))}</span>${n<CONFIG.MAX_HEARTS?`<span class="hearttimer" role="status">${nextHeartIn()}</span>`:""}</div>`;
 }
 function refreshHearts(){
  document.querySelectorAll(".hearts").forEach(el=>{el.outerHTML=heartsHTML();});
@@ -770,9 +778,41 @@ function refreshHearts(){
 /* HEARTS_PER_LESSON_V128: one heart per NEW lesson, regen 1 per 30 minutes.
    Wrong answers no longer lose hearts; replay/review/training/tests/IELTS/stories are free. */
 function isNewLesson(i){return !(save.stars&&save.stars[i]>0);}
+/* HEARTS_COMPLETE_V136 — the rest of Akrem's approved hearts system.
+   Earned hearts may rise 1 above the cap (hard max MAX_HEARTS+1 = 6) so a
+   one-time reward is never silently lost at a full bar; regen/buy/refill
+   still stop at MAX_HEARTS. */
+function heartToast(text){
+ const stack=document.querySelectorAll(".heart-toast").length;
+ const toast=document.createElement("div");
+ toast.className="heart-toast";toast.textContent=text;
+ toast.style.bottom=`calc(${100+stack*64}px + env(safe-area-inset-bottom))`;
+ document.body.appendChild(toast);setTimeout(()=>toast.remove(),3600);
+}
+function grantEarnedHeart(reason){
+ ensureHearts();
+ const before=save.hearts.count;
+ save.hearts.count=Math.min(CONFIG.MAX_HEARTS+1,save.hearts.count+1);
+ if(save.hearts.count>before){persist();refreshHearts();}
+ heartToast(reason);
+ return save.hearts.count>before;
+}
+function isFridayToday(){return new Date().getDay()===5;}
+function goldenFridayAvailable(){
+ return isFridayToday()&&save.goldenFridayDate!==todayStr();
+}
+function streak3Progress(){
+ const c=save.learnStreak&&save.learnStreak.count||0;
+ return c===0?0:(c%3||3);
+}
 function consumeHeartForLesson(i){
  ensureHearts();
  if(!isNewLesson(i))return true;
+ if(goldenFridayAvailable()){
+  save.goldenFridayDate=todayStr();persist();
+  heartToast("💛 قلب الجمعة الذهبي! هذا الدرس الجديد مجانًا اليوم");
+  return true;
+ }
  if(save.hearts.count<1)return false;
  if(save.hearts.count>=CONFIG.MAX_HEARTS)save.hearts.lastRegen=Date.now();
  save.hearts.count--;persist();refreshHearts();
@@ -782,7 +822,8 @@ function loseHeart(){/* kept for compatibility: mistakes teach, they do not puni
 function heartsFiveHTML(){
  ensureHearts();const n=save.hearts.count;let h="";
  for(let k=0;k<CONFIG.MAX_HEARTS;k++)h+=`<span class="${k<n?"":"off"}">❤️</span>`;
- return `<div class="hearts-five" aria-label="القلوب ${n} من ${CONFIG.MAX_HEARTS}">${h}</div>`;
+ if(n>CONFIG.MAX_HEARTS)h+=`<span class="bonus" title="قلب إضافي">💛</span>`;
+ return `<div class="hearts-five" aria-label="القلوب ${n} من ${CONFIG.MAX_HEARTS}${n>CONFIG.MAX_HEARTS?" مع قلب إضافي":""}">${h}</div>`;
 }
 function heartChargePct(){
  ensureHearts();
@@ -810,8 +851,9 @@ function showHeartsScreen(nextStage=null){
  ensureHearts();
  const old=document.getElementById("heartsOverlay");if(old)old.remove();
  const d=document.createElement("div");d.id="heartsOverlay";d.className="overlay";
- const canStart=Number.isInteger(nextStage)&&isNewLesson(nextStage)&&save.hearts.count>0;
- const missing=CONFIG.MAX_HEARTS-save.hearts.count;
+ const golden=goldenFridayAvailable();
+ const canStart=Number.isInteger(nextStage)&&isNewLesson(nextStage)&&(save.hearts.count>0||golden);
+ const missing=Math.max(0,CONFIG.MAX_HEARTS-save.hearts.count);
  const refillCost=missing*CONFIG.HEART_PRICE;
  const reviewDone=save.heartTrainingRewardDate===todayStr();
  const claimKind=freeHeartClaimable();
@@ -822,7 +864,7 @@ function showHeartsScreen(nextStage=null){
   <h2 class="hearts-title">قلوب</h2>
   <p class="hearts-explain">تستخدم قلبًا واحدًا لكل درس جديد تتعلّمه،<br>ويُسترجع قلب كل نصف ساعة.<br>الخطأ لا ينقص قلبًا، والمراجعة والتدريب مجانًا دائمًا.</p>
   <div class="hearts-fresh">
-   <h3>قلوبك الآن ${save.hearts.count} من ${CONFIG.MAX_HEARTS} ❤️</h3>
+   <h3>قلوبك الآن ${save.hearts.count} من ${CONFIG.MAX_HEARTS} ❤️${save.hearts.count>CONFIG.MAX_HEARTS?" + قلب إضافي 💛":""}</h3>
    ${heartsFiveHTML()}
    <div class="hearts-charge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${heartChargePct()}"><div class="hearts-charge-fill" id="heartChargeFill" style="width:${heartChargePct()}%"></div></div>
    ${save.hearts.count<CONFIG.MAX_HEARTS?`<p>⚡ جارٍ الشحن · القلب التالي بعد <span class="hearts-countdown" id="heartScreenCountdown">${homeHeartCountdownText()}</span></p>`:`<p>⚡ الشحن ممتلئ، هيا نتعلم! 🎉</p>`}
@@ -837,9 +879,13 @@ function showHeartsScreen(nextStage=null){
     <button id="hReviewFree" ${reviewDone?"disabled":""}>راجع مجانًا</button></div>
    <div class="heart-option"><span>🎯</span><span class="grow">قلب مجاني من المهام أو السلسلة<small>مهام اليوم: إجابات ${Math.min(m.answers,10)}/10 · صعبة ${Math.min(m.hard,3)}/3 · أنشطة ${Math.min(m.activities,2)}/2 · سلسلتك ${save.learnStreak&&save.learnStreak.count||0} 🔥</small></span>
     <button id="hClaimFree" ${claimKind&&missing>0?"":"disabled"}>${claimKind?"استلم +1 ❤️":"غير جاهز"}</button></div>
+   <div class="heart-option"><span>💛</span><span class="grow">قلب الجمعة الذهبي<small>${golden?"اليوم الجمعة! أول درس جديد لك اليوم مجانًا 🎉":isFridayToday()?"استخدمت درس الجمعة المجاني اليوم ✓":"كل جمعة: أول درس جديد مجانًا، دون قلب"}</small></span></div>
+   <div class="heart-option"><span>🔥</span><span class="grow">سلسلة 3 أيام<small>تقدّمك ${streak3Progress()}/3 · أكمل 3 أيام متتالية واربح +1 ❤️، ويتكرر كل 3 أيام</small></span></div>
+   <div class="heart-option"><span>⭐</span><span class="grow">ثلاث نجوم كاملة<small>أنهِ مرحلة بثلاث نجوم لأول مرة واربح +1 ❤️ (مرة واحدة لكل مرحلة) · لديك ${Object.values(save.stars||{}).filter(v=>v>=3).length} مرحلة بثلاث نجوم</small></span></div>
+   <div class="heart-option"><span>🌟</span><span class="grow">تحدي الكمال<small>دروس جديدة كاملة دون أي خطأ: ${save.perfectLessons||0}/3 · عند 3 تربح قلبًا إضافيًا فوق الحد، حتى 6 💛</small></span></div>
   </div>
   </div>
-  ${canStart?`<button class="btn" id="hStartLesson">ابدأ الدرس بقلب واحد ❤️</button>`:""}
+  ${canStart?`<button class="btn" id="hStartLesson">${golden?"ابدأ الدرس مجانًا بقلب الجمعة الذهبي 💛":"ابدأ الدرس بقلب واحد ❤️"}</button>`:""}
   <button class="btn ghost" id="hClose">إغلاق</button>
  </div>`;
  document.body.appendChild(d);
@@ -1116,6 +1162,11 @@ function touchLearnDay(){
  save.learnStreak={date:today,count};save.playDays=(save.playDays||0)+1;
  if(count>0&&count%7===0)save.freezes=Math.min(CONFIG.MAX_FREEZES,(save.freezes||0)+1); // earn a freeze every 7 days
  persist();
+ // HEARTS_COMPLETE_V136: +1 heart once each time the streak reaches a multiple of 3
+ if(count>0&&count%3===0&&save.heartStreak3RewardFor!==count){
+  save.heartStreak3RewardFor=count;persist();
+  grantEarnedHeart(`🔥 سلسلة ${count} أيام! ربحت قلبًا ❤️`);
+ }
 }
 function missionsToday(){
  const today=todayStr();
@@ -2251,8 +2302,26 @@ function winStage(){
  const starsNow=mistakes<=2?3:mistakes<=6?2:1;
  completeActivity((firstTime?20+(starsNow===3?10:0):5)+(maxCombo>=5?5:maxCombo>=3?2:0),'stage');
  const stars=mistakes<=2?3:mistakes<=6?2:1;
- if(stars>(save.stars[stageIdx]||0))save.stars[stageIdx]=stars;
+ const prevStars=save.stars[stageIdx]||0,wasNewLesson=!(prevStars>0);
+ if(stars>prevStars)save.stars[stageIdx]=stars;
  persist();
+ // HEARTS_COMPLETE_V136 rewards (each anti-farm: once per stage / counter resets)
+ const heartNotes=[];
+ if(stars===3&&prevStars<3){
+  grantEarnedHeart("⭐⭐⭐ ثلاث نجوم كاملة! ربحت قلبًا ❤️");
+  heartNotes.push("⭐⭐⭐ ثلاث نجوم لأول مرة في هذه المرحلة: +1 ❤️");
+ }
+ if(wasNewLesson&&mistakes===0){
+  save.perfectLessons=(save.perfectLessons||0)+1;
+  if(save.perfectLessons>=3){
+   save.perfectLessons=0;persist();
+   grantEarnedHeart("🌟 تحدي الكمال! 3 دروس دون خطأ: قلب إضافي 💛");
+   heartNotes.push("🌟 أكملت تحدي الكمال (3 دروس دون خطأ): قلب إضافي فوق الحد 💛");
+  }else{
+   persist();
+   heartNotes.push(`🌟 درس كامل دون خطأ! تقدّم تحدي الكمال: ${save.perfectLessons}/3`);
+  }
+ }
  const last=stageIdx+1>=STAGES.length;
  const passed=(save.stars[stageIdx]||0)>=2;
  app.innerHTML=`<div class="win">
@@ -2260,6 +2329,7 @@ function winStage(){
   <div class="roundtag">أنهيت مرحلة ${esc(STAGES[stageIdx].name)}!</div>
   ${buddyHTML("أحسنت يا بطل! 🎉","victory")}<div class="bigstars">${"⭐".repeat(stars).split("").map(x=>`<span>${x}</span>`).join("")}${"☆".repeat(3-stars)}</div>
   <p>تعلّمت 5 كلمات جديدة${mistakes?` · أخطاء: ${mistakes}`:" · دون أي خطأ! 🌟"}</p>
+  ${heartNotes.map(n=>`<p class="heart-reward-note">${n}</p>`).join("")}
   <div class="wordslearned">${words().map(w=>`<span>${wordPic(w,"wordimg chip")} ${esc(w.ar)} = ${esc(w.en)}</span>`).join("")}</div>
   ${last&&passed?`<p>🎓 أكملت كل المراحل! أنت بطل الكلمات.</p>`
     :passed?`<button class="btn" id="next">المرحلة التالية: ${esc(STAGES[stageIdx+1].name)} ${STAGES[stageIdx+1].emo}</button>`
