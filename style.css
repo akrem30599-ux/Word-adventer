@@ -2824,3 +2824,11 @@ body.home-screen .bottomnav.sprite #navHome.active{transform:translateY(-5px)!im
  body.home-screen .home-adventure-board{height:690px!important}
  body.home-screen .home-stage{width:220px!important}
 }
+
+/* Keep the existing individual navigation sprite artwork and live hit areas. */
+body.home-screen .bottomnav.sprite button{background-color:transparent!important;background-image:var(--home-nav-book)!important}
+body.home-screen .bottomnav.sprite #navBook{background-image:var(--home-nav-book)!important}
+body.home-screen .bottomnav.sprite #navTrain{background-image:var(--home-nav-train)!important}
+body.home-screen .bottomnav.sprite #navHome{background-image:var(--home-nav-home)!important}
+body.home-screen .bottomnav.sprite #navShop{background-image:var(--home-nav-shop)!important}
+body.home-screen .bottomnav.sprite #navProfile{background-image:var(--home-nav-profile)!important}
