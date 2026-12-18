@@ -2191,3 +2191,33 @@ body.home-screen .bottomnav button .ic svg{width:100%;height:100%;filter:drop-sh
  body.home-screen #app .home-dashboard .continue-btn{min-height:46px!important}
 }
 @media(prefers-reduced-motion:reduce){body.home-screen .bottomnav button{transition:none!important}}
+
+
+/* ===== HOME WORLD: polished 3D adventure finish ===== */
+body.home-screen{background:#75c8f4!important;background-image:linear-gradient(180deg,rgba(18,104,181,.08),rgba(255,255,255,.05) 44%,rgba(37,112,53,.16)),var(--home-world-bg,linear-gradient(180deg,#6cc8ff,#d8f4ff 58%,#8fd56e))!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+body.home-screen::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(26,129,206,.04),rgba(255,255,255,.02) 55%,rgba(40,118,47,.12))}
+body.home-screen .wrap{max-width:620px!important}
+body.home-screen .wrap h1{display:none!important}
+body.home-screen #app{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(244,250,255,.92))!important;border:2px solid rgba(255,255,255,.95)!important;border-radius:27px!important;box-shadow:0 12px 30px rgba(24,70,112,.18),inset 0 2px 0 #fff!important}
+body.home-screen #app .home-brand{position:relative;align-self:center;min-width:min(88%,360px);padding:10px 22px 12px!important;border:3px solid #9b571f!important;border-radius:24px!important;background:linear-gradient(180deg,#ffdf79,#f5a52d 52%,#c96a1d)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.72),0 5px 0 #87451e,0 9px 16px rgba(91,57,22,.2)!important;color:#fff!important;text-shadow:0 3px 0 #81451c,0 5px 8px rgba(0,0,0,.28)!important}
+body.home-screen #app .home-brand-title{font-size:clamp(23px,6vw,32px)!important;font-weight:1000!important;letter-spacing:-.5px}
+body.home-screen #app .home-brand-crown{color:#ffdf48!important;text-shadow:0 2px 0 #a65b14,0 0 9px rgba(255,237,111,.7)!important}
+body.home-screen #app .home-stats .stat-chip{border:2px solid rgba(255,255,255,.95)!important;border-radius:16px!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.65),0 4px 0 rgba(28,69,116,.2),0 7px 12px rgba(25,62,102,.12)!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.3)!important}
+body.home-screen #app .home-stats .stat-hearts{background:linear-gradient(180deg,#ff777f,#e52d4d)!important}
+body.home-screen #app .home-stats .stat-streak{background:linear-gradient(180deg,#ffc45a,#ed7a1d)!important}
+body.home-screen #app .home-stats .stat-gems{background:linear-gradient(180deg,#62d5ff,#168cde)!important}
+body.home-screen #app .home-stats .stat-xp{background:linear-gradient(180deg,#ffe36e,#e99a13)!important}
+body.home-screen #app .home-stats .stat-icon{filter:drop-shadow(0 2px 1px rgba(0,0,0,.22))}
+body.home-screen #app .home-dashboard .buddy{border:3px solid #fff!important;box-shadow:0 6px 0 rgba(41,113,61,.2),0 12px 22px rgba(27,75,111,.16)!important}
+body.home-screen #app .home-progress{border-color:#9acbf0!important;box-shadow:0 4px 0 #83b9e2,0 8px 14px rgba(37,95,144,.1)!important}
+body.home-screen #app .home-stage{box-shadow:0 5px 0 #b77928,0 10px 18px rgba(88,65,26,.16),inset 0 2px 0 #fff!important}
+body.home-screen #app .home-dashboard .continue-btn{background:linear-gradient(180deg,#8af34e,#39c515 55%,#239c0c)!important;border-color:#208a16!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 5px 0 #17780d,0 9px 14px rgba(32,121,25,.2)!important}
+body.home-screen .bottomnav{border-radius:22px 22px 0 0!important}
+body.home-screen .bottomnav button{transition:transform .16s ease,filter .16s ease}
+@media(max-height:680px){
+ body.home-screen .wrap{padding-top:3px!important}
+ body.home-screen #app{padding:6px!important}
+ body.home-screen .home-dashboard{gap:5px!important}
+ body.home-screen #app .home-brand{padding:6px 16px!important;min-height:44px!important}
+ body.home-screen #app .home-stats .stat-chip{min-height:43px!important}
+}
