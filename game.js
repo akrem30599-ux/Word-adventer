@@ -662,6 +662,13 @@ function showHome(){
 
    ${degreeCardHTML()}
   </div>`;
+ /* Apply the original navigation images directly so the active center button
+    cannot be replaced by the browser's default green button background. */
+ const navArt=window.HOME137||{};
+ [["navBook","nav-book"],["navTrain","nav-train"],["navHome","nav-home"],["navShop","nav-shop"],["navProfile","nav-profile"]].forEach(([id,key])=>{
+  const el=document.getElementById(id);
+  if(el&&navArt[key])el.style.setProperty("background-image",'url("'+navArt[key]+'")',"important");
+ });
  if(window.homeHeartCountdown)clearInterval(window.homeHeartCountdown);
  const updateHomeHeart=()=>{
   const timer=document.getElementById("homeHeartTimer");
