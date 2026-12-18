@@ -1,6 +1,6 @@
-/* REFACTOR_V133 */
-const CACHE = "word-adventure-v133";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./style.css?v=133", "./data.js?v=133", "./game.js?v=133", "./images/words.b64.json?v=133", "./images/fox.b64.json?v=133", "./images/scarves.b64.json?v=133", "./images/map.b64.json?v=133"];
+/* REFACTOR_V134 */
+const CACHE = "word-adventure-v134";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./style.css?v=134", "./data.js?v=134", "./game.js?v=134", "./images/words.b64.json?v=134", "./images/fox.b64.json?v=134", "./images/scarves.b64.json?v=134", "./images/map.b64.json?v=134"];
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);

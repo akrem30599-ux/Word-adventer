@@ -625,25 +625,28 @@ function showHome(){
     <span class="stat-chip stat-gems" aria-label="الجواهر ${save.gems||0}"><svg class="stat-icon" aria-hidden="true"><use href="#i-gem"/></svg><b>${save.gems||0}</b></span>
     <span class="stat-chip stat-xp" aria-label="نقاط الخبرة ${levelInfo().xp}"><svg class="stat-icon" aria-hidden="true"><use href="#i-xp"/></svg><b>${levelInfo().xp}<small>XP</small></b></span>
    </div>
-   <div class="buddy home-buddy" style="background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 55%,rgba(255,255,255,0)),url(${LANDSCAPE_IMG[0]||""})"><div id="foxNewHome" class="foxnew-home" role="button" tabindex="0" aria-label="فوكس، اضغط للتحية" title="اضغط على فوكس">${foxHTML("cheer")}</div><div class="bubble" id="foxHomeBubble">${msg.replace("🦊","")}</div></div>
-   ${(()=>{const due=srsDueWords().length;return due?`<section class="home-progress"><div class="home-progress-head"><b>🧠 مراجعة اليوم</b><span>${due} كلمة مستحقة</span></div><button class="btn continue-btn" id="srsHome">راجع الآن قبل أن تنسى ←</button></section>`:"";})()}
+   <div class="buddy home-buddy" style="background-image:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 45%,rgba(255,255,255,0)),url(${LANDSCAPE_IMG.home||LANDSCAPE_IMG[0]||""})"><div id="foxNewHome" class="foxnew-home" role="button" tabindex="0" aria-label="فوكس، اضغط للتحية" title="اضغط على فوكس">${foxHTML("cheer")}</div><div class="bubble" id="foxHomeBubble">${msg.replace("🦊","")}</div></div>
    <section class="home-progress">
-    <div class="home-progress-head"><b>رحلتك الحالية · ⭐ ${total}</b><span>${completed} من ${STAGES.length} مرحلة</span></div>
+    <div class="home-progress-head"><b>رحلتك الحالية : <span class="journey-star">⭐</span> ${total}</b><span>${completed} من ${STAGES.length} مرحلة</span></div>
     <div class="bar"><i style="width:${Math.round(completed/STAGES.length*100)}%"></i></div>
    </section>
-   ${degreeCardHTML()}
    <section class="home-stage">
-    <div class="home-stage-head">
+    <div class="home-stage-side">
      <span class="badge">${current>=0?"متاح":"مكتمل"}</span>
-     <div><h2>${esc(WORLDS.find(w=>current>=w.from&&current<=w.to)?.name||"مغامرة الكلمات")}</h2><p>${current>=0?"تعلم كلمات جديدة واكتشف العالم":"لقد أتقنت جميع المراحل"}</p></div>
+     <div class="home-stage-info">
+      <strong class="stage-num">${current>=0?String(current+1).padStart(2,"0"):"🏆"}</strong>
+      <div><b>${esc(stageName)}</b><small>${current>=0?"تعلّم 5 كلمات جديدة":"أحسنت! واصل التدريب"}</small></div>
+     </div>
+     <button class="home-map-link" id="openFullMap"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 8 8-4 10 4 8-4v20l-8 4-10-4-8 4Z" fill="#bde8ff" stroke="#438fbd" stroke-width="1.8" stroke-linejoin="round"/><path d="m11 4 0 20m10-16v20" stroke="#438fbd" stroke-width="1.6"/><path d="m7 17 5-5 4 3 5-6 5 4" fill="none" stroke="#27a982" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 7c-2 0-3.5 1.5-3.5 3.3 0 2.3 3.5 5.7 3.5 5.7s3.5-3.4 3.5-5.7C25.5 8.5 24 7 22 7Z" fill="#ff7b55" stroke="#fff" stroke-width="1"/></svg>استكشف خريطة المراحل</button>
     </div>
-    <div class="home-stage-info">
-     <strong class="stage-num">${current>=0?String(current+1).padStart(2,"0"):"🏆"}</strong>
-     <div><b>${esc(stageName)}</b><small>${current>=0?"تعلّم 5 كلمات جديدة":"أحسنت! واصل التدريب"}</small></div>
+    <div class="home-stage-main">
+     <h2>${esc(WORLDS.find(w=>current>=w.from&&current<=w.to)?.name||"مغامرة الكلمات")}</h2>
+     <p>${current>=0?"تعلم كلمات جديدة واكتشف العالم":"لقد أتقنت جميع المراحل"}</p>
+     <button class="btn continue-btn" id="continueStage">${current>=0?"ابدأ المغامرة ←":"راجع كلماتك ←"}</button>
     </div>
-    <button class="btn continue-btn" id="continueStage">${current>=0?"ابدأ المغامرة ←":"راجع كلماتك ←"}</button>
-    <button class="home-map-link" id="openFullMap"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 8 8-4 10 4 8-4v20l-8 4-10-4-8 4Z" fill="#bde8ff" stroke="#438fbd" stroke-width="1.8" stroke-linejoin="round"/><path d="m11 4 0 20m10-16v20" stroke="#438fbd" stroke-width="1.6"/><path d="m7 17 5-5 4 3 5-6 5 4" fill="none" stroke="#27a982" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 7c-2 0-3.5 1.5-3.5 3.3 0 2.3 3.5 5.7 3.5 5.7s3.5-3.4 3.5-5.7C25.5 8.5 24 7 22 7Z" fill="#ff7b55" stroke="#fff" stroke-width="1"/></svg>استكشف خريطة المراحل</button>
    </section>
+   ${(()=>{const due=srsDueWords().length;return due?`<section class="home-progress"><div class="home-progress-head"><b>🧠 مراجعة اليوم</b><span>${due} كلمة مستحقة</span></div><button class="btn continue-btn" id="srsHome">راجع الآن قبل أن تنسى ←</button></section>`:"";})()}
+   ${degreeCardHTML()}
   </div>`;
  if(window.homeHeartCountdown)clearInterval(window.homeHeartCountdown);
  const updateHomeHeart=()=>{
