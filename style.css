@@ -3102,3 +3102,82 @@ body.home-screen .bottomnav.sprite button .sr{position:absolute!important;width:
 /* Align the four resource capsules in the same left-to-right order as the reference. */
 body.home-screen .home-stats{direction:ltr!important}
 body.home-screen .home-stats .stat-chip{direction:rtl!important}
+
+
+/* APPROVED ASSET WIRING v149 — use the embedded approved 3D art, not emoji substitutes. */
+body.home-screen .home-world-scene{
+ background-image:var(--home-scene)!important;
+ background-size:100% 100%!important;
+ background-position:center!important;
+ background-repeat:no-repeat!important;
+}
+body.home-screen .home-world-scene .home-castle{display:none!important}
+body.home-screen .home-stage .ws-thumb{
+ background-image:var(--home-scene)!important;
+ background-size:cover!important;background-position:78% 27%!important;
+}
+body.home-screen .home-stage .ws-stage-art{display:none!important}
+body.home-screen .home-stage .ws-chip{
+ display:block!important;width:100%!important;text-align:center!important;
+ padding:4px 3px!important;border-radius:9px!important;
+ background:linear-gradient(180deg,#fff5d8,#f3d28a)!important;
+ color:#193b8b!important;font-weight:1000!important;
+}
+/* The home Fox is a real pose sprite from images/fox.b64.json. */
+body.home-screen .home-buddy #foxNewHome{
+ left:-2%!important;bottom:0!important;width:61%!important;height:76%!important;
+ max-width:340px!important;max-height:none!important;
+ display:flex!important;align-items:flex-end!important;justify-content:center!important;
+ background:none!important;border-radius:0!important;
+}
+body.home-screen .home-buddy #foxNewHome:after{display:none!important}
+body.home-screen .home-buddy #foxNewHome .foxwrap{
+ width:100%!important;height:100%!important;display:flex!important;
+ align-items:flex-end!important;justify-content:center!important;
+}
+body.home-screen .home-buddy #foxNewHome img.foximg{
+ width:100%!important;height:100%!important;max-width:100%!important;
+ object-fit:contain!important;object-position:center bottom!important;
+ animation:foxnew-bob 2.6s ease-in-out infinite!important;
+ filter:drop-shadow(0 9px 6px #173b4f55)!important;
+}
+body.home-screen .home-buddy #foxNewHome .foxrig{display:none!important}
+body.home-screen .home-buddy .bubble{
+ top:5%!important;left:38%!important;right:auto!important;bottom:auto!important;
+ width:43%!important;max-width:270px!important;min-height:112px!important;
+ padding:12px 10px!important;border:4px solid #4b91e2!important;
+ border-radius:32px!important;background:linear-gradient(#fffef8,#ffe8bd)!important;
+ color:#132f70!important;font-size:clamp(16px,4.3vw,23px)!important;
+ line-height:1.4!important;font-weight:1000!important;text-align:center!important;
+ box-shadow:0 5px 0 #245c9d,0 9px 14px #183d5b55!important;
+}
+/* Keep the five approved navigation illustrations; their Arabic labels are baked into the artwork. */
+body.home-screen .bottomnav.sprite{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ min-height:102px!important;padding:0 2px calc(3px + env(safe-area-inset-bottom))!important;
+ gap:0!important;align-items:flex-end!important;
+}
+body.home-screen .bottomnav.sprite button{
+ flex:1 1 0!important;min-width:0!important;height:92px!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+ background-color:transparent!important;background-repeat:no-repeat!important;
+ background-position:center bottom!important;background-size:100% 100%!important;
+ box-shadow:none!important;text-shadow:none!important;
+}
+body.home-screen .bottomnav.sprite button:before,
+body.home-screen .bottomnav.sprite button:after{content:none!important;display:none!important}
+body.home-screen .bottomnav.sprite #navBook{background-image:var(--home-nav-book)!important}
+body.home-screen .bottomnav.sprite #navTrain{background-image:var(--home-nav-train)!important}
+body.home-screen .bottomnav.sprite #navHome{background-image:var(--home-nav-home)!important;height:98px!important}
+body.home-screen .bottomnav.sprite #navShop{background-image:var(--home-nav-shop)!important}
+body.home-screen .bottomnav.sprite #navProfile{background-image:var(--home-nav-profile)!important}
+body.home-screen .bottomnav.sprite button .sr{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important}
+@media(max-width:390px){
+ body.home-screen .home-adventure-board{height:clamp(600px,73svh,710px)!important;min-height:600px!important}
+ body.home-screen .home-buddy #foxNewHome{width:60%!important;height:73%!important;left:-2%!important}
+ body.home-screen .home-buddy .bubble{left:37%!important;width:44%!important;top:5%!important;min-height:104px!important;font-size:16px!important}
+ body.home-screen .home-stage{top:39%!important;width:44%!important}
+ body.home-screen .bottomnav.sprite{min-height:88px!important}
+ body.home-screen .bottomnav.sprite button{height:78px!important}
+ body.home-screen .bottomnav.sprite #navHome{height:84px!important}
+}
