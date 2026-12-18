@@ -617,6 +617,12 @@ function showHome(){
  const stageEmo=current>=0?STAGES[current].emo:"🏆";
  app.innerHTML=`
   <div class="home-dashboard">
+   <div class="home-brand" aria-label="مغامرة الكلمات">
+    <span class="home-brand-star home-brand-star-start" aria-hidden="true">★</span>
+    <span class="home-brand-crown" aria-hidden="true">♛</span>
+    <span class="home-brand-title">مغامرة الكلمات</span>
+    <span class="home-brand-star home-brand-star-end" aria-hidden="true">★</span>
+   </div>
    <div class="home-stats" aria-label="إحصائيات اللاعب">
     <div class="heart-stat-wrap">
      <button type="button" class="stat-chip stat-hearts home-heart-stat ${save.hearts.count===0?"empty":""}" id="homeHeartAction" aria-label="القلوب ${save.hearts.count} من ${CONFIG.MAX_HEARTS}">
