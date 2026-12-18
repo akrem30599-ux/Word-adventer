@@ -604,7 +604,7 @@ function showHome(){
  document.body.classList.add("home-screen");
  window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
  foxArmIdle();
- if(!foxEntered){foxEntered=true;setTimeout(()=>foxReact("cheer","cheer",1800),350);}
+ if(!foxEntered){foxEntered=true;setTimeout(()=>foxReact("wave","wave",1800),350);}
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  ensureHearts();
  const total=Object.values(save.stars).reduce((a,b)=>a+b,0);
@@ -638,7 +638,7 @@ function showHome(){
    <section class="home-world-scene">
     <div class="world-sparkle sparkle-a" aria-hidden="true">✦</div><div class="world-sparkle sparkle-b" aria-hidden="true">✦</div>
     <div class="home-castle" aria-hidden="true">🏰</div>
-    <div class="buddy home-buddy"><div id="foxNewHome" class="foxnew-home" role="button" tabindex="0" aria-label="فوكس، اضغط للتحية" title="اضغط على فوكس">${foxHTML("cheer")}</div><div class="bubble" id="foxHomeBubble">${msg.replace("🦊","")}</div></div>
+    <div class="buddy home-buddy"><div id="foxNewHome" class="foxnew-home" role="button" tabindex="0" aria-label="فوكس، اضغط للتحية" title="اضغط على فوكس">${foxHTML("wave")}</div><div class="bubble" id="foxHomeBubble">${msg.replace("🦊","")}</div></div>
    </section>
    <section class="home-stage wood">
     <div class="ws-head"><span class="ws-globe" aria-hidden="true">🌍</span><h2>${esc(WORLDS.find(w=>current>=w.from&&current<=w.to)?.name||"العالم الأول")}</h2><span class="ws-num" aria-label="المرحلة"><b>${current>=0?current+1:"🏆"}</b></span></div>
