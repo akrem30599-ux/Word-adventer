@@ -607,7 +607,7 @@ function showHome(){
  const completed=Object.keys(save.stars).length;
  const msg=current===-1
   ?"أحسنت! أكملت مغامرتك 🏆 أنا فخور بك!"
-  :`أهلاً أيها المغامر! أنا فوكس 🦊 سأرافقك في رحلتك لتعلم الإنجليزية.`;
+  :`مرحبًا أيها المغامر! أنا فوكس، هيا نتعلم الإنجليزية معًا!`;
  const stageName=current>=0?STAGES[current].name:"كل المراحل مكتملة";
  const stageEmo=current>=0?STAGES[current].emo:"🏆";
  app.innerHTML=`
@@ -625,7 +625,7 @@ function showHome(){
     <span class="stat-chip stat-gems" aria-label="الجواهر ${save.gems||0}"><svg class="stat-icon" aria-hidden="true"><use href="#i-gem"/></svg><b>${save.gems||0}</b></span>
     <span class="stat-chip stat-xp" aria-label="نقاط الخبرة ${levelInfo().xp}"><svg class="stat-icon" aria-hidden="true"><use href="#i-xp"/></svg><b>${levelInfo().xp}<small>XP</small></b></span>
    </div>
-   <div class="buddy home-buddy"><div id="foxNewHome" class="foxnew-home" role="button" tabindex="0" aria-label="فوكس، اضغط للتحية" title="اضغط على فوكس">${foxHTML("cheer")}</div><div class="bubble" id="foxHomeBubble">${msg.replace("🦊","")}</div></div>
+   <div class="buddy home-buddy" style="background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 55%,rgba(255,255,255,0)),url(${LANDSCAPE_IMG[0]||""})"><div id="foxNewHome" class="foxnew-home" role="button" tabindex="0" aria-label="فوكس، اضغط للتحية" title="اضغط على فوكس">${foxHTML("cheer")}</div><div class="bubble" id="foxHomeBubble">${msg.replace("🦊","")}</div></div>
    ${(()=>{const due=srsDueWords().length;return due?`<section class="home-progress"><div class="home-progress-head"><b>🧠 مراجعة اليوم</b><span>${due} كلمة مستحقة</span></div><button class="btn continue-btn" id="srsHome">راجع الآن قبل أن تنسى ←</button></section>`:"";})()}
    <section class="home-progress">
     <div class="home-progress-head"><b>رحلتك الحالية · ⭐ ${total}</b><span>${completed} من ${STAGES.length} مرحلة</span></div>

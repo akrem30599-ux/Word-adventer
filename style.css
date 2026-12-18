@@ -2014,3 +2014,32 @@ body.home-screen .home-dashboard .buddy .bubble::after{content:"";position:absol
 .degree-stats b{display:block;font-size:17px;line-height:1.2;color:#1e3049;direction:ltr;unicode-bidi:isolate}
 .degree-stats small{display:block;font-size:12px;color:#52647a;margin-top:1px}
 .degree-card .degree-next{margin:0!important;background:#fff;border-radius:12px;padding:9px 11px;font-size:14px;line-height:1.55;color:#2f3f58}
+
+/* HOME_MOCKUP_V133: match Akrem home mockup */
+body.home-screen{background:linear-gradient(180deg,#8fd8ff 0,#cdefff 34%,#eafbe7 62%,#b9e7a8 100%)!important}
+body.home-screen .wrap{max-width:560px;margin:0 auto}
+body.home-screen .wrap h1{position:relative;width:fit-content;max-width:92%;margin:10px auto 12px;padding:10px 58px;border-radius:999px;background:linear-gradient(180deg,#2b5aa6,#173a75);color:#fff;font-size:clamp(26px,7vw,38px);font-weight:1000;box-shadow:0 5px 0 #102a57,0 10px 22px rgba(23,58,117,.28);border:3px solid #7db8ff;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+body.home-screen .wrap h1::before{content:"⭐";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:28px}
+body.home-screen .wrap h1::after{content:"⭐";position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:28px}
+body.home-screen #app{background:rgba(255,255,255,.92)!important;border:3px solid #b9dcff;border-radius:30px;box-shadow:0 10px 28px rgba(35,90,140,.18)}
+body.home-screen .home-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}
+body.home-screen .home-stats .stat-chip{border-radius:18px!important;border-width:2px!important;min-height:52px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:clamp(15px,4vw,20px)!important;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+body.home-screen .stat-xp{background:linear-gradient(180deg,#fff3b0,#ffe27a)!important;border-color:#f2c94c!important;color:#173a75!important}
+body.home-screen .stat-gems{background:linear-gradient(180deg,#dff3ff,#bfe6ff)!important;border-color:#7db8ff!important;color:#173a75!important}
+body.home-screen .home-streak-stat{background:linear-gradient(180deg,#fff0d6,#ffd9a8)!important;border-color:#ffb35c!important;color:#173a75!important}
+body.home-screen .home-heart-stat{background:linear-gradient(180deg,#ffe0ea,#ffc2d4)!important;border-color:#ff8fab!important;color:#173a75!important;width:100%}
+body.home-screen .home-dashboard .buddy{align-items:flex-end!important;gap:8px!important;padding:14px 6px 8px!important;border-radius:24px;background-size:cover;background-position:center bottom;background-repeat:no-repeat;min-height:230px}
+body.home-screen .foxnew-home{width:150px!important;height:190px!important;flex:none}
+body.home-screen .foxnew-home img{height:186px!important;width:auto!important;max-width:150px;object-fit:contain}
+body.home-screen .home-dashboard .buddy .bubble{font-size:clamp(19px,5vw,25px)!important;font-weight:900;color:#173a75!important;line-height:1.55!important;border:3px solid #7db8ff!important;border-radius:26px!important;padding:16px!important;background:rgba(255,255,255,.96)!important;box-shadow:0 5px 16px rgba(35,90,140,.14)}
+body.home-screen .home-progress{background:#fff;border:2px solid #d9e5f4;border-radius:20px;padding:12px 14px;box-shadow:0 4px 14px rgba(35,90,140,.10)}
+body.home-screen .home-progress .bar{height:16px;border-radius:999px;background:#dbeafe;overflow:hidden}
+body.home-screen .home-progress .bar i{background:linear-gradient(90deg,#38bdf8,#2563eb)!important;border-radius:999px}
+body.home-screen .home-stage{border:3px solid #b9dcff!important;border-radius:26px!important;box-shadow:0 6px 18px rgba(35,90,140,.14)!important;padding:16px!important}
+body.home-screen .home-stage-head h2{font-size:clamp(24px,6vw,32px)!important;color:#173a75!important}
+body.home-screen .home-stage .badge{background:#d9f7df;color:#16794c;border-radius:999px;padding:6px 16px;font-weight:1000}
+body.home-screen .stage-num{font-size:clamp(46px,12vw,64px)!important;color:#173a75;font-weight:1000;line-height:1}
+body.home-screen .home-stage-info b{font-size:clamp(22px,5.5vw,28px);color:#173a75}
+body.home-screen .continue-btn{background:linear-gradient(180deg,#4ade80,#16a34a)!important;box-shadow:0 5px 0 #15803d!important;font-size:clamp(20px,5vw,26px)!important;min-height:62px!important;border-radius:20px!important}
+body.home-screen .home-map-link{background:#eef6ff;border:2px solid #c7ddf5;border-radius:16px;padding:10px;font-weight:900;color:#173a75}
+@media (max-width:430px){body.home-screen .foxnew-home{width:122px!important;height:160px!important}body.home-screen .foxnew-home img{height:156px!important}body.home-screen .home-dashboard .buddy{min-height:196px}}
