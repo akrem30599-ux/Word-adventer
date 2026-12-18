@@ -650,9 +650,9 @@ function showHome(){
       <div class="ws-status">${current>=0?"✔ متاح":"🏆 مكتمل"}</div>
      </div>
     </div>
-    <button class="btn continue-btn" id="continueStage"><span class="play" aria-hidden="true">▶</span> ${current>=0?"ابدأ المغامرة":"راجع كلماتك"}</button>
     <button class="home-map-link" id="openFullMap"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 8 8-4 10 4 8-4v20l-8 4-10-4-8 4Z" fill="#bde8ff" stroke="#438fbd" stroke-width="1.8" stroke-linejoin="round"/><path d="m11 4 0 20m10-16v20" stroke="#438fbd" stroke-width="1.6"/><path d="m7 17 5-5 4 3 5-6 5 4" fill="none" stroke="#27a982" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 7c-2 0-3.5 1.5-3.5 3.3 0 2.3 3.5 5.7 3.5 5.7s3.5-3.4 3.5-5.7C25.5 8.5 24 7 22 7Z" fill="#ff7b55" stroke="#fff" stroke-width="1"/></svg>استكشاف خريطة المراحل</button>
    </section>
+   <button class="btn continue-btn home-main-cta" id="continueStage"><span class="play" aria-hidden="true">▶</span> ${current>=0?"ابدأ المغامرة":"راجع كلماتك"}</button>
    </section>
    ${(()=>{const due=srsDueWords().length;return due?`<section class="home-progress home-review"><div class="home-progress-head"><b>🧠 مراجعة اليوم</b><span>${due} كلمة مستحقة</span></div><button class="btn continue-btn" id="srsHome">راجع الآن قبل أن تنسى ←</button></section>`:"";})()}
    <section class="home-progress journey-progress">
@@ -2419,7 +2419,7 @@ window.FoxAnim={
    var box=document.getElementById("foxNewHome");
    if(!box||box.dataset.foxnewReady)return;
    box.dataset.foxnewReady="1";
-   box.dataset.fixedFox="1";box.innerHTML='<img class="foxnew-img fox-hero" src="'+"images/fox-adventurer.webp"+'" alt="فوكس" draggable="false">';
+   box.dataset.fixedFox="1";box.innerHTML='<img class="foxnew-img fox-hero" src="'+((window.HOME137&&window.HOME137["fox-hero"])||IMG.wave||IMG.idle)+'" alt="فوكس" draggable="false">';
    clearTimeout(timer);
    timer=setTimeout(function(){setPose(box,"idle");},2000);
    if(!box.dataset.foxCycle){box.dataset.foxCycle="1";var flip=false;
