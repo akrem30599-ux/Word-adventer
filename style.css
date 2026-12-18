@@ -2341,3 +2341,27 @@ body.home-screen .home-stats button:focus-visible{outline:3px solid #fff36a;outl
  body.home-screen .home-stage .continue-btn:active{transform:translateY(3px);filter:brightness(.96)}
 }
 @keyframes homeSparkle{from{opacity:.45;transform:scale(.8) rotate(-10deg)}to{opacity:1;transform:scale(1.18) rotate(12deg)}}
+
+
+/* HOME ADVENTURE POLISH v4 — visible resource icons and per-stage art */
+body.home-screen #app .home-stats .stat-icon{display:inline-block!important;width:clamp(20px,5.5vw,28px)!important;height:clamp(20px,5.5vw,28px)!important;flex:0 0 auto!important;filter:drop-shadow(0 2px 1px #16365c66)}
+body.home-screen #app .home-stats .stat-chip:before{content:none!important;display:none!important}
+body.home-screen #app .home-stats .stat-chip{position:relative!important;gap:5px!important;padding:5px 6px!important;height:auto!important;min-height:45px!important;border-radius:16px!important;overflow:hidden!important}
+body.home-screen #app .home-stats .stat-chip b,
+body.home-screen #app .home-stats .heart-main{margin:0!important;font-size:clamp(14px,3.8vw,19px)!important;line-height:1.1!important;color:#fff!important;-webkit-text-stroke:0!important;text-shadow:0 2px 2px #17365c!important}
+body.home-screen #app .home-stats .stat-xp b{color:#fff!important;text-shadow:0 2px 2px #17365c!important}
+body.home-screen #app .home-stats .stat-chip small{font-size:10px!important}
+body.home-screen .heart-stat-wrap{display:flex;flex-direction:column;gap:2px;min-width:0}
+body.home-screen .home-heart-timer{font-size:9px!important;line-height:1.1;white-space:nowrap}
+body.home-screen .home-stage .ws-thumb.stage-art{display:flex;min-height:122px;align-items:center;justify-content:center;flex-direction:column;gap:3px;background:linear-gradient(155deg,#c4edff,#83d2fa 52%,#a8df79 53%,#4ba65a);border:2px solid #fff;box-shadow:inset 0 -5px 0 #4b9a4b}
+body.home-screen .home-stage .ws-stage-art{font-size:clamp(52px,14vw,78px);line-height:1.1;filter:drop-shadow(0 6px 2px #1c486855);transform:translateY(4px)}
+body.home-screen .home-stage .ws-chip{margin:0!important;position:relative;z-index:1;background:#fff4d9eF;border:2px solid #fff;color:#19366a;padding:3px 12px;font-size:13px}
+body.home-screen .home-stage .ws-thumb:before{content:none!important}
+body.home-screen .bottomnav.sprite{min-height:0!important}
+body.home-screen .bottomnav.sprite button{min-height:0!important;touch-action:manipulation}
+@media(max-width:390px){
+ body.home-screen #app .home-stats{gap:5px!important}
+ body.home-screen #app .home-stats .stat-chip{min-height:42px!important;padding:4px 3px!important}
+ body.home-screen .home-stage .ws-thumb.stage-art{min-height:105px}
+}
+@media(prefers-reduced-motion:reduce){body.home-screen .home-stage .ws-stage-art{transform:none}}
