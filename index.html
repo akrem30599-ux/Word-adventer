@@ -9,12 +9,12 @@
 <meta name="theme-color" content="#f7f9ff">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="description" content="لعبة تعليمية بسيطة لتعلّم كلمات إنجليزية: استمع واختر، ابنِ الكلمة، وطابق البطاقات.">
-<link rel="stylesheet" href="style.css?v=134">
-<script src="data.js?v=134"></script>
+<link rel="stylesheet" href="style.css?v=135">
+<script src="data.js?v=135"></script>
 <script>
-/* REFACTOR_V134 loader: external image bundles (WebP base64) then game */
+/* REFACTOR_V135 loader: external image bundles (WebP base64) then game */
 (function(){
- var bundles=["images/words.b64.json?v=134","images/fox.b64.json?v=134","images/scarves.b64.json?v=134","images/map.b64.json?v=134"];
+ var bundles=["images/words.b64.json?v=135","images/fox.b64.json?v=135","images/scarves.b64.json?v=135","images/map.b64.json?v=135"];
  function fill(target,flat){
    Object.keys(flat).forEach(function(key){
      var parts=key.split("-").slice(1),node=target;
@@ -28,7 +28,7 @@
  Promise.allSettled(bundles.map(getJSON))
  .then(function(results){
    results.forEach(function(r){ if(r.status==="fulfilled"){ Object.keys(r.value).forEach(function(name){ if(targets[name])fill(targets[name],r.value[name]); }); }});
-   window.FOX_NEW_IMG=FOX_NEW_IMG; var loadGame=function(){var sc=document.createElement("script"); sc.src="game.js?v=134"; document.body.appendChild(sc);}; if(document.body)loadGame(); else document.addEventListener("DOMContentLoaded",loadGame);
+   window.FOX_NEW_IMG=FOX_NEW_IMG; var loadGame=function(){var sc=document.createElement("script"); sc.src="game.js?v=135"; document.body.appendChild(sc);}; if(document.body)loadGame(); else document.addEventListener("DOMContentLoaded",loadGame);
  });
 })();
 </script>
