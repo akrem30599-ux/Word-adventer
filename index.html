@@ -3840,6 +3840,54 @@ function pronQ(){
  };
 }
 
+
+/* EDU_CREATIVE_V124: TPR, odd-one-out, story cloze, shadowing */
+let eduKind="",eduQueue=[],eduIdx=0,eduRight=0;
+const EDU_TITLES={tpr:"🏃 اسمع ونفّذ",odd:"🧩 الكلمة المختلفة",cloze:"📖 أكمل القصة",shadow:"🗣️ صدى فوكس"};
+function startEduGame(kind){stopPronunciationRecognition();screenGen++;inReview=true;inStage=false;eduKind=kind;
+ const due=srsDueWords();const rest=shuffle(completedWords()).filter(w=>!due.includes(w));
+ eduQueue=[...due,...rest].slice(0,5);eduIdx=0;eduRight=0;eduQ();}
+function eduEnd(){confetti();completeActivity(10,'edu-'+eduKind);
+ app.innerHTML=buddyHTML(`أنهيت ${EDU_TITLES[eduKind]} 🎉 أجبت ${eduRight} من ${eduQueue.length} · +10 XP. كل كلمة دخلت جدول مراجعتك المتباعدة 🧠🦊`,"celebrate")+
+ `<button class="btn" id="again">العب مجددًا</button><button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
+ document.getElementById("home").onclick=showHome;
+ document.getElementById("again").onclick=()=>startEduGame(eduKind);}
+function eduAnswer(w,ok,fb){recordWord(w.en,ok);if(ok)eduRight++;
+ fb.className="feedback "+(ok?"good":"bad");
+ fb.textContent=ok?`أحسنت! ${w.en} = ${w.ar} 🎉`:`تذكّر: ${w.en} تعني ${w.ar} ${w.emo} — ستعود في مراجعتك`;
+ speak(w.en);eduIdx++;later(eduQ,1400);}
+function eduQ(){if(eduIdx>=eduQueue.length){eduEnd();return;}
+ const w=eduQueue[eduIdx];
+ const stageIdx=STAGES.findIndex(st=>st.words.some(x=>x.en===w.en));
+ const pool=STAGES.flatMap(x=>x.words).filter(x=>x.en!==w.en);
+ let prompt="",opts=[],speakText="";
+ if(eduKind==="tpr"){const cmds=[`Touch the ${w.en}!`,`Point to the ${w.en}!`,`Find the ${w.en}!`];
+  speakText=cmds[eduIdx%3];prompt=`🏃 نفّذ الأمر: <b>${esc(speakText)}</b>`;
+  opts=shuffle([w,...shuffle(pool).slice(0,3)]);}
+ else if(eduKind==="odd"){const same=shuffle(STAGES[stageIdx].words.filter(x=>x.en!==w.en)).slice(0,3);
+  prompt=`🧩 ثلاث كلمات من «${esc(STAGES[stageIdx].name)}» وواحدة مختلفة. اضغط المختلفة!`;
+  opts=shuffle([w,...same]);}
+ else if(eduKind==="cloze"){const fr=sentenceFramesForWord(w,stageIdx)[eduIdx%3];
+  const sent=fr.en.map(t=>t.toLowerCase()===w.en.toLowerCase()?"_____":t).join(" ");
+  prompt=`📖 أكمل الجملة: <b dir="ltr">${esc(sent)}</b><br><small>${esc(fr.ar)}</small>`;
+  opts=shuffle([w,...shuffle(pool).slice(0,3)]);}
+ else{speakText=w.en;prompt=`🗣️ اسمع فوكس وكرّر بصوتك: <b>${esc(w.en)}</b> = ${esc(w.ar)}`;
+  opts=shuffle([w,...shuffle(pool).slice(0,3)]);}
+ app.innerHTML=`<div class="topbar"><span>${EDU_TITLES[eduKind]}</span><span>${eduIdx+1} من ${eduQueue.length}</span></div>`+
+  buddyHTML(eduKind==="shadow"?"ردّد خلفي بصوت عالٍ، ثم اختر ما سمعته 🦊":"فكّر واسترجع من ذاكرتك 🦊","think")+
+  `<div class="roundtag">${prompt}</div>`+
+  (speakText?`<button class="speaker" id="spk">🔊</button>`:"")+
+  `<div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}">${eduKind==="cloze"?esc(o.en):wordPic(o)+esc(o.ar)}</button>`).join("")}</div>
+   <div class="feedback" id="fb"></div>
+   <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
+ document.getElementById("home").onclick=showHome;
+ const spk=document.getElementById("spk");
+ if(spk){spk.onclick=()=>speak(speakText);later(()=>speak(speakText),300);}
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+  app.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+  const ok=b.dataset.en===w.en;b.classList.add(ok?"good":"bad");
+  eduAnswer(w,ok,document.getElementById("fb"));});}
+
 function showTraining(){
  setActiveNav("navTrain");
  document.body.classList.remove("home-screen");
@@ -3849,6 +3897,10 @@ function showTraining(){
  buddyHTML(anyDone?"اختر تدريبك اليوم 🦊 كل تدريب يقوّي كلماتك الضعيفة أولًا 🧠":"أنهِ أول مرحلة على الخريطة لتفتح التدريبات 🦊","cheer")+
  `<div class="challenges">
   <button class="chal" id="tSRS" ${anyDone?"":"disabled"}>🧠 مراجعة متباعدة<small>${srsDueWords().length} كلمة مستحقة اليوم</small></button>
+  <button class="chal" id="tTPR" ${anyDone?"":"disabled"}>🏃 اسمع ونفّذ<small>أوامر حركية TPR</small></button>
+  <button class="chal" id="tOdd" ${anyDone?"":"disabled"}>🧩 الكلمة المختلفة<small>تجميع دلالي</small></button>
+  <button class="chal" id="tCloze" ${anyDone?"":"disabled"}>📖 أكمل القصة<small>كلمة في سياق جملة</small></button>
+  <button class="chal" id="tShadow" ${anyDone?"":"disabled"}>🗣️ صدى فوكس<small>اسمع وكرّر بصوتك</small></button>
   <button class="chal" id="tMixed" ${anyDone?"":"disabled"}>🏆 اختبار مختلط<small>10 أسئلة ذكية</small></button>
   <button class="chal" id="tReview" ${anyDone?"":"disabled"}>🃏 مراجعة كلماتي<small>مطابقة البطاقات</small></button>
   <button class="chal" id="tWrite" ${anyDone?"":"disabled"}>✍️ اسمع واكتب<small>اكتب الكلمة بنفسك</small></button>
@@ -3861,7 +3913,7 @@ function showTraining(){
  <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
  document.getElementById("home").onclick=showHome;
  const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn;};
- bind("tSRS",startSRSReview);bind("tMixed",startMixed);bind("tReview",startReviewMatch);bind("tWrite",startListenWrite);
+ bind("tSRS",startSRSReview);bind("tTPR",()=>startEduGame("tpr"));bind("tOdd",()=>startEduGame("odd"));bind("tCloze",()=>startEduGame("cloze"));bind("tShadow",()=>startEduGame("shadow"));bind("tMixed",startMixed);bind("tReview",startReviewMatch);bind("tWrite",startListenWrite);
  bind("tSentence",startSentence);bind("tSpeed",startSpeed);bind("tDaily",startDaily);bind("tPron",startPronounce);bind("tStories",showStories);
 }
 
