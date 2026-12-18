@@ -1,5 +1,5 @@
-/* HEARTS_PER_LESSON_V128 */
-const CACHE = "word-adventure-v128";
+/* HEARTS_SCREEN_V129 */
+const CACHE = "word-adventure-v129";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", e => {
   e.waitUntil((async () => {

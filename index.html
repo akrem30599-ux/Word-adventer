@@ -1339,6 +1339,7 @@ body.fox-paused #app .foxrig *,body.fox-paused #app .foxrig{animation-play-state
 .degree-write{width:100%;font-size:22px;padding:14px;border:2px solid #bcd;border-radius:16px;text-align:center;direction:ltr;box-sizing:border-box}
 
 /* HEARTS_PER_LESSON_V128 */
+/* HEARTS_SCREEN_V129 */
 .hearts-screen-card{background:linear-gradient(180deg,#fff5f7,#ffffff);border:2px solid #ffd3dc}
 .hearts-big{font-size:76px;line-height:1;filter:drop-shadow(0 10px 14px rgba(231,54,93,.28));animation:heartBeat 1.6s ease-in-out infinite}
 @keyframes heartBeat{0%,100%{transform:scale(1)}18%{transform:scale(1.08)}36%{transform:scale(1)}54%{transform:scale(1.05)}}
@@ -1354,6 +1355,30 @@ body.fox-paused #app .foxrig *,body.fox-paused #app .foxrig{animation-play-state
 .heart-option .grow{flex:1}.heart-option small{display:block;color:#7a8699;font-weight:700}
 .heart-option button{border:0;border-radius:12px;padding:9px 12px;background:#22b573;color:#fff;font-weight:900;cursor:pointer}
 .heart-option button:disabled{background:#cbd5e1;cursor:default}
+
+/* HEARTS_SCREEN_V129: explanation screen like reference, own light Fox identity */
+.hearts-screen-card{max-height:92vh;overflow:auto;text-align:center;padding:22px 18px}
+.hearts-hero{position:relative;width:170px;height:160px;margin:2px auto 0}
+.hearts-hero svg{width:100%;height:100%;filter:drop-shadow(0 14px 18px rgba(231,54,93,.30));animation:heartBeat 1.6s ease-in-out infinite}
+.hearts-title{font-size:38px;margin:2px 0 4px;color:#263b59}
+.hearts-explain{color:#63738c;font-weight:700;line-height:1.9;margin:0 6px 12px}
+.hearts-fresh{background:linear-gradient(180deg,#fff5f7,#fff);border:2px solid #ffd3dc;border-radius:22px;padding:14px 12px;margin:10px 0}
+.hearts-fresh h3{margin:0 0 8px;color:#d81f4b;font-size:19px}
+.hearts-fresh .hearts-five{border:0;background:transparent;padding:2px}
+.hearts-options-card{background:#fff;border:2px solid #e6edf5;border-radius:22px;padding:12px;margin:10px 0;text-align:right}
+.hearts-options-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.hearts-options-head h3{margin:0;color:#263b59;font-size:20px;flex:1}
+.hearts-fox{position:relative;width:74px;height:74px;flex:0 0 74px}
+.hearts-fox .foxrig{display:block;position:absolute;inset:0;pointer-events:none}
+.hearts-fox .foxrig img,.hearts-fox .foxrig span{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.hearts-fox .foxrig img{object-fit:contain}
+.hearts-fox .fr-tail{transform-origin:44.5% 78.5%;animation:frTail 3.1s ease-in-out infinite}
+.hearts-fox .fr-base{transform-origin:50% 98%;animation:frBreath 3.6s ease-in-out infinite}
+.hearts-fox .fr-head{animation:frHeadBob 3.6s ease-in-out infinite}
+.hearts-fox .fr-tilt{transform-origin:56.6% 43.8%;animation:frTilt 6.4s ease-in-out infinite}
+.hearts-fox .fr-blink{opacity:0;animation:frBlink 4.8s step-end infinite}
+.hearts-close-x{position:absolute;top:10px;inset-inline-end:12px;width:40px;height:40px;border:0;border-radius:50%;background:#f1f5f9;color:#43506b;font-size:20px;font-weight:900;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.hearts-hero svg,.hearts-fox .fr-tail,.hearts-fox .fr-tilt,.hearts-fox .fr-blink{animation:none}}
 
 </style>
 <!-- FOX_INTEGRATION_V119: Lottie retired, new Fox uses CSS animation -->
@@ -2973,19 +2998,19 @@ function showHeartsScreen(nextStage=null){
  const reviewDone=save.heartTrainingRewardDate===todayStr();
  const claimKind=freeHeartClaimable();
  const m=missionsToday();
- d.innerHTML=`<div class="overlay-card hearts-screen-card" role="dialog" aria-label="نظام القلوب">
-  <div class="hearts-big">❤️</div>
-  <h2>قلوبك ${save.hearts.count} من ${CONFIG.MAX_HEARTS}</h2>
-  ${heartsFiveHTML()}
-  <div>
+ d.innerHTML=`<div class="overlay-card hearts-screen-card" role="dialog" aria-label="نظام القلوب" style="position:relative">
+  <button class="hearts-close-x" id="hCloseX" aria-label="إغلاق">✕</button>
+  <div class="hearts-hero" aria-hidden="true"><svg viewBox="0 0 200 190"><defs><linearGradient id="hg129" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fab"/><stop offset=".55" stop-color="#ff4d7d"/><stop offset="1" stop-color="#e91e4f"/></linearGradient></defs><path d="M100 172 C40 128 14 96 14 58 C14 28 36 10 61 10 C79 10 94 20 100 34 C106 20 121 10 139 10 C164 10 186 28 186 58 C186 96 160 128 100 172Z" fill="url(#hg129)"/><path d="M100 128 C72 106 58 90 58 72 C58 56 69 47 82 47 C91 47 98 52 100 58 C102 52 109 47 118 47 C131 47 142 56 142 72 C142 90 128 106 100 128Z" fill="#ffc2d1" opacity=".9"/></svg></div>
+  <h2 class="hearts-title">قلوب</h2>
+  <p class="hearts-explain">تستخدم قلبًا واحدًا لكل درس جديد تتعلّمه،<br>ويُسترجع قلب كل نصف ساعة.<br>الخطأ لا ينقص قلبًا، والمراجعة والتدريب مجانًا دائمًا.</p>
+  <div class="hearts-fresh">
+   <h3>قلوبك الآن ${save.hearts.count} من ${CONFIG.MAX_HEARTS} ❤️</h3>
+   ${heartsFiveHTML()}
    <div class="hearts-charge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${heartChargePct()}"><div class="hearts-charge-fill" id="heartChargeFill" style="width:${heartChargePct()}%"></div></div>
-   ${save.hearts.count<CONFIG.MAX_HEARTS?`<p>⚡ يُشحن قلب كل ${CONFIG.HEART_REGEN_MIN} دقيقة · التالي بعد <span class="hearts-countdown" id="heartScreenCountdown">${homeHeartCountdownText()}</span></p>`:`<p>⚡ الشحن ممتلئ، هيا نتعلم! 🎉</p>`}
+   ${save.hearts.count<CONFIG.MAX_HEARTS?`<p>⚡ جارٍ الشحن · القلب التالي بعد <span class="hearts-countdown" id="heartScreenCountdown">${homeHeartCountdownText()}</span></p>`:`<p>⚡ الشحن ممتلئ، هيا نتعلم! 🎉</p>`}
   </div>
-  <div class="hearts-rules">
-   <div>❤️ درس جديد واحد = قلب واحد</div>
-   <div>🔁 إعادة درس والمراجعة والتدريب والاختبارات مجانًا</div>
-   <div>🦊 الخطأ لا ينقص قلبًا، بل يعلّمك</div>
-  </div>
+  <div class="hearts-options-card">
+   <div class="hearts-options-head"><h3>اكسب قلوبًا أكثر</h3><span class="hearts-fox">${foxRigHTML()}</span></div>
   <div class="hearts-options">
    <div class="heart-option"><span>💎</span><span class="grow">اشحن قلبًا<small>أو املأ كل القلوب بـ ${refillCost} جوهرة</small></span>
     <button id="hBuy" ${missing>0&&(save.gems||0)>=CONFIG.HEART_PRICE?"":"disabled"}>+1 ❤️ · ${CONFIG.HEART_PRICE}💎</button>
@@ -2994,6 +3019,7 @@ function showHeartsScreen(nextStage=null){
     <button id="hReviewFree" ${reviewDone?"disabled":""}>راجع مجانًا</button></div>
    <div class="heart-option"><span>🎯</span><span class="grow">قلب مجاني من المهام أو السلسلة<small>مهام اليوم: إجابات ${Math.min(m.answers,10)}/10 · صعبة ${Math.min(m.hard,3)}/3 · أنشطة ${Math.min(m.activities,2)}/2 · سلسلتك ${save.learnStreak&&save.learnStreak.count||0} 🔥</small></span>
     <button id="hClaimFree" ${claimKind&&missing>0?"":"disabled"}>${claimKind?"استلم +1 ❤️":"غير جاهز"}</button></div>
+  </div>
   </div>
   ${canStart?`<button class="btn" id="hStartLesson">ابدأ الدرس بقلب واحد ❤️</button>`:""}
   <button class="btn ghost" id="hClose">إغلاق</button>
@@ -3004,6 +3030,7 @@ function showHeartsScreen(nextStage=null){
  const tick=setInterval(()=>{ensureHearts();if(fill&&fill.isConnected){fill.style.width=heartChargePct()+"%";if(cd)cd.textContent=homeHeartCountdownText();}else clearInterval(tick);},1000);
  const close=()=>{clearInterval(tick);d.remove();};
  document.getElementById("hClose").onclick=close;
+ const hx=document.getElementById("hCloseX");if(hx)hx.onclick=close;
  d.addEventListener("click",e=>{if(e.target===d)close();});
  const st=document.getElementById("hStartLesson");
  if(st)st.onclick=()=>{close();startStage(nextStage);};
