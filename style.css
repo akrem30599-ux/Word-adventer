@@ -3098,3 +3098,7 @@ body.home-screen .bottomnav.sprite button .sr{position:absolute!important;width:
 @media(prefers-reduced-motion:reduce){
  body.home-screen .foxnew-jump,body.home-screen .foxnew-talk{animation:none!important}
 }
+
+/* Align the four resource capsules in the same left-to-right order as the reference. */
+body.home-screen .home-stats{direction:ltr!important}
+body.home-screen .home-stats .stat-chip{direction:rtl!important}
