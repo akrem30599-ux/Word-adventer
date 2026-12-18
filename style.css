@@ -2268,3 +2268,22 @@ body.home-screen .bottomnav button{color:#fff;text-shadow:0 2px 2px #57300f;font
 body.home-screen .bottomnav button.active{background:linear-gradient(#b4ff45,#54c900);border:2px solid #fff;color:#183d00;text-shadow:0 1px #fff;box-shadow:0 3px 0 #327c00}
 @media(max-width:390px){body.home-screen #app{padding-inline:8px}body.home-screen .home-stats{gap:5px}body.home-screen .home-stats .stat-chip{min-height:44px}body.home-screen .home-buddy .bubble{max-width:51%;padding:9px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){body.home-screen .home-castle,body.home-screen .world-sparkle{animation:none!important}}
+
+/* HOME WORLD ART ASSET v2 */
+body.home-screen .home-world-scene{
+ background:#70c8f4 url("images/home-world.svg") center center/cover no-repeat;
+}
+body.home-screen .home-world-scene:before,
+body.home-screen .home-world-scene:after{content:none}
+body.home-screen .home-castle{display:none}
+body.home-screen .home-world-scene{min-height:clamp(310px,88vw,460px)}
+body.home-screen .home-buddy .foxnew-home{filter:drop-shadow(0 8px 4px #173c4c66)}
+body.home-screen .home-buddy .bubble{position:relative;z-index:4}
+body.home-screen .home-stage .ws-thumb{position:relative;overflow:hidden}
+body.home-screen .home-stage .ws-thumb:before{content:"🏰";position:absolute;inset:5px 0 auto;text-align:center;font-size:62px;filter:drop-shadow(0 4px 2px #315c7855)}
+body.home-screen .home-stage .ws-chip{position:relative;z-index:1;margin-top:72px}
+@media(min-width:700px){
+ body.home-screen #app{max-width:760px}
+ body.home-screen .home-world-scene{min-height:470px}
+ body.home-screen .home-buddy .foxnew-home{width:245px;height:285px}
+}
