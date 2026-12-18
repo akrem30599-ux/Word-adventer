@@ -1,6 +1,6 @@
 /* REFACTOR_V136 · HEARTS_COMPLETE_V136 */
-const CACHE = "word-adventure-v148";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./style.css?v=148", "./data.js?v=137", "./game.js?v=141", "./images/words.b64.json?v=137", "./images/fox.b64.json?v=137", "./images/scarves.b64.json?v=137", "./images/map.b64.json?v=137", "./images/home137.b64.json?v=137", "./images/home-world.svg"];
+const CACHE = "word-adventure-v149";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./style.css?v=149", "./data.js?v=137", "./game.js?v=141", "./images/words.b64.json?v=137", "./images/fox.b64.json?v=137", "./images/scarves.b64.json?v=137", "./images/map.b64.json?v=137", "./images/home137.b64.json?v=137", "./images/home-world.svg"];
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
