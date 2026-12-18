@@ -1988,3 +1988,29 @@ body.map-screen #app .current-guide img{
  body.map-screen #app .current-guide{transition:none!important}
 }
 
+/* HOME_FIX_V132: restore Akrem home interface fix from uploaded v130 file */
+body.home-screen{overflow-y:auto!important}
+body.home-screen .wrap{min-height:0!important;display:block!important;padding-inline:10px!important;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
+body.home-screen .wrap h1{margin:calc(8px + env(safe-area-inset-top,0px)) 0 10px!important}
+body.home-screen #app{display:block!important;padding:12px!important}
+body.home-screen .home-dashboard{flex:none!important;justify-content:flex-start!important;gap:12px!important}
+/* heart chip: the inner span was inheriting the chip box style (double box) */
+body.home-screen .home-stats .heart-main{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important}
+/* fox: remove the square glow box, smaller hero, bubble with a tail */
+#app .foxnew-home{width:112px!important;height:128px!important;background:none!important;border-radius:0!important}
+#app .foxnew-home img{height:124px!important}
+body.home-screen .home-dashboard .buddy{align-items:center!important;gap:14px!important;padding:0 2px!important}
+body.home-screen .home-dashboard .buddy .bubble{position:relative;background:#fff!important;border:2px solid #d9e5f4!important;border-radius:20px!important;padding:12px 14px!important;font-size:clamp(15px,4vw,17px)!important;line-height:1.55!important;color:#1e3049}
+body.home-screen .home-dashboard .buddy .bubble::after{content:"";position:absolute;right:-9px;top:50%;width:14px;height:14px;background:#fff;border-top:2px solid #d9e5f4;border-right:2px solid #d9e5f4;transform:translateY(-50%) rotate(45deg)}
+/* degree card */
+.degree-card{margin:0!important;padding:14px!important;border-radius:20px!important}
+.degree-card h3{font-size:18px;line-height:1.35;color:#1e3049}
+.degree-card h3 small{font-weight:700;color:#5f6f86;font-size:.8em}
+.degree-card .degree-focus{margin:0 0 6px!important;font-size:14px;color:#3d4d66}
+.degree-bar{height:12px!important;margin:8px 0!important}
+.degree-bar i{background:linear-gradient(90deg,#34c28b,#22b573)!important}
+.degree-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.degree-stats div{background:rgba(255,255,255,.75);border:1px solid #efe0a8;border-radius:13px;padding:7px 2px;text-align:center}
+.degree-stats b{display:block;font-size:17px;line-height:1.2;color:#1e3049;direction:ltr;unicode-bidi:isolate}
+.degree-stats small{display:block;font-size:12px;color:#52647a;margin-top:1px}
+.degree-card .degree-next{margin:0!important;background:#fff;border-radius:12px;padding:9px 11px;font-size:14px;line-height:1.55;color:#2f3f58}

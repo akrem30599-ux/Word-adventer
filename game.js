@@ -627,11 +627,11 @@ function showHome(){
    </div>
    <div class="buddy home-buddy"><div id="foxNewHome" class="foxnew-home" role="button" tabindex="0" aria-label="فوكس، اضغط للتحية" title="اضغط على فوكس">${foxHTML("cheer")}</div><div class="bubble" id="foxHomeBubble">${msg.replace("🦊","")}</div></div>
    ${(()=>{const due=srsDueWords().length;return due?`<section class="home-progress"><div class="home-progress-head"><b>🧠 مراجعة اليوم</b><span>${due} كلمة مستحقة</span></div><button class="btn continue-btn" id="srsHome">راجع الآن قبل أن تنسى ←</button></section>`:"";})()}
-   ${degreeCardHTML()}
    <section class="home-progress">
     <div class="home-progress-head"><b>رحلتك الحالية · ⭐ ${total}</b><span>${completed} من ${STAGES.length} مرحلة</span></div>
     <div class="bar"><i style="width:${Math.round(completed/STAGES.length*100)}%"></i></div>
    </section>
+   ${degreeCardHTML()}
    <section class="home-stage">
     <div class="home-stage-head">
      <span class="badge">${current>=0?"متاح":"مكتمل"}</span>
@@ -983,9 +983,9 @@ function degreeCardHTML(){
  const d=currentDegree(),p=degreeProgress(d);
  const cert=degreeCertified(d);
  return `<section class="degree-card" id="degreeCard"><h3>${d.icon} الدرجة ${d.id}: ${d.name} <small>(${d.cefr})</small></h3>
- <p>${d.focus}</p><div class="degree-bar"><i style="width:${p.pct}%"></i></div>
- <p><b>${p.pct}٪</b> · مراحل ${p.passed}/${p.stages} · إتقان كلمات ${p.masteryPct}٪ · ${p.words} كلمة</p>
- <p>${cert?"🎓 شهادة الدرجة محققة (+20 💎)":degreeNextStep(d)}</p></section>`;
+ <p class="degree-focus">${d.focus}</p><div class="degree-bar"><i style="width:${p.pct}%"></i></div>
+ <div class="degree-stats"><div><b>${p.pct}٪</b><small>التقدم</small></div><div><b>${p.passed}/${p.stages}</b><small>مراحل</small></div><div><b>${p.masteryPct}٪</b><small>إتقان</small></div><div><b>${p.words}</b><small>كلمة</small></div></div>
+ <p class="degree-next">💡 ${cert?"🎓 شهادة الدرجة محققة (+20 💎)":degreeNextStep(d).replace("الخطوة التالية: ","")}</p></section>`;
 }
 function degreePathHTML(){
  degreeSync();const cur=currentDegree();
