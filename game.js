@@ -2416,7 +2416,7 @@ window.FoxAnim={
    var box=document.getElementById("foxNewHome");
    if(!box||box.dataset.foxnewReady)return;
    box.dataset.foxnewReady="1";
-   box.dataset.fixedFox="1";box.innerHTML='<img class="foxnew-img fox-hero" src="'+((window.HOME137&&window.HOME137["fox-hero"])||IMG.wave)+'" alt="فوكس" draggable="false">';
+   box.dataset.fixedFox="1";box.innerHTML='<img class="foxnew-img fox-hero" src="'+"images/fox-adventurer.webp"+'" alt="فوكس" draggable="false">';
    clearTimeout(timer);
    timer=setTimeout(function(){setPose(box,"idle");},2000);
    if(!box.dataset.foxCycle){box.dataset.foxCycle="1";var flip=false;
