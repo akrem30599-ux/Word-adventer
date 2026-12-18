@@ -1,5 +1,5 @@
-/* IELTS_TRACK_V127 */
-const CACHE = "word-adventure-v127";
+/* HEARTS_PER_LESSON_V128 */
+const CACHE = "word-adventure-v128";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", e => {
   e.waitUntil((async () => {

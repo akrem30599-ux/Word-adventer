@@ -1337,6 +1337,24 @@ body.fox-paused #app .foxrig *,body.fox-paused #app .foxrig{animation-play-state
 .degree-row.current{border-color:#ffb020;background:#fffaf0}.degree-row.locked{opacity:.55}
 .degree-row small{display:block;color:#63738c}.degree-badge{font-size:26px}
 .degree-write{width:100%;font-size:22px;padding:14px;border:2px solid #bcd;border-radius:16px;text-align:center;direction:ltr;box-sizing:border-box}
+
+/* HEARTS_PER_LESSON_V128 */
+.hearts-screen-card{background:linear-gradient(180deg,#fff5f7,#ffffff);border:2px solid #ffd3dc}
+.hearts-big{font-size:76px;line-height:1;filter:drop-shadow(0 10px 14px rgba(231,54,93,.28));animation:heartBeat 1.6s ease-in-out infinite}
+@keyframes heartBeat{0%,100%{transform:scale(1)}18%{transform:scale(1.08)}36%{transform:scale(1)}54%{transform:scale(1.05)}}
+.hearts-five{display:flex;justify-content:center;gap:8px;font-size:34px;background:#fff;border:2px solid #ffe0e7;border-radius:18px;padding:12px 8px}
+.hearts-five .off{filter:grayscale(1);opacity:.35}
+.hearts-rules{text-align:right;line-height:1.9;font-weight:700;color:#43506b}
+.hearts-countdown{font-size:22px;font-weight:900;color:#d81f4b;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.hearts-big{animation:none}}
+.hearts-charge{height:16px;background:#ffe3ea;border-radius:999px;overflow:hidden;border:2px solid #ffc7d3}
+.hearts-charge-fill{height:100%;background:linear-gradient(90deg,#ff7a9c,#e91e4f);border-radius:999px;transition:width 1s linear}
+.hearts-options{display:flex;flex-direction:column;gap:8px;text-align:right}
+.heart-option{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #ffe0e7;border-radius:16px;padding:10px 12px;font-weight:800;color:#43506b}
+.heart-option .grow{flex:1}.heart-option small{display:block;color:#7a8699;font-weight:700}
+.heart-option button{border:0;border-radius:12px;padding:9px 12px;background:#22b573;color:#fff;font-weight:900;cursor:pointer}
+.heart-option button:disabled{background:#cbd5e1;cursor:default}
+
 </style>
 <!-- FOX_INTEGRATION_V119: Lottie retired, new Fox uses CSS animation -->
 <style id="map-mobile-layout-fix">
@@ -2804,7 +2822,7 @@ function showHome(){
  if(cs)cs.onclick=()=>{const i=STAGES.findIndex((_,j)=>isUnlocked(j)&&(save.stars[j]||0)<2);if(i<0)startReviewMatch();else startStage(i);};
  const srsBtn=document.getElementById("srsHome");if(srsBtn)srsBtn.onclick=startSRSReview;
  const heartAction=document.getElementById("homeHeartAction");
- if(heartAction)heartAction.onclick=()=>{if(save.hearts.count===0)showHeartsEmpty(current>=0?current:null);};
+ if(heartAction)heartAction.onclick=()=>showHeartsScreen(current>=0?current:null);
  const streakAction=document.getElementById("homeStreakAction");
  if(streakAction)streakAction.onclick=()=>{
   const old=document.getElementById("freezeInfoOverlay");if(old)old.remove();
@@ -2861,7 +2879,7 @@ function showMap(){
  document.getElementById("mapSheetClose").onclick=closeMapSheet;
  mapSheet.addEventListener("click",e=>{if(e.target===mapSheet)closeMapSheet();});
  mapSheet.querySelector(".map-sheet").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();closeMapSheet();return;}if(e.key==="Tab"){const focusables=[...mapSheet.querySelectorAll("button:not([disabled]),a[href],[tabindex]:not([tabindex='-1'])")];if(!focusables.length)return;const first=focusables[0],last=focusables[focusables.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
- document.getElementById("mapSheetStart").onclick=()=>{const i=Number(mapSheet.dataset.stage);ensureHearts();mapSheet.hidden=true;document.body.classList.remove("map-sheet-open");if(mapSheetTrigger)mapSheetTrigger.setAttribute("aria-expanded","false");if(save.hearts.count===0){showHeartsEmpty(i);return;}startStage(i);};
+ document.getElementById("mapSheetStart").onclick=()=>{const i=Number(mapSheet.dataset.stage);ensureHearts();mapSheet.hidden=true;document.body.classList.remove("map-sheet-open");if(mapSheetTrigger)mapSheetTrigger.setAttribute("aria-expanded","false");if(isNewLesson(i)&&save.hearts.count===0){showHeartsEmpty(i);return;}startStage(i);};
  document.getElementById("mapHome").onclick=showHome;
  observeMapLayout();scheduleMapPathDraw();
 }
@@ -2906,12 +2924,101 @@ function heartsHTML(){
 function refreshHearts(){
  document.querySelectorAll(".hearts").forEach(el=>{el.outerHTML=heartsHTML();});
 }
-function loseHeart(){
- if(!inStage)return;
+/* HEARTS_PER_LESSON_V128: one heart per NEW lesson, regen 1 per 30 minutes.
+   Wrong answers no longer lose hearts; replay/review/training/tests/IELTS/stories are free. */
+function isNewLesson(i){return !(save.stars&&save.stars[i]>0);}
+function consumeHeartForLesson(i){
  ensureHearts();
+ if(!isNewLesson(i))return true;
+ if(save.hearts.count<1)return false;
  if(save.hearts.count>=CONFIG.MAX_HEARTS)save.hearts.lastRegen=Date.now();
- save.hearts.count=Math.max(0,save.hearts.count-1);persist();refreshHearts();
- if(save.hearts.count===0)showHeartsEmpty();
+ save.hearts.count--;persist();refreshHearts();
+ return true;
+}
+function loseHeart(){/* kept for compatibility: mistakes teach, they do not punish */return;}
+function heartsFiveHTML(){
+ ensureHearts();const n=save.hearts.count;let h="";
+ for(let k=0;k<CONFIG.MAX_HEARTS;k++)h+=`<span class="${k<n?"":"off"}">❤️</span>`;
+ return `<div class="hearts-five" aria-label="القلوب ${n} من ${CONFIG.MAX_HEARTS}">${h}</div>`;
+}
+function heartChargePct(){
+ ensureHearts();
+ if(save.hearts.count>=CONFIG.MAX_HEARTS)return 100;
+ const step=CONFIG.HEART_REGEN_MIN*60000;
+ const frac=Math.min(1,Math.max(0,(Date.now()-(save.hearts.lastRegen||Date.now()))/step));
+ return Math.round(((save.hearts.count+frac)/CONFIG.MAX_HEARTS)*100);
+}
+function freeHeartClaimable(){
+ const today=todayStr();
+ if(missionDone()&&save.heartMissionRewardDate!==today)return "mission";
+ const streak=save.learnStreak&&save.learnStreak.count||0;
+ if(streak>0&&streak%7===0&&save.heartStreakRewardFor!==streak)return "streak";
+ return "";
+}
+function claimFreeHeart(){
+ ensureHearts();
+ const kind=freeHeartClaimable();
+ if(!kind||save.hearts.count>=CONFIG.MAX_HEARTS)return false;
+ if(kind==="mission")save.heartMissionRewardDate=todayStr();
+ else save.heartStreakRewardFor=save.learnStreak.count;
+ save.hearts.count++;persist();refreshHearts();return true;
+}
+function showHeartsScreen(nextStage=null){
+ ensureHearts();
+ const old=document.getElementById("heartsOverlay");if(old)old.remove();
+ const d=document.createElement("div");d.id="heartsOverlay";d.className="overlay";
+ const canStart=Number.isInteger(nextStage)&&isNewLesson(nextStage)&&save.hearts.count>0;
+ const missing=CONFIG.MAX_HEARTS-save.hearts.count;
+ const refillCost=missing*CONFIG.HEART_PRICE;
+ const reviewDone=save.heartTrainingRewardDate===todayStr();
+ const claimKind=freeHeartClaimable();
+ const m=missionsToday();
+ d.innerHTML=`<div class="overlay-card hearts-screen-card" role="dialog" aria-label="نظام القلوب">
+  <div class="hearts-big">❤️</div>
+  <h2>قلوبك ${save.hearts.count} من ${CONFIG.MAX_HEARTS}</h2>
+  ${heartsFiveHTML()}
+  <div>
+   <div class="hearts-charge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${heartChargePct()}"><div class="hearts-charge-fill" id="heartChargeFill" style="width:${heartChargePct()}%"></div></div>
+   ${save.hearts.count<CONFIG.MAX_HEARTS?`<p>⚡ يُشحن قلب كل ${CONFIG.HEART_REGEN_MIN} دقيقة · التالي بعد <span class="hearts-countdown" id="heartScreenCountdown">${homeHeartCountdownText()}</span></p>`:`<p>⚡ الشحن ممتلئ، هيا نتعلم! 🎉</p>`}
+  </div>
+  <div class="hearts-rules">
+   <div>❤️ درس جديد واحد = قلب واحد</div>
+   <div>🔁 إعادة درس والمراجعة والتدريب والاختبارات مجانًا</div>
+   <div>🦊 الخطأ لا ينقص قلبًا، بل يعلّمك</div>
+  </div>
+  <div class="hearts-options">
+   <div class="heart-option"><span>💎</span><span class="grow">اشحن قلبًا<small>أو املأ كل القلوب بـ ${refillCost} جوهرة</small></span>
+    <button id="hBuy" ${missing>0&&(save.gems||0)>=CONFIG.HEART_PRICE?"":"disabled"}>+1 ❤️ · ${CONFIG.HEART_PRICE}💎</button>
+    <button id="hRefill" ${missing>1&&(save.gems||0)>=refillCost?"":"disabled"}>املأ الكل</button></div>
+   <div class="heart-option"><span>🧠</span><span class="grow">أكمل مراجعة اليوم<small>${reviewDone?"ربحت قلب اليوم ✓":"اربح +1 ❤️ مرة كل يوم"}</small></span>
+    <button id="hReviewFree" ${reviewDone?"disabled":""}>راجع مجانًا</button></div>
+   <div class="heart-option"><span>🎯</span><span class="grow">قلب مجاني من المهام أو السلسلة<small>مهام اليوم: إجابات ${Math.min(m.answers,10)}/10 · صعبة ${Math.min(m.hard,3)}/3 · أنشطة ${Math.min(m.activities,2)}/2 · سلسلتك ${save.learnStreak&&save.learnStreak.count||0} 🔥</small></span>
+    <button id="hClaimFree" ${claimKind&&missing>0?"":"disabled"}>${claimKind?"استلم +1 ❤️":"غير جاهز"}</button></div>
+  </div>
+  ${canStart?`<button class="btn" id="hStartLesson">ابدأ الدرس بقلب واحد ❤️</button>`:""}
+  <button class="btn ghost" id="hClose">إغلاق</button>
+ </div>`;
+ document.body.appendChild(d);
+ const cd=document.getElementById("heartScreenCountdown");
+ const fill=document.getElementById("heartChargeFill");
+ const tick=setInterval(()=>{ensureHearts();if(fill&&fill.isConnected){fill.style.width=heartChargePct()+"%";if(cd)cd.textContent=homeHeartCountdownText();}else clearInterval(tick);},1000);
+ const close=()=>{clearInterval(tick);d.remove();};
+ document.getElementById("hClose").onclick=close;
+ d.addEventListener("click",e=>{if(e.target===d)close();});
+ const st=document.getElementById("hStartLesson");
+ if(st)st.onclick=()=>{close();startStage(nextStage);};
+ document.getElementById("hBuy").onclick=()=>{
+   ensureHearts();
+   if(save.hearts.count>=CONFIG.MAX_HEARTS||(save.gems||0)<CONFIG.HEART_PRICE)return;
+   save.gems-=CONFIG.HEART_PRICE;save.hearts.count=Math.min(CONFIG.MAX_HEARTS,save.hearts.count+1);persist();refreshHearts();close();showHeartsScreen(nextStage);
+ };
+ document.getElementById("hRefill").onclick=()=>{
+   ensureHearts();const miss=CONFIG.MAX_HEARTS-save.hearts.count,cost=miss*CONFIG.HEART_PRICE;
+   if(miss<1||(save.gems||0)<cost)return;
+   save.gems-=cost;save.hearts.count=CONFIG.MAX_HEARTS;save.hearts.lastRegen=Date.now();persist();refreshHearts();close();showHeartsScreen(nextStage);
+ };
+ document.getElementById("hReviewFree").onclick=()=>{close();startSRSReview();};
+ document.getElementById("hClaimFree").onclick=()=>{if(claimFreeHeart()){close();showHeartsScreen(nextStage);}};
 }
 function showHeartsEmpty(nextStage=null){
  const old=document.getElementById("heartsOverlay");if(old)old.remove();
@@ -2919,10 +3026,11 @@ function showHeartsEmpty(nextStage=null){
  d.innerHTML=`<div class="overlay-card">
   <img class="foximg foxnew-img" src="${foxNewSrc("sad")}" alt="فوكس">
   <h2>نحتاج إلى قلب جديد ❤️</h2>
-  <p>استرح قليلًا يا بطل! يعود قلب تلقائيًا كل ${CONFIG.HEART_REGEN_MIN} دقيقة.</p>
+  <p>الدرس الجديد يحتاج قلبًا واحدًا، ويعود قلب تلقائيًا كل ${CONFIG.HEART_REGEN_MIN} دقيقة. المراجعة والتدريب وإعادة الدروس مجانًا دائمًا.</p>
   <p class="heart-regeneration" id="heartRegenCountdown" role="timer">${homeHeartCountdownText()}</p>
   <button class="btn" id="hRetry" disabled>انتظر عودة القلب ❤️</button>
   <button class="btn" id="hBuy" ${(save.gems||0)>=CONFIG.HEART_PRICE?"":"disabled"}>شراء قلب بـ 💎 ${CONFIG.HEART_PRICE}</button>
+  <button class="btn ghost" id="hReviewFree">🧠 مراجعة اليوم مجانًا</button>
   <button class="btn ghost" id="hTrain">🏋️ تدرّب لتكسب قلبًا</button>
   <button class="btn ghost" id="hExit">العودة إلى الخريطة 🗺️</button>
  </div>`;
@@ -2935,14 +3043,16 @@ function showHeartsEmpty(nextStage=null){
    save.gems-=CONFIG.HEART_PRICE;save.hearts.count=Math.min(CONFIG.MAX_HEARTS,save.hearts.count+1);persist();refreshHearts();clearInterval(heartTicker);d.remove();
    if(Number.isInteger(nextStage)){startStage(nextStage);}else{showHome();}
  };
+ document.getElementById("hReviewFree").onclick=()=>{clearInterval(heartTicker);d.remove();startSRSReview();};
  document.getElementById("hTrain").onclick=()=>{clearInterval(heartTicker);d.remove();showTraining();};
  document.getElementById("hExit").onclick=()=>{clearInterval(heartTicker);d.remove();inStage=false;document.body.classList.remove('in-stage');showMap();};
 }
 
 function startStage(i){ document.body.classList.remove('home-screen','map-screen'); foxReact('cheer','cheer',600); setTimeout(()=>{const im=document.querySelector('.buddy .foximg'); if(im)im.classList.add('fox-walk');},50);
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=true;document.body.classList.add('in-stage');combo=0;maxCombo=0;
- ensureHearts();persist();
- if(save.hearts.count===0){inStage=false;document.body.classList.remove('in-stage');showHome();setTimeout(()=>showHeartsEmpty(i),50);return;}
+ ensureHearts();
+ if(!consumeHeartForLesson(i)){inStage=false;document.body.classList.remove('in-stage');showHome();setTimeout(()=>showHeartsEmpty(i),50);return;}
+ persist();
  stageIdx=i;round=0;qIdx=0;sentRoundIdx=0;mistakes=0;doneSteps=0;mistakeWords=new Set();
  totalSteps=5+5+5+2; // listen + build + connect + 2 sentences
  nextRound();
