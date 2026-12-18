@@ -1,5 +1,5 @@
-/* HEARTS_SCREEN_V129 */
-const CACHE = "word-adventure-v129";
+/* COMPACT_OPTIONS_V130 */
+const CACHE = "word-adventure-v130";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", e => {
   e.waitUntil((async () => {

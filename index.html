@@ -1380,6 +1380,35 @@ body.fox-paused #app .foxrig *,body.fox-paused #app .foxrig{animation-play-state
 .hearts-close-x{position:absolute;top:10px;inset-inline-end:12px;width:40px;height:40px;border:0;border-radius:50%;background:#f1f5f9;color:#43506b;font-size:20px;font-weight:900;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.hearts-hero svg,.hearts-fox .fr-tail,.hearts-fox .fr-tilt,.hearts-fox .fr-blink{animation:none}}
 
+
+/* COMPACT_OPTIONS_V130: 4 options fit one phone screen in review/tests/games */
+/* SVG_OPTION_CARDS_V130: vector-framed option cards */
+#app .opt{position:relative!important;border:0!important;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20120%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23eef4ff%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%22194%22%20height%3D%22114%22%20rx%3D%2218%22%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%23d7e2f2%22%20stroke-width%3D%224%22/%3E%3Crect%20x%3D%2210%22%20y%3D%228%22%20width%3D%22180%22%20height%3D%2234%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%20opacity%3D%22.65%22/%3E%3C/svg%3E")!important;background-size:100% 100%!important;background-repeat:no-repeat!important;box-shadow:0 4px 0 #dbe5f3,0 8px 16px rgba(36,48,77,.08)!important}
+#app .opt:active{transform:translateY(2px)!important;box-shadow:0 2px 0 #dbe5f3!important}
+#app .opt.good{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20120%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23eaffdc%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c9f7ae%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%22194%22%20height%3D%22114%22%20rx%3D%2218%22%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%2358cc02%22%20stroke-width%3D%225%22/%3E%3C/svg%3E")!important}
+#app .opt.bad{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20120%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff0f0%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffd7d7%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%22194%22%20height%3D%22114%22%20rx%3D%2218%22%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%23ff4b4b%22%20stroke-width%3D%225%22/%3E%3C/svg%3E")!important}
+#app .opt.good::after,#app .opt.bad::after{content:"";position:absolute;top:6px;inset-inline-end:6px;width:24px;height:24px;background-size:contain;background-repeat:no-repeat}
+#app .opt.good::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2211%22%20fill%3D%22%2358cc02%22/%3E%3Cpath%20d%3D%22M7%2012.5l3.2%203.2L17%209%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+#app .opt.bad::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2211%22%20fill%3D%22%23ff4b4b%22/%3E%3Cpath%20d%3D%22M8%208l8%208M16%208l-8%208%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E")}
+#app .opt .wordimg{border-radius:12px!important;clip-path:inset(0 round 12px)}
+
+#app .opts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#app .opt{box-sizing:border-box!important;overflow:hidden!important;min-height:92px!important;height:auto!important;padding:6px 4px!important;font-size:15px!important;line-height:1.2!important;border-radius:14px!important}
+#app .opt .wordimg{width:52px!important;height:52px!important;margin:0 auto 2px!important;object-fit:contain!important;border-radius:10px!important}
+#app .opt .emo{font-size:32px!important;line-height:1.1!important;padding:2px 0!important}
+body:has(#app .opts) .bottomnav{display:none!important}
+body:has(#app .opts) .wrap{padding-bottom:16px!important}
+body:has(#app .opts) .wrap>h1,body:has(#app .opts) .wrap>.sub,body:has(#app .opts) .wrap>.goal,body:has(#app .opts) .wrap>footer{display:none!important}
+body:has(#app .opts) #app .buddy{gap:8px!important;margin:2px 0 6px!important}
+body:has(#app .opts) #app .buddy .foximg{width:52px!important;height:52px!important}
+body:has(#app .opts) #app .buddy .bubble{font-size:13px!important;line-height:1.3!important;padding:7px 9px!important}
+body:has(#app .opts) #app .roundtag{font-size:16px!important;margin:5px 0 7px!important}
+body:has(#app .opts) #app .speaker{width:52px!important;height:52px!important;font-size:26px!important;margin:3px auto!important}
+@media(max-height:700px){
+ #app .opt{min-height:80px!important;padding:4px!important;font-size:14px!important}
+ #app .opt .wordimg{width:42px!important;height:42px!important}
+ body:has(#app .opts) #app .buddy .foximg{width:42px!important;height:42px!important}
+}
 </style>
 <!-- FOX_INTEGRATION_V119: Lottie retired, new Fox uses CSS animation -->
 <style id="map-mobile-layout-fix">
