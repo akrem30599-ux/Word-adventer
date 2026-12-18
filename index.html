@@ -1328,6 +1328,7 @@ body.fox-paused #app .foxrig *,body.fox-paused #app .foxrig{animation-play-state
 @media(prefers-reduced-motion:reduce){#app .foxrig img.fr-tail,#app .foxrig span.fr-tilt,#app .foxrig img.fr-blink{animation:none!important}#app .foxrig img.fr-base,#app .foxrig span.fr-head{animation-duration:6s!important}}
 
 /* EDU_DEGREES_V126 */
+.ielts-card select,.ielts-card input{font-size:16px;padding:8px;border-radius:10px;margin:4px}.ielts-card label{display:block;margin:8px 0}
 .degree-card{background:linear-gradient(135deg,#fff7d6,#e8fff3);border:2px solid #ffd66b;border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 6px 18px #0001}
 .degree-card h3{margin:0 0 6px;font-size:20px}.degree-card p{margin:4px 0;color:#40506a}
 .degree-bar{height:14px;background:#e6edf5;border-radius:99px;overflow:hidden;margin:10px 0}
@@ -2269,7 +2270,7 @@ function migrateSave(raw){
  if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
  const isObj=v=>v&&typeof v==="object"&&!Array.isArray(v);
  // reject structurally corrupt fields instead of silently keeping them
- for(const k of ["stars","wordStats","shop","learnStreak","hearts","activityLog","missions","reminder","stageStrength","srs","degrees"])
+ for(const k of ["stars","wordStats","shop","learnStreak","hearts","activityLog","missions","reminder","stageStrength","srs","degrees","ielts"])
   if(raw[k]!==undefined&&!isObj(raw[k]))return null;
  if(raw.shop&&raw.shop.owned!==undefined&&!Array.isArray(raw.shop.owned))return null;
  if(raw.learnStreak&&(typeof raw.learnStreak.date!=="string"||typeof raw.learnStreak.count!=="number"))return null;
@@ -2428,6 +2429,7 @@ function showProfile(){
  ${weakest.length?`<p>أضعف كلماتك: ${weakest.map(w=>`${wordPic(w,"wordimg chip")} ${esc(w.ar)}`).join(" · ")}</p>`:""}
  </div>
  ${degreePathHTML()}
+  ${ieltsHubHTML()}
  <div class="missions"><p>💾 <b>النسخ الاحتياطي</b>${exportDue?" — مرّ وقت على آخر تصدير، احمِ تقدمك!":""}</p>
  <p><button class="mini" id="expBtn">تصدير تقدمي ⬇️</button>
  <button class="mini" id="impBtn">استيراد تقدم ⬆️</button>
@@ -3992,12 +3994,273 @@ function eduQ(){if(eduIdx>=eduQueue.length){eduEnd();return;}
   const ok=b.dataset.en===w.en;b.classList.add(ok?"good":"bad");
   eduAnswer(w,ok,document.getElementById("fb"));});}
 
+/* IELTS_TRACK_V127: original practice content, estimated band only (not official) */
+const IELTS_BANK={
+listening:[
+ {title:"Section 1 · At the library",audio:"Good morning. The library opens at nine and closes at eight in the evening. Your book is due on Friday. A new library card costs five pounds. The reading room is number twelve, next to the stairs.",
+  qs:[
+   {q:"What time does the library close?",opts:["At six","At eight","At nine"],a:1,vocab:"library",why:"النص يقول closes at eight."},
+   {q:"The book is due on ____.",input:["friday"],vocab:"book",why:"الإجابة Friday."},
+   {q:"How much is a new card?",opts:["Two pounds","Five pounds","Ten pounds"],a:1,vocab:"card",why:"النص يقول five pounds."},
+   {q:"The reading room is number ____.",input:["12","twelve"],vocab:"room",why:"الإجابة twelve."}]},
+ {title:"Section 2 · A train journey",audio:"Attention please. The train to York leaves at nine thirty from platform four. A return ticket costs eighteen pounds. Please keep your ticket until the end of the journey. The cafe is in carriage three.",
+  qs:[
+   {q:"Where is the train going?",opts:["London","York","Oxford"],a:1,vocab:"train",why:"النص يقول train to York."},
+   {q:"The train leaves from platform ____.",input:["4","four"],vocab:"platform",why:"الإجابة platform four."},
+   {q:"How much is a return ticket?",opts:["Eight pounds","Eighteen pounds","Eighty pounds"],a:1,vocab:"ticket",why:"انتبه: eighteen لا eighty."},
+   {q:"What time does the train leave?",opts:["9:13","9:30","10:30"],a:1,vocab:"time",why:"الإجابة nine thirty."}]},
+ {title:"Section 3 · A plant experiment",audio:"In our experiment, young plants grew taller when they received sunlight every day. We watered them twice a week. After six weeks, the tallest plant was forty centimetres high. Plants in the dark room grew very slowly.",
+  qs:[
+   {q:"What helped the plants grow taller?",opts:["Darkness","Sunlight","Cold air"],a:1,vocab:"plant",why:"النص يقول sunlight every day."},
+   {q:"How often did they water the plants?",opts:["Every day","Twice a week","Once a month"],a:1,vocab:"water",why:"الإجابة twice a week."},
+   {q:"The experiment lasted ____ weeks.",input:["6","six"],vocab:"week",why:"الإجابة six weeks."},
+   {q:"How tall was the tallest plant?",opts:["14 cm","40 cm","60 cm"],a:1,vocab:"tall",why:"انتبه: forty لا fourteen."}]}],
+reading:[
+ {title:"Passage 1 · Why bees matter",text:"Bees visit flowers to collect food. As they move from flower to flower, they carry pollen, which helps many plants make seeds and fruit. Farmers often keep bees near fields because good pollination can increase the size of a harvest. However, bees are harmed when people spray too many chemicals on crops.",
+  qs:[
+   {q:"Bees carry pollen between flowers.",opts:["True","False","Not Given"],a:0,vocab:"flower",why:"مذكور صراحة في النص."},
+   {q:"All farmers keep bees near their fields.",opts:["True","False","Not Given"],a:1,vocab:"farm",why:"النص يقول often وليس all."},
+   {q:"What is the best heading?",opts:["How to make honey","Bees help plants and farmers","Dangerous insects"],a:1,vocab:"bee",why:"الفقرة عن فائدة النحل للنبات والمزارعين."},
+   {q:"What can harm bees?",opts:["Too many chemicals","Rain","Fruit"],a:0,vocab:"chemical",why:"الإجابة chemicals."}]},
+ {title:"Passage 2 · Buses in the city",text:"Last year, the city added twenty electric buses. They are quieter than old buses and produce no smoke in the street. More people now travel by bus, especially students. The city plans to build covered bus stops so passengers can wait in the rain. Ticket prices will stay the same this year.",
+  qs:[
+   {q:"The new buses use electricity.",opts:["True","False","Not Given"],a:0,vocab:"bus",why:"النص يقول electric buses."},
+   {q:"Ticket prices will rise this year.",opts:["True","False","Not Given"],a:1,vocab:"ticket",why:"النص يقول stay the same."},
+   {q:"Who especially uses the bus more now?",opts:["Drivers","Students","Tourists"],a:1,vocab:"student",why:"الإجابة students."},
+   {q:"What is the best heading?",opts:["A cleaner way to travel","How to drive a bus","The history of trains"],a:0,vocab:"city",why:"الفقرة عن حافلات أنظف في المدينة."}]},
+ {title:"Passage 3 · Sleep and memory",text:"Students often study late at night before an exam. Research suggests that sleep helps the brain keep new information. In one study, students who slept well remembered more words the next day than students who stayed awake. Short naps may help, but a full night of sleep is usually better.",
+  qs:[
+   {q:"Sleep can help memory.",opts:["True","False","Not Given"],a:0,vocab:"sleep",why:"مذكور في النص."},
+   {q:"Short naps are always better than a full night of sleep.",opts:["True","False","Not Given"],a:1,vocab:"night",why:"النص يقول العكس: usually better للنوم الكامل."},
+   {q:"What did well-rested students remember?",opts:["Fewer words","More words","Only pictures"],a:1,vocab:"word",why:"الإجابة more words."},
+   {q:"What is the best heading?",opts:["Why sleep helps learning","How to stay awake","Exams around the world"],a:0,vocab:"exam",why:"الفقرة تربط النوم بالتعلم."}]}],
+writing:[
+ {task:1,prompt:"The chart shows how students travel to school. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.",chart:[["Bus",45],["Walk",30],["Car",15],["Bicycle",10]],outline:["Paraphrase the task","Overview: bus is most common, bicycle least","Compare bus/walk with figures","Compare car/bicycle with figures"]},
+ {task:2,prompt:"Some people believe children should learn a foreign language at primary school. Others think they should wait until secondary school. Discuss both views and give your own opinion. Write at least 250 words.",outline:["Introduction + your opinion","View 1: early learning, memory, confidence","View 2: focus on first language, time","Conclusion restating opinion"]},
+ {task:2,prompt:"Many people now work from home. Do the advantages of this development outweigh the disadvantages? Write at least 250 words.",outline:["Introduction + position","Advantages: time, cost, flexibility","Disadvantages: isolation, teamwork","Conclusion"]}],
+speaking:[
+ {part:1,prompt:"Where do you live? Do you like your town or city? Why?"},
+ {part:1,prompt:"What do you usually do in your free time?"},
+ {part:1,prompt:"Do you prefer studying alone or with other people? Why?"},
+ {part:2,prompt:"Describe a place you would like to visit. You should say: where it is, how you would travel there, what you would do there, and explain why you want to visit it.",prep:60,speak:120},
+ {part:3,prompt:"Why do people enjoy travelling to new places?"},
+ {part:3,prompt:"How has tourism changed in your country?"},
+ {part:3,prompt:"Do you think online learning is better than classroom learning? Why?"},
+ {part:1,prompt:"What kind of music do you like?"},
+ {part:3,prompt:"How will technology change education in the future?"},
+ {part:1,prompt:"Do you often use the internet for learning?"},
+ {part:3,prompt:"Should governments spend more money on public transport?"},
+ {part:2,prompt:"Describe a skill you would like to learn. You should say: what it is, how you would learn it, how long it would take, and explain why you want to learn it.",prep:60,speak:120}]};
+let ieltsRun=null,ieltsTimer=null,ieltsRecorder=null,ieltsChunks=[];
+function ieltsState(){
+ if(!save.ielts||typeof save.ielts!=="object"||Array.isArray(save.ielts))save.ielts={};
+ const s=save.ielts;
+ if(!(s.target>=5&&s.target<=7.5))s.target=6.5;
+ if(typeof s.date!=="string")s.date="";
+ if(!s.results||typeof s.results!=="object")s.results={};
+ if(!Array.isArray(s.history))s.history=[];
+ return s;
+}
+function ieltsBandFromPct(p){return p<25?4:p<40?4.5:p<55?5:p<65?5.5:p<75?6:p<85?6.5:p<93?7:7.5;}
+function ieltsReadiness(){
+ const s=ieltsState(),d=currentDegree();
+ const base={1:3.5,2:4,3:4.5,4:5,5:5.5,6:6}[d.id]||4;
+ const words=STAGES.flatMap(x=>x.words);
+ const mastery=words.reduce((a,w)=>a+((srsState(w.en)||{}).mastery||0),0)/(words.length*5);
+ let est=base+mastery*0.5;
+ const bands=Object.values(s.results).map(r=>Number(r.band)).filter(Number.isFinite);
+ if(bands.length)est=(est+bands.reduce((a,b)=>a+b,0)/bands.length)/2;
+ est=Math.max(3,Math.min(7.5,Math.round(est*2)/2));
+ return {band:est,low:Math.max(0,est-0.5),high:Math.min(9,est+0.5),degree:d};
+}
+function ieltsDaysLeft(){const s=ieltsState();if(!s.date)return null;
+ const diff=Math.ceil((new Date(s.date+"T00:00:00")-new Date(todayStr()+"T00:00:00"))/86400000);
+ return Number.isFinite(diff)?diff:null;}
+function ieltsHubHTML(){
+ const s=ieltsState(),r=ieltsReadiness(),days=ieltsDaysLeft();
+ const done=Object.keys(s.results).length;
+ return `<section class="degree-card ielts-card" id="ieltsCard"><h3>🎓 مسار IELTS</h3>
+ <p>جاهزية تقديرية: <b>Band ${r.low.toFixed(1)}–${r.high.toFixed(1)}</b> · هدفك <b>${s.target.toFixed(1)}</b>${days!==null?` · الامتحان بعد <b>${days}</b> يوم`:""} · مهارات مجرّبة ${done}/4</p>
+ <p><small>تقدير تدريبي من درجتك وإتقانك ونتائجك المصغرة، وليس نتيجة رسمية.</small></p>
+ <button class="btn" id="openIELTS">افتح مسار IELTS 🎯</button></section>`;
+}
+function bindIELTSHub(){const b=document.getElementById("openIELTS");if(b)b.onclick=showIELTS;}
+function showIELTS(){
+ stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;
+ const s=ieltsState(),r=ieltsReadiness(),days=ieltsDaysLeft();
+ const skillBtn=(id,icon,name,format)=>{const res=s.results[id];
+  return `<button class="chal" data-ielts="${id}">${icon} ${name}<small>${format}${res?` · آخر تقدير Band ${Number(res.band).toFixed(1)}`:""}</small></button>`;};
+ app.innerHTML=`<div class="roundtag">🎓 مسار IELTS</div>
+ ${buddyHTML("أهلًا بك في مسار IELTS 🦊 امتحان مصغر لكل مهارة بصيغة قريبة من الحقيقية، والنتيجة تقدير تدريبي لا رسمي.","think")}
+ <section class="degree-card ielts-card"><h3>جاهزيتك التقديرية: Band ${r.low.toFixed(1)}–${r.high.toFixed(1)}</h3>
+ <p>درجتك الحالية ${r.degree.id} (${r.degree.cefr}) · هدفك ${s.target.toFixed(1)}${days!==null?` · باقي ${days} يوم على امتحانك`:""}</p>
+ <p><b>صيغة الامتحان الحقيقية:</b> استماع 4 أقسام/40 سؤالًا/30 دقيقة · قراءة 3 نصوص/40 سؤالًا/60 دقيقة · كتابة مهمتان/60 دقيقة · كلام 3 أجزاء/11–14 دقيقة · الدرجة Band 0–9.</p>
+ <label>هدف Band <select id="ieltsTarget">${[5,5.5,6,6.5,7,7.5].map(v=>`<option value="${v}" ${v===s.target?"selected":""}>${v.toFixed(1)}</option>`).join("")}</select></label>
+ <label>تاريخ الامتحان <input type="date" id="ieltsDate" value="${esc(s.date)}"></label>
+ <button class="mini" id="ieltsSaveGoal">حفظ الهدف</button></section>
+ <div class="challenges">
+ ${skillBtn("listening","🎧","Listening استماع","مصغر: 3 مقاطع/12 سؤالًا")}
+ ${skillBtn("reading","📖","Reading قراءة","مصغر: 3 نصوص/12 سؤالًا")}
+ ${skillBtn("writing","✍️","Writing كتابة","Task 1 رسم + Task 2 مقال")}
+ ${skillBtn("speaking","🗣️","Speaking كلام","Parts 1–3 مع مؤقت وتسجيل")}
+ </div>
+ <p><small>كل المحتوى تدريبي أصلي، وليس من امتحانات IELTS الرسمية.</small></p>
+ <button class="btn ghost" id="home">عودة إلى التدريب 🏋️</button>`;
+ document.getElementById("home").onclick=showTraining;
+ document.getElementById("ieltsSaveGoal").onclick=()=>{
+  s.target=Number(document.getElementById("ieltsTarget").value)||6.5;
+  s.date=document.getElementById("ieltsDate").value||"";persist();showIELTS();};
+ app.querySelectorAll("[data-ielts]").forEach(b=>b.onclick=()=>startIELTS(b.dataset.ielts));
+}
+function startIELTS(skill){
+ stopPronunciationRecognition();screenGen++;inReview=true;inStage=false;
+ if(skill==="writing")return ieltsWriting(0);
+ if(skill==="speaking")return ieltsSpeaking(0,[]);
+ const sections=IELTS_BANK[skill];
+ const flat=[];sections.forEach(sec=>sec.qs.forEach(q=>flat.push({sec,q})));
+ ieltsRun={skill,flat,idx:0,score:0,missed:[]};
+ ieltsQuestion();
+}
+function ieltsQuestion(){
+ const run=ieltsRun;if(!run)return;
+ if(run.idx>=run.flat.length)return ieltsFinish(run.skill,run.score,run.flat.length,run.missed);
+ const {sec,q}=run.flat[run.idx];
+ const isL=run.skill==="listening";
+ app.innerHTML=`<div class="topbar"><span>${isL?"🎧 IELTS Listening":"📖 IELTS Reading"}</span><span>${run.idx+1} من ${run.flat.length}</span></div>
+ <div class="roundtag">${esc(sec.title)}</div>
+ ${isL?`<button class="btn" id="ieltsPlay">▶️ استمع للمقطع</button><p><small>في الامتحان الحقيقي تسمع مرة واحدة؛ هنا يمكنك الإعادة للتدريب.</small></p>`
+      :`<div class="missions" dir="ltr" style="text-align:left"><p>${esc(sec.text)}</p></div>`}
+ <div class="missions"><p dir="ltr" style="text-align:left"><b>${esc(q.q)}</b></p>
+ ${q.opts?`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-a="${i}">${esc(o)}</button>`).join("")}</div>`
+         :`<p><input id="ieltsInput" dir="ltr" placeholder="Type your answer" style="font-size:18px;padding:10px;width:90%"></p><button class="btn" id="ieltsCheck">تحقق</button>`}
+ <p class="feedback" id="ieltsFb"></p></div>
+ <button class="btn ghost" id="ieltsQuit">خروج</button>`;
+ document.getElementById("ieltsQuit").onclick=showIELTS;
+ if(isL)document.getElementById("ieltsPlay").onclick=()=>speak(sec.audio,0.92);
+ const answer=ok=>{
+  if(ok)run.score++;else{run.missed.push(q);if(q.vocab)recordWord(q.vocab,false);}
+  if(ok&&q.vocab)recordWord(q.vocab,true);
+  const fb=document.getElementById("ieltsFb");
+  fb.className="feedback "+(ok?"good":"bad");
+  fb.textContent=(ok?"✅ صحيح! ":"❌ ليست الإجابة. ")+q.why;
+  app.querySelectorAll(".opt,#ieltsCheck").forEach(x=>x.disabled=true);
+  run.idx++;later(ieltsQuestion,1500);};
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(Number(b.dataset.a)===q.a));
+ const chk=document.getElementById("ieltsCheck");
+ if(chk)chk.onclick=()=>answer(q.input.includes(document.getElementById("ieltsInput").value.trim().toLowerCase()));
+}
+function ieltsWriting(taskIdx){
+ const item=IELTS_BANK.writing[taskIdx]||IELTS_BANK.writing[1];
+ let left=item.task===1?600:1200;
+ const chart=item.chart?`<div dir="ltr">${item.chart.map(c=>`<p>${esc(c[0])} <span style="display:inline-block;height:14px;background:#22b573;width:${c[1]*3}px"></span> ${c[1]}%</p>`).join("")}</div>`:"";
+ app.innerHTML=`<div class="roundtag">✍️ IELTS Writing Task ${item.task}</div>
+ ${buddyHTML(item.task===1?"صف الرسم وقارن الأرقام، وابدأ بنظرة عامة Overview 🦊":"ناقش الرأيين واذكر رأيك بوضوح مع أمثلة 🦊","think")}
+ <div class="missions"><p dir="ltr" style="text-align:left"><b>${esc(item.prompt)}</b></p>${chart}
+ <p>⏱️ الوقت التدريبي: <b id="ieltsClock">${Math.floor(left/60)}:00</b> · الكلمات: <b id="ieltsWords">0</b></p>
+ <textarea id="ieltsEssay" dir="ltr" rows="10" style="width:94%;font-size:17px;padding:10px" placeholder="Write here..."></textarea>
+ <p><b>تقييم ذاتي حسب معايير IELTS:</b></p>
+ ${[["إنجاز المهمة","Task Achievement/Response"],["الترابط","Coherence & Cohesion"],["المفردات","Lexical Resource"],["القواعد","Grammar Range & Accuracy"]].map((c,i)=>
+  `<p>${c[0]} <small>(${c[1]})</small> <select class="ieltsRubric">${[5,5.5,6,6.5,7].map(v=>`<option value="${v}">${v.toFixed(1)}</option>`).join("")}</select></p>`).join("")}
+ <button class="btn" id="ieltsSubmitWrite">إنهاء وتقدير Band</button>
+ <div id="ieltsOutline"></div></div>
+ <button class="btn ghost" id="ieltsQuit">خروج</button>`;
+ document.getElementById("ieltsQuit").onclick=showIELTS;
+ const ta=document.getElementById("ieltsEssay");
+ ta.oninput=()=>{document.getElementById("ieltsWords").textContent=(ta.value.trim().match(/\S+/g)||[]).length;};
+ clearInterval(ieltsTimer);const gen=screenGen;
+ ieltsTimer=setInterval(()=>{if(gen!==screenGen){clearInterval(ieltsTimer);return;}
+  left=Math.max(0,left-1);const el=document.getElementById("ieltsClock");
+  if(el)el.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+  if(!left)clearInterval(ieltsTimer);},1000);
+ document.getElementById("ieltsSubmitWrite").onclick=()=>{
+  clearInterval(ieltsTimer);
+  const words=(ta.value.trim().match(/\S+/g)||[]).length;
+  const min=item.task===1?150:250;
+  let band=[...app.querySelectorAll(".ieltsRubric")].reduce((a,x)=>a+Number(x.value),0)/4;
+  if(words<min*0.6)band-=1;else if(words<min)band-=0.5;
+  band=Math.max(3,Math.min(7.5,Math.round(band*2)/2));
+  document.getElementById("ieltsOutline").innerHTML=
+   `<p><b>مخطط نموذجي:</b></p>${item.outline.map(o=>`<p dir="ltr" style="text-align:left">• ${esc(o)}</p>`).join("")}
+    <p>كتبت ${words} كلمة (الحد الأدنى ${min}).</p>
+    <button class="btn" id="ieltsWriteResult">عرض النتيجة</button>`;
+  document.getElementById("ieltsWriteResult").onclick=()=>
+   ieltsFinish("writing",band,7.5,[{why:words<min?"عدد الكلمات أقل من الحد الأدنى، وهذا يخفض إنجاز المهمة.":"راجع الترابط بين الفقرات وتنوع الجمل."}],band);
+ };
+}
+function ieltsSpeaking(idx,ratings){
+ const prompts=IELTS_BANK.speaking;
+ if(idx>=prompts.length){
+  const band=ratings.length?Math.round((ratings.reduce((a,b)=>a+b,0)/ratings.length)*2)/2:5;
+  return ieltsFinish("speaking",band,7.5,[{why:"ركّز على الطلاقة دون توقف طويل، ونوّع المفردات والجمل."}],band);}
+ let p=prompts[idx];
+ app.innerHTML=`<div class="topbar"><span>🗣️ IELTS Speaking Part ${p.part}</span><span>${idx+1} من ${prompts.length}</span></div>
+ ${buddyHTML(p.part===2?"عندك دقيقة تحضير، دوّن أفكارًا ثم تحدث دقيقتين 🦊":"أجب بجمل كاملة ووسّع إجابتك بمثال 🦊","happy")}
+ <div class="missions"><p dir="ltr" style="text-align:left"><b>${esc(p.prompt)}</b></p>
+ <p>⏱️ <b id="ieltsClock">جاهز</b></p>
+ <p><button class="mini" id="ieltsPrep">ابدأ المؤقت</button>
+ <button class="mini" id="ieltsRec">🎙️ سجّل صوتك</button></p>
+ <audio id="ieltsAudio" controls style="display:none;width:100%"></audio>
+ <p><b>تقييم ذاتي:</b></p>
+ ${[["الطلاقة والترابط","Fluency"],["المفردات","Lexical"],["القواعد","Grammar"],["النطق","Pronunciation"]].map(c=>
+  `<p>${c[0]} <small>(${c[1]})</small> <select class="ieltsRubric">${[5,5.5,6,6.5,7].map(v=>`<option value="${v}">${v.toFixed(1)}</option>`).join("")}</select></p>`).join("")}
+ <button class="btn" id="ieltsNextSpeak">التالي</button></div>
+ <button class="btn ghost" id="ieltsQuit">خروج</button>`;
+ document.getElementById("ieltsQuit").onclick=showIELTS;
+ document.getElementById("ieltsPrep").onclick=()=>{
+  let left=p.prep||60;clearInterval(ieltsTimer);const gen=screenGen;
+  const tick=()=>{const el=document.getElementById("ieltsClock");
+   if(el)el.textContent=(p.prep?"تحضير ":"تحدث ")+Math.floor(left/60)+":"+String(left%60).padStart(2,"0");};
+  tick();ieltsTimer=setInterval(()=>{if(gen!==screenGen){clearInterval(ieltsTimer);return;}
+   left--;if(left<0){if(p.prep&&left===-1){left=p.speak||120;p={...p,prep:0};}else{clearInterval(ieltsTimer);left=0;}}
+   tick();},1000);};
+ document.getElementById("ieltsRec").onclick=async()=>{
+  const btn=document.getElementById("ieltsRec");
+  try{
+   if(ieltsRecorder&&ieltsRecorder.state==="recording"){ieltsRecorder.stop();btn.textContent="🎙️ سجّل صوتك";return;}
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   ieltsChunks=[];ieltsRecorder=new MediaRecorder(stream);
+   ieltsRecorder.ondataavailable=e=>ieltsChunks.push(e.data);
+   ieltsRecorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());
+    const a=document.getElementById("ieltsAudio");
+    if(a){a.src=URL.createObjectURL(new Blob(ieltsChunks,{type:"audio/webm"}));a.style.display="block";}};
+   ieltsRecorder.start();btn.textContent="⏹️ أوقف التسجيل";
+  }catch(e){btn.textContent="🎙️ التسجيل غير متاح، تحدث بصوت عالٍ";}
+ };
+ document.getElementById("ieltsNextSpeak").onclick=()=>{
+  clearInterval(ieltsTimer);
+  const avg=[...app.querySelectorAll(".ieltsRubric")].reduce((a,x)=>a+Number(x.value),0)/4;
+  ratings.push(avg);ieltsSpeaking(idx+1,ratings);};
+}
+function ieltsFinish(skill,score,total,missed,bandOverride){
+ const band=bandOverride!==undefined?bandOverride:ieltsBandFromPct(total?score/total*100:0);
+ const s=ieltsState();
+ s.results[skill]={band,score,total,at:todayStr()};
+ s.history.push({skill,band,at:todayStr()});if(s.history.length>30)s.history=s.history.slice(-30);
+ persist();completeActivity(15,"ielts-"+skill);confetti();
+ const names={listening:"🎧 Listening",reading:"📖 Reading",writing:"✍️ Writing",speaking:"🗣️ Speaking"};
+ const next={listening:"الخطوة التالية: تدرب على الأرقام والتواريخ والتهجئة، فهي فخاخ شائعة.",
+  reading:"الخطوة التالية: تدرب على True/False/Not Given وكلمات المرادفات.",
+  writing:"الخطوة التالية: اكتب فقرة واحدة يوميًا بخطة قبل الكتابة.",
+  speaking:"الخطوة التالية: سجّل إجابة دقيقتين يوميًا واسمعها."}[skill];
+ app.innerHTML=`<div class="roundtag">${names[skill]} · النتيجة</div>
+ ${buddyHTML(`أحسنت 🦊 تقديرك التدريبي في هذه المهارة Band ${band.toFixed(1)} تقريبًا.`,"celebrate")}
+ <section class="degree-card ielts-card"><h3>Band تقديري: ${Math.max(0,band-0.5).toFixed(1)}–${Math.min(9,band+0.5).toFixed(1)}</h3>
+ <p>${bandOverride!==undefined?"تقييم ذاتي بالمعايير":"النتيجة "+score+" من "+total} · هدفك ${s.target.toFixed(1)} · جاهزيتك العامة الآن Band ${ieltsReadiness().low.toFixed(1)}–${ieltsReadiness().high.toFixed(1)}</p>
+ <p><b>نقاط للتحسين:</b></p>
+ ${missed&&missed.length?missed.slice(0,5).map(m=>`<p>• ${esc(m.why||"راجع هذا النوع من الأسئلة.")}</p>`).join(""):"<p>• لا أخطاء مسجلة، ارفع الصعوبة في المرة القادمة.</p>"}
+ <p>${next}</p><p><small>هذا تقدير تدريبي وليس نتيجة IELTS رسمية.</small></p></section>
+ <button class="btn" id="ieltsBack">عودة إلى مسار IELTS 🎓</button>
+ <button class="btn ghost" id="home">عودة إلى التدريب 🏋️</button>`;
+ document.getElementById("ieltsBack").onclick=showIELTS;
+ document.getElementById("home").onclick=showTraining;
+}
+
 function showTraining(){
  setActiveNav("navTrain");
  document.body.classList.remove("home-screen");
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  const anyDone=Object.keys(save.stars).length>0;
- app.innerHTML=`<div class="roundtag">🏋️ مركز التدريب</div>`+degreeCardHTML()+
+ app.innerHTML=`<div class="roundtag">🏋️ مركز التدريب</div>`+degreeCardHTML()+ieltsHubHTML()+
  buddyHTML(anyDone?"اختر تدريبك اليوم 🦊 كل تدريب يقوّي كلماتك الضعيفة أولًا 🧠":"أنهِ أول مرحلة على الخريطة لتفتح التدريبات 🦊","cheer")+
  `<div class="challenges">
   <button class="chal" id="tSRS" ${anyDone?"":"disabled"}>🧠 مراجعة متباعدة<small>${srsDueWords().length} كلمة مستحقة اليوم</small></button>
@@ -4005,7 +4268,8 @@ function showTraining(){
   <button class="chal" id="tOdd" ${anyDone?"":"disabled"}>🧩 الكلمة المختلفة<small>تجميع دلالي</small></button>
   <button class="chal" id="tCloze" ${anyDone?"":"disabled"}>📖 أكمل القصة<small>كلمة في سياق جملة</small></button>
   <button class="chal" id="tShadow" ${anyDone?"":"disabled"}>🗣️ صدى فوكس<small>اسمع وكرّر بصوتك</small></button>
-  <button class="chal" id="tMixed" ${anyDone?"":"disabled"}>🏆 اختبار مختلط<small>10 أسئلة ذكية</small></button>
+  <button class="chal" id="tIELTS">🎓 مسار IELTS<small>امتحان مصغر للمهارات الأربع</small></button>
+   <button class="chal" id="tMixed" ${anyDone?"":"disabled"}>🏆 اختبار مختلط<small>10 أسئلة ذكية</small></button>
   <button class="chal" id="tReview" ${anyDone?"":"disabled"}>🃏 مراجعة كلماتي<small>مطابقة البطاقات</small></button>
   <button class="chal" id="tWrite" ${anyDone?"":"disabled"}>✍️ اسمع واكتب<small>اكتب الكلمة بنفسك</small></button>
   <button class="chal" id="tSentence" ${anyDone?"":"disabled"}>🧩 أكمل الجملة<small>استعمل الكلمة في جملة</small></button>
@@ -4017,7 +4281,7 @@ function showTraining(){
  <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
  document.getElementById("home").onclick=showHome;
  const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn;};
- bind("tSRS",startSRSReview);bind("tTPR",()=>startEduGame("tpr"));bind("tOdd",()=>startEduGame("odd"));bind("tCloze",()=>startEduGame("cloze"));bind("tShadow",()=>startEduGame("shadow"));bind("tMixed",startMixed);bind("tReview",startReviewMatch);bind("tWrite",startListenWrite);
+ bindIELTSHub();bind("tIELTS",showIELTS);bind("tSRS",startSRSReview);bind("tTPR",()=>startEduGame("tpr"));bind("tOdd",()=>startEduGame("odd"));bind("tCloze",()=>startEduGame("cloze"));bind("tShadow",()=>startEduGame("shadow"));bind("tMixed",startMixed);bind("tReview",startReviewMatch);bind("tWrite",startListenWrite);
  bind("tSentence",startSentence);bind("tSpeed",startSpeed);bind("tDaily",startDaily);bind("tPron",startPronounce);bind("tStories",showStories);
 }
 
