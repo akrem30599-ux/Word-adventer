@@ -3181,3 +3181,47 @@ body.home-screen .bottomnav.sprite button .sr{position:absolute!important;width:
  body.home-screen .bottomnav.sprite button{height:78px!important}
  body.home-screen .bottomnav.sprite #navHome{height:84px!important}
 }
+
+
+/* HOME MOBILE FIX v151 — match approved portrait layout and preserve art proportions. */
+body.home-screen #app .home-stats{direction:ltr!important;display:flex!important;flex-direction:row!important}
+body.home-screen #app .home-stats .stat-xp{order:1!important}
+body.home-screen #app .home-stats .stat-gems{order:2!important}
+body.home-screen #app .home-stats .stat-streak{order:3!important}
+body.home-screen #app .home-stats .heart-stat-wrap{order:4!important}
+body.home-screen .home-buddy #foxNewHome{width:58%!important;height:68%!important;left:-1%!important;bottom:0!important}
+body.home-screen .home-buddy #foxNewHome .foxwrap{width:100%!important;height:100%!important;display:flex!important;align-items:flex-end!important;justify-content:flex-start!important}
+body.home-screen .home-buddy #foxNewHome img.foximg{
+ width:auto!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;object-position:left bottom!important;
+}
+body.home-screen .home-stage.wood{top:40%!important;right:2%!important;width:39%!important;max-width:205px!important;padding:6px!important;border-width:4px!important;border-radius:20px!important}
+body.home-screen .home-stage .ws-head{min-height:34px!important}
+body.home-screen .home-stage .ws-body{gap:3px!important;padding:4px!important}
+body.home-screen .home-stage .ws-thumb{height:68px!important;min-height:68px!important}
+body.home-screen .home-stage .ws-info{flex-direction:column!important;gap:0!important}
+body.home-screen .home-stage .ws-row{font-size:11px!important}
+body.home-screen .home-stage .ws-stars{font-size:15px!important}
+body.home-screen .home-stage .ws-status{display:none!important}
+body.home-screen .home-stage .continue-btn{display:none!important}
+body.home-screen .home-main-cta{
+ position:absolute!important;z-index:9!important;left:3%!important;right:auto!important;bottom:3%!important;top:auto!important;
+ width:57%!important;min-height:76px!important;padding:8px 10px!important;border:5px solid #ffdb57!important;border-radius:32px!important;
+ background:linear-gradient(180deg,#7cff18 0%,#24c900 55%,#07851b 100%)!important;color:#fff!important;
+ font-size:clamp(19px,5.4vw,27px)!important;font-weight:1000!important;text-shadow:0 3px 0 #17621b!important;
+ box-shadow:inset 0 3px 0 #ffffff99,0 6px 0 #855018,0 10px 16px #173d5b66!important;
+}
+body.home-screen .bottomnav.sprite{position:relative!important;z-index:30!important;display:flex!important;width:100%!important;box-sizing:border-box!important;justify-content:space-between!important}
+body.home-screen .bottomnav.sprite button{
+ flex:1 1 20%!important;width:20%!important;max-width:20%!important;background-color:transparent!important;
+ background-size:contain!important;background-position:center bottom!important;background-repeat:no-repeat!important;
+}
+@media(max-width:430px){
+ body.home-screen .home-adventure-board{height:clamp(570px,67svh,640px)!important;min-height:570px!important}
+ body.home-screen .home-buddy #foxNewHome{width:58%!important;height:65%!important;left:-1%!important}
+ body.home-screen .home-buddy .bubble{left:38%!important;width:42%!important;top:5%!important;min-height:98px!important;font-size:clamp(15px,4vw,18px)!important}
+ body.home-screen .home-stage.wood{top:40%!important;width:39%!important;right:2%!important}
+ body.home-screen .home-main-cta{width:57%!important;min-height:70px!important;bottom:3%!important}
+ body.home-screen .bottomnav.sprite button{height:78px!important}
+ body.home-screen .bottomnav.sprite #navHome{height:78px!important}
+}
