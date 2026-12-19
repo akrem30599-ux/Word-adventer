@@ -9,12 +9,12 @@
 <meta name="theme-color" content="#f7f9ff">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="description" content="لعبة تعليمية بسيطة لتعلّم كلمات إنجليزية: استمع واختر، ابنِ الكلمة، وطابق البطاقات.">
-<link rel="stylesheet" href="style.css?v=151">
+<link rel="stylesheet" href="style.css?v=153">
 <script src="data.js?v=137"></script>
 <script>
 /* REFACTOR_V137 loader: external image bundles (WebP base64) then game */
 (function(){
- var bundles=["images/words.b64.json?v=137","images/fox.b64.json?v=137","images/scarves.b64.json?v=137","images/map.b64.json?v=137","images/home137.b64.json?v=137"];
+ var bundles=["images/words.b64.json?v=137","images/fox.b64.json?v=137","images/scarves.b64.json?v=137","images/map.b64.json?v=137","images/home137.b64.json?v=137","images/helpers.b64.json?v=153"];
  function fill(target,flat){
    Object.keys(flat).forEach(function(key){
      var parts=key.split("-").slice(1),node=target;
@@ -22,7 +22,7 @@
      node[parts[parts.length-1]]="data:"+flat[key].mime+";base64,"+flat[key].b64;
    });
  }
- var targets={ASSETS:ASSETS,WORDIMG:WORDIMG,SCARF_ASSETS:SCARF_ASSETS,FOX_NEW_IMG:FOX_NEW_IMG,FOX_RIG_IMG:FOX_RIG_IMG,STAGE_IMG:STAGE_IMG,LANDSCAPE_IMG:LANDSCAPE_IMG};
+ var targets={ASSETS:ASSETS,WORDIMG:WORDIMG,SCARF_ASSETS:SCARF_ASSETS,FOX_NEW_IMG:FOX_NEW_IMG,FOX_RIG_IMG:FOX_RIG_IMG,STAGE_IMG:STAGE_IMG,LANDSCAPE_IMG:LANDSCAPE_IMG,HELPER_IMG:HELPER_IMG};
  function getJSON(u){ if(window.fetch)return fetch(u).then(function(r){return r.json();});
    return new Promise(function(res,rej){var x=new XMLHttpRequest();x.open("GET",u);x.onload=function(){try{res(JSON.parse(x.responseText));}catch(e){rej(e);}};x.onerror=rej;x.send();}); }
  Promise.allSettled(bundles.map(getJSON))
@@ -35,7 +35,7 @@
      [["homeIconHeart","icon-heart"],["homeIconFire","icon-fire"],["homeIconXp","icon-xp"]].forEach(function(pair){
        var el=document.getElementById(pair[0]); if(el)el.setAttribute("href",window.HOME137[pair[1]]); });
    }});
-   window.FOX_NEW_IMG=FOX_NEW_IMG; var loadGame=function(){var sc=document.createElement("script"); sc.src="game.js?v=144"; document.body.appendChild(sc);}; if(document.body)loadGame(); else document.addEventListener("DOMContentLoaded",loadGame);
+   window.FOX_NEW_IMG=FOX_NEW_IMG; var loadGame=function(){var sc=document.createElement("script"); sc.src="game.js?v=153"; document.body.appendChild(sc);}; if(document.body)loadGame(); else document.addEventListener("DOMContentLoaded",loadGame);
  });
 })();
 </script>

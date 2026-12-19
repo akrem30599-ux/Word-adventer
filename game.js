@@ -381,7 +381,7 @@ let storyIdx=0,storyQ=0,storyScore=0;
 function showStories(){
  stopPronunciationRecognition();screenGen++;inReview=false;
  app.innerHTML=`<div class="roundtag">📖 قصص قصيرة</div>
- ${buddyHTML("اختر قصة واقرأها معي 🦊 اضغط أي كلمة إنجليزية لترى معناها وتسمع نطقها.","happy")}
+ ${helperBuddyHTML("cat","اختر قصة واقرأها معي 🐱 اضغط أي كلمة إنجليزية لترى معناها وتسمع نطقها.")}
  <div class="challenges">${STORIES.map((st,i)=>`<button class="chal" data-story="${i}">${st.emo} ${st.title}<small>${st.sentences.length} جمل + سؤالان</small></button>`).join("")}</div>
  <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
  document.getElementById("home").onclick=showHome;
@@ -415,7 +415,7 @@ function storyQuestion(){
   if(!alreadyRewarded){save.storyDone[storyIdx]=todayStr();persist();
    completeActivity(Math.round(CONFIG.STORY_XP*storyScore/Math.max(1,st.questions.length)),'story');}
   app.innerHTML=`<div class="roundtag">📖 انتهت القصة</div>
-  ${buddyHTML(`أجبت عن ${storyScore} من ${st.questions.length} أسئلة صحيحة 🦊${alreadyRewarded?" (مكافأة اليوم أُخذت، عد غدًا لمكافأة جديدة)":""}`,"proud")}
+  ${helperBuddyHTML("cat",`أجبت عن ${storyScore} من ${st.questions.length} أسئلة صحيحة 🐱${alreadyRewarded?" (مكافأة اليوم أُخذت، عد غدًا لمكافأة جديدة)":""}`)}
   <button class="btn" id="again">قصص أخرى 📖</button>
   <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
   document.getElementById("again").onclick=showStories;
@@ -424,7 +424,7 @@ function storyQuestion(){
  }
  const q=st.questions[storyQ];
  app.innerHTML=`<div class="roundtag">❓ سؤال ${storyQ+1} من ${st.questions.length}</div>
- ${buddyHTML("فكّر جيدًا في أحداث القصة! 🦊","think")}
+ ${helperBuddyHTML("cat","فكّر جيدًا في أحداث القصة! 🐱")}
  <p class="story-q">${esc(q.q)}</p>
  <div class="opts" style="grid-template-columns:1fr">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>
  <div class="feedback" id="fb"></div>`;
@@ -1238,6 +1238,25 @@ function foxHTML(mood){
  const rig=FOX_RIG_MOODS.includes(mood||"idle");
  return `<span class="foxwrap${cel}${rig?" rig-on":""}"><span class="fox-sparkles" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i><i>✦</i></span><img decoding="async" class="foximg foxnew-img fox-${mood||"idle"}" src="${foxNewSrc(mood)}" alt="فوكس" draggable="false">${rig?foxRigHTML():""}${acc?`<span class="acc">${acc.ic}</span>`:""}</span>`;
 }
+
+/* HELPER_RIG_V153: هالة/رامي/لولو/روبو — real separated parts, blink+breathing+signature */
+const HELPER_DEFS={
+ owl:{name:"هالة البومة",back:[["wing","36.1% 55.7%"]],front:[],delay:"0s"},
+ rabbit:{name:"رامي الأرنب",back:[["earl","37.1% 28.3%"],["earr","58.6% 28.3%"]],front:[],delay:"1.1s"},
+ cat:{name:"لولو القطة",back:[["tail","83% 77.1%"]],front:[],delay:"2.2s"},
+ robot:{name:"روبو",back:[],front:[["star","50% 21.9%"]],delay:"3.3s"}};
+function helperRigHTML(id){const d=HELPER_DEFS[id],im=HELPER_IMG[id]||{};if(!im.base)return "";
+ const layer=(p,cls,org)=>im[p]?`<img class="hlayer ${cls}" style="transform-origin:${org}" alt="" draggable="false" src="${im[p]}">`:"";
+ return `<span class="helperrig helper-${id}" role="img" aria-label="${d.name}">`+
+  d.back.map(([p,o])=>layer(p,"hpart h-"+p,o)).join("")+
+  `<img class="hlayer" alt="" draggable="false" src="${im.base}">`+
+  d.front.map(([p,o])=>layer(p,"hpart h-"+p,o)).join("")+
+  (im.blink?`<img class="hlayer hblink" style="animation-delay:${d.delay}" alt="" draggable="false" src="${im.blink}">`:"")+`</span>`;}
+function helperBuddyHTML(id,msg){const rig=helperRigHTML(id);
+ if(!rig)return buddyHTML(msg,"think");
+ return `<div class="buddy helper-buddy"><div>${rig}</div><div class="bubble"><b>${HELPER_DEFS[id].name}:</b> ${msg}</div></div>`;}
+const EDU_HELPER={tpr:"rabbit",odd:"owl",cloze:"cat",shadow:"robot"};
+const EDU_HELPER_MSG={tpr:"هيا بسرعة وبحماس! نفّذ الأمر 🏃",odd:"فكّر بهدوء… ثلاث كلمات من عائلة واحدة وواحدة مختلفة 🦉",cloze:"لنعش الجملة معًا ونكملها 📖",shadow:"ردّد خلفي بوضوح، ثم اختر ما سمعته 🤖"};
 function buddyHTML(msg,mood){ foxLastMood=mood||"cheer"; foxArmIdle();
  return `<div class="buddy"><div>${foxHTML(mood||"cheer")}</div><div class="bubble">${msg}</div></div>`;
 }
@@ -1474,7 +1493,7 @@ function reviewQ(){
  const w=words().find(x=>x.en===en)||STAGES.flatMap(s=>s.words).find(x=>x.en===en);
  const opts=shuffle([w,...shuffle(words().filter(x=>x!==w)).slice(0,2)]);
  app.innerHTML=progressHTML(`مراجعة · بقي ${reviewQueue.length} ${reviewQueue.length===1?"كلمة":"كلمات"}`)+
- buddyHTML(`لا بأس بالخطأ! 🦊 لنرسّخ هذه الكلمة معًا: <b>${esc(w.en)}</b> تعني <b>${esc(w.ar)}</b> ${w.emo}`)+`
+ helperBuddyHTML("owl",`لا بأس بالخطأ! 🦉 لنرسّخ هذه الكلمة معًا: <b>${esc(w.en)}</b> تعني <b>${esc(w.ar)}</b> ${w.emo}`)+`
  <div class="roundtag">📚 مراجعة: ما معنى ${esc(w.en)}؟</div>
  <button class="speaker" id="spk" aria-label="استمع إلى النطق مرة أخرى">🔊</button>
  <p class="hintline">اضغط لإعادة الاستماع إلى النطق</p>${replayHTML(w.en)}
@@ -1838,7 +1857,7 @@ function speedDone(){
  if(speedScore>=10)confetti();
  app.innerHTML=`<div class="win"><div class="trophy">${speedScore>=10?"⚡":"💪"}</div>
  <div class="roundtag">انتهى الوقت! أجبت عن ${speedScore} ${speedScore===1?"كلمة":"كلمات"} صحيحة</div>
- <p>حصلت على نقاط خبرة حسب أدائك اليوم ✨</p>
+ ${helperBuddyHTML("rabbit",speedScore>=10?"سرعة مذهلة يا بطل! 🐰⚡":"محاولة جميلة! تدرّب وستصبح أسرع 🐰")}<p>حصلت على نقاط خبرة حسب أدائك اليوم ✨</p>
  <button class="btn" id="again">تحدٍّ جديد ⚡</button>
  <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button></div>`;
  document.getElementById("again").onclick=startSpeed;
@@ -1868,7 +1887,7 @@ function pronQ(){
  if(pronIdx>=pronQs.length){
   completeActivity(10,'pronounce');
   app.innerHTML=`<div class="roundtag">🎤 انتهى تدريب النطق</div>
-  ${buddyHTML(`نطقت ${pronScore} من ${pronQs.length} كلمات صحيحة 🦊`,"proud")}
+  ${helperBuddyHTML("robot",`نطقت ${pronScore} من ${pronQs.length} كلمات صحيحة 🤖`)}
   <button class="btn" id="again">تدريب جديد 🎤</button>
   <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
   document.getElementById("again").onclick=startPronounce;
@@ -1877,7 +1896,7 @@ function pronQ(){
  }
  const w=pronQs[pronIdx];
  app.innerHTML=`<div class="roundtag">🎤 انطق الكلمة (${pronIdx+1} من ${pronQs.length})</div>
- ${buddyHTML("استمع إلى الكلمة ثم انطقها بوضوح! 🦊","think")}
+ ${helperBuddyHTML("robot","استمع إلى الكلمة ثم انطقها بوضوح! 🤖")}
  <div class="bigemo">${wordPic(w,"wordimg big")}</div>
  <div class="arword">${esc(w.ar)}</div>
  <p class="hintline">اضغط الميكروفون وقل الكلمة بالإنجليزية. الصوت يعالجه متصفحك فقط.</p>
@@ -1955,7 +1974,7 @@ function startEduGame(kind){stopPronunciationRecognition();screenGen++;inReview=
  const due=srsDueWords();const rest=shuffle(completedWords()).filter(w=>!due.includes(w));
  eduQueue=[...due,...rest].slice(0,5);eduIdx=0;eduRight=0;eduQ();}
 function eduEnd(){confetti();completeActivity(10,'edu-'+eduKind);
- app.innerHTML=buddyHTML(`أنهيت ${EDU_TITLES[eduKind]} 🎉 أجبت ${eduRight} من ${eduQueue.length} · +10 XP. كل كلمة دخلت جدول مراجعتك المتباعدة 🧠🦊`,"celebrate")+
+ app.innerHTML=helperBuddyHTML(EDU_HELPER[eduKind],`أنهيت ${EDU_TITLES[eduKind]} 🎉 أجبت ${eduRight} من ${eduQueue.length} · +10 XP. كل كلمة دخلت جدول مراجعتك المتباعدة 🧠`)++
  `<button class="btn" id="again">العب مجددًا</button><button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
  document.getElementById("home").onclick=showHome;
  document.getElementById("again").onclick=()=>startEduGame(eduKind);}
@@ -1978,10 +1997,10 @@ function eduQ(){if(eduIdx>=eduQueue.length){eduEnd();return;}
   const sent=fr.en.map(t=>t.toLowerCase()===w.en.toLowerCase()?"_____":t).join(" ");
   prompt=`📖 أكمل الجملة: <b dir="ltr">${esc(sent)}</b><br><small>${esc(fr.ar)}</small>`;
   opts=shuffle([w,...shuffle(pool).slice(0,3)]);}
- else{speakText=w.en;prompt=`🗣️ اسمع فوكس وكرّر بصوتك: <b>${esc(w.en)}</b> = ${esc(w.ar)}`;
+ else{speakText=w.en;prompt=`🗣️ اسمع روبو وكرّر بصوتك: <b>${esc(w.en)}</b> = ${esc(w.ar)}`;
   opts=shuffle([w,...shuffle(pool).slice(0,3)]);}
  app.innerHTML=`<div class="topbar"><span>${EDU_TITLES[eduKind]}</span><span>${eduIdx+1} من ${eduQueue.length}</span></div>`+
-  buddyHTML(eduKind==="shadow"?"ردّد خلفي بصوت عالٍ، ثم اختر ما سمعته 🦊":"فكّر واسترجع من ذاكرتك 🦊","think")+
+  helperBuddyHTML(EDU_HELPER[eduKind],EDU_HELPER_MSG[eduKind])+
   `<div class="roundtag">${prompt}</div>`+
   (speakText?`<button class="speaker" id="spk">🔊</button>`:"")+
   `<div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}">${eduKind==="cloze"?esc(o.en):wordPic(o)+esc(o.ar)}</button>`).join("")}</div>

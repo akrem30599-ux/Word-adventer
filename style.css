@@ -3225,3 +3225,21 @@ body.home-screen .bottomnav.sprite button{
  body.home-screen .bottomnav.sprite button{height:78px!important}
  body.home-screen .bottomnav.sprite #navHome{height:78px!important}
 }
+
+/* HELPER_RIG_V153 */
+.helper-buddy .helperrig{position:relative;display:block;width:110px;height:110px;animation:helper-breathe 3.6s ease-in-out infinite;transform-origin:50% 98%}
+.helper-buddy .hlayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.helper-buddy .hblink{opacity:0;animation:helper-blink 4.6s linear infinite}
+.helper-buddy .h-wing{animation:helper-wing 2.8s ease-in-out infinite}
+.helper-buddy .h-earl{animation:helper-earl 2.6s ease-in-out infinite}
+.helper-buddy .h-earr{animation:helper-earr 2.6s ease-in-out infinite;animation-delay:.35s}
+.helper-buddy .h-tail{animation:helper-tail 2.4s ease-in-out infinite}
+.helper-buddy .h-star{animation:helper-star 2.2s ease-in-out infinite}
+@keyframes helper-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.012)}}
+@keyframes helper-blink{0%,92%,100%{opacity:0}94%,97%{opacity:1}}
+@keyframes helper-wing{0%,100%{transform:rotate(2deg)}50%{transform:rotate(-5deg)}}
+@keyframes helper-earl{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}60%{transform:rotate(2deg)}}
+@keyframes helper-earr{0%,100%{transform:rotate(0)}30%{transform:rotate(5deg)}60%{transform:rotate(-2deg)}}
+@keyframes helper-tail{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(6deg)}}
+@keyframes helper-star{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.helper-buddy .helperrig,.helper-buddy .hlayer{animation:none!important}.helper-buddy .hblink{display:none}}

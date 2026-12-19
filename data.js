@@ -201,3 +201,4 @@ const FOX_NEW_IMG={};
 const FOX_RIG_IMG={};
 const STAGE_IMG={};
 const LANDSCAPE_IMG={};
+const HELPER_IMG={}; /* HELPER_RIG_V153 */
