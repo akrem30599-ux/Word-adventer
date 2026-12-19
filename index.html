@@ -3218,6 +3218,213 @@ body.home-screen .bottomnav.sprite button{
 @keyframes helper-star{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){.helper-buddy .helperrig,.helper-buddy .hlayer{animation:none!important}.helper-buddy .hblink{display:none}}
 
+
+
+/* FINAL HOME REPAIR v160 — consolidate the conflicting mobile overrides.
+   Keep the approved artwork and live controls; only correct composition. */
+@media (max-width: 600px) {
+  body.home-screen { overflow-x:hidden!important; }
+  body.home-screen #app {
+    padding:7px 7px calc(104px + env(safe-area-inset-bottom))!important;
+    max-width:560px!important;
+  }
+  body.home-screen .home-dashboard.adventure-home {
+    gap:6px!important;
+  }
+  body.home-screen .home-stats {
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:5px!important;
+    direction:ltr!important;
+    padding:2px!important;
+  }
+  body.home-screen .home-stats .stat-chip {
+    height:46px!important;
+    min-width:0!important;
+    padding:3px 4px!important;
+    border-radius:17px!important;
+    gap:3px!important;
+  }
+  body.home-screen .home-stats .stat-icon {
+    width:27px!important;height:27px!important;flex-basis:27px!important;
+  }
+  body.home-screen .home-stats .stat-chip b {
+    font-size:clamp(14px,4vw,19px)!important;
+  }
+  body.home-screen .adventure-brand {
+    width:82%!important;
+    min-height:86px!important;
+    margin:8px auto 5px!important;
+    padding:12px 7px 8px!important;
+  }
+  body.home-screen .adventure-brand strong {
+    font-size:clamp(26px,7vw,35px)!important;
+  }
+  body.home-screen .adventure-brand small {
+    font-size:clamp(16px,4.4vw,22px)!important;
+  }
+
+  /* One continuous scenic portrait panel — no extra framed sub-panel. */
+  body.home-screen .home-adventure-board {
+    width:100%!important;
+    height:clamp(575px,69svh,660px)!important;
+    min-height:575px!important;
+    overflow:hidden!important;
+    border:0!important;
+    border-radius:18px!important;
+    margin:0 auto!important;
+  }
+  body.home-screen .home-world-scene {
+    inset:0!important;
+    width:100%!important;height:100%!important;
+    border:2px solid #ffe5a5!important;
+    border-radius:18px!important;
+    background-size:cover!important;
+    background-position:61% center!important;
+    box-shadow:inset 0 0 0 2px #b86a28!important;
+  }
+
+  /* Fox is the main hero, full body and clearly larger on the left. */
+  body.home-screen .home-buddy #foxNewHome {
+    left:-2%!important;
+    bottom:1%!important;
+    width:61%!important;
+    height:74%!important;
+    max-width:270px!important;
+    max-height:none!important;
+    align-items:flex-end!important;
+    justify-content:flex-start!important;
+  }
+  body.home-screen .home-buddy #foxNewHome img.fox-hero {
+    display:block!important;
+    width:100%!important;height:100%!important;
+    max-width:none!important;max-height:none!important;
+    object-fit:contain!important;
+    object-position:left bottom!important;
+  }
+
+  /* Speech bubble stays above the stage card and does not cover Fox's face. */
+  body.home-screen .home-buddy .bubble {
+    top:5%!important;
+    left:42%!important;
+    width:43%!important;
+    max-width:220px!important;
+    min-height:100px!important;
+    padding:10px 8px!important;
+    font-size:clamp(14px,3.9vw,17px)!important;
+    line-height:1.35!important;
+    border-width:3px!important;
+    border-radius:26px!important;
+  }
+
+  /* Compact world card: title, landscape preview, stage number and stars only. */
+  body.home-screen .home-stage.wood {
+    top:40%!important;
+    right:2%!important;
+    width:36%!important;
+    max-width:170px!important;
+    padding:5px!important;
+    border-width:4px!important;
+    border-radius:19px!important;
+  }
+  body.home-screen .home-stage .ws-head {
+    min-height:34px!important;
+    padding:2px 3px!important;
+    gap:2px!important;
+    border-radius:11px!important;
+  }
+  body.home-screen .home-stage .ws-head h2 {
+    font-size:clamp(10px,2.7vw,13px)!important;
+    white-space:nowrap!important;
+  }
+  body.home-screen .home-stage .ws-globe {font-size:17px!important}
+  body.home-screen .home-stage .ws-num {
+    width:29px!important;min-width:29px!important;
+    min-height:32px!important;border-radius:9px!important;
+  }
+  body.home-screen .home-stage .ws-body {
+    gap:3px!important;padding:4px!important;
+  }
+  body.home-screen .home-stage .ws-thumb {
+    height:62px!important;min-height:62px!important;
+    border-radius:8px!important;
+    background-position:76% 32%!important;
+  }
+  body.home-screen .home-stage .ws-chip {
+    font-size:9px!important;padding:3px 2px!important;
+  }
+  body.home-screen .home-stage .ws-info {
+    min-height:18px!important;gap:0!important;
+  }
+  body.home-screen .home-stage .ws-row {font-size:10px!important}
+  body.home-screen .home-stage .ws-stars {font-size:14px!important}
+
+  /* Main CTA is placed independently so the card cannot stretch it. */
+  body.home-screen .home-main-cta {
+    position:absolute!important;
+    left:3%!important;right:auto!important;
+    bottom:3%!important;top:auto!important;
+    width:57%!important;
+    min-height:66px!important;
+    padding:7px 9px!important;
+    border:4px solid #ffdf69!important;
+    border-radius:29px!important;
+    background:linear-gradient(180deg,#aaff27 0%,#55d600 55%,#168900 100%)!important;
+    box-shadow:inset 0 3px 0 #ffffffaa,0 5px 0 #784016,0 9px 14px #173d5b66!important;
+    font-size:clamp(17px,4.8vw,22px)!important;
+    z-index:12!important;
+  }
+
+  /* Bottom wooden dock with five real approved illustrations. */
+  body.home-screen .bottomnav.sprite {
+    position:fixed!important;
+    left:0!important;right:0!important;bottom:0!important;
+    z-index:100!important;
+    display:flex!important;
+    align-items:flex-end!important;
+    justify-content:space-between!important;
+    gap:0!important;
+    min-height:94px!important;
+    padding:6px 4px calc(5px + env(safe-area-inset-bottom))!important;
+    background:linear-gradient(180deg,#ffd68b 0%,#d47a2b 55%,#854116 100%)!important;
+    border:4px solid #783b13!important;
+    border-bottom:0!important;
+    border-radius:22px 22px 0 0!important;
+    box-shadow:inset 0 4px 0 #fff0b1,0 -4px 12px #173d5b44!important;
+  }
+  body.home-screen .bottomnav.sprite button {
+    flex:1 1 20%!important;
+    width:20%!important;max-width:20%!important;min-width:0!important;
+    height:79px!important;
+    margin:0!important;padding:0!important;
+    border:0!important;border-radius:0!important;
+    background-color:transparent!important;
+    background-repeat:no-repeat!important;
+    background-position:center bottom!important;
+    background-size:100% 100%!important;
+    box-shadow:none!important;
+    filter:none!important;
+  }
+  body.home-screen .bottomnav.sprite #navBook {background-image:var(--home-nav-book)!important}
+  body.home-screen .bottomnav.sprite #navTrain {background-image:var(--home-nav-train)!important}
+  body.home-screen .bottomnav.sprite #navHome {background-image:var(--home-nav-home)!important;height:83px!important}
+  body.home-screen .bottomnav.sprite #navShop {background-image:var(--home-nav-shop)!important}
+  body.home-screen .bottomnav.sprite #navProfile {background-image:var(--home-nav-profile)!important}
+  body.home-screen .bottomnav.sprite button:before,
+  body.home-screen .bottomnav.sprite button:after {content:none!important;display:none!important}
+}
+@media (max-width:360px) {
+  body.home-screen .home-adventure-board {height:570px!important}
+  body.home-screen .home-stage.wood {width:37%!important;right:1%!important}
+  body.home-screen .home-buddy .bubble {left:40%!important;width:45%!important;font-size:14px!important}
+  body.home-screen .home-main-cta {width:59%!important;min-height:62px!important}
+  body.home-screen .bottomnav.sprite button {height:72px!important}
+}
+@media (min-width:391px) and (max-width:600px) {
+  body.home-screen .home-adventure-board {height:650px!important}
+  body.home-screen .home-stage.wood {width:36%!important}
+}
+
 </style>
 <script>
 /* REFACTOR_V131 data */
@@ -3433,7 +3640,7 @@ window.LANDSCAPE_IMG=LANDSCAPE_IMG;window.HELPER_IMG=HELPER_IMG;
 /* ONE_FILE_HOME_V159: home renders immediately; image packs load in background
    by priority with visible progress + per-pack retry. Never block on packs. */
 (function(){
- var V="159";
+ var V="160";
  var packs=[
   {name:"home",label:"صور الرئيسية",url:"images/home.b64.json?v="+V},
   {name:"fox",label:"صور فوكس",url:"images/fox.b64.json?v="+V},
@@ -6139,7 +6346,7 @@ window.FoxAnim={
 if ("serviceWorker" in navigator) {
   var reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",function(){
-    if(reloaded||sessionStorage.getItem("wa159reloaded"))return;
+    if(reloaded||sessionStorage.getItem("wa160reloaded"))return;
     reloaded=true;try{sessionStorage.setItem("wa159reloaded","1");}catch(e){}
     location.reload();
   });
@@ -6153,7 +6360,7 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 <script>
-setTimeout(function(){var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">تأخر بدء اللعبة. اضغط إعادة المحاولة.</p><button onclick="location.replace(location.pathname+\'?v=158&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';}},8000);
+setTimeout(function(){var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">تأخر بدء اللعبة. اضغط إعادة المحاولة.</p><button onclick="location.replace(location.pathname+\'?v=160&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';}},8000);
 </script>
 </body>
 </html>
