@@ -3423,17 +3423,17 @@ const FOX_RIG_IMG={};
 const STAGE_IMG={};
 const LANDSCAPE_IMG={};
 const HELPER_IMG={}; /* HELPER_RIG_V153 */
-/* ONE_FILE_HOME_V158: expose image stores so the pack loader fills the same objects the game reads */
+/* ONE_FILE_HOME_V159: expose image stores so the pack loader fills the same objects the game reads */
 window.ASSETS=ASSETS;window.WORDIMG=WORDIMG;window.SCARF_ASSETS=SCARF_ASSETS;
 window.FOX_NEW_IMG=FOX_NEW_IMG;window.FOX_RIG_IMG=FOX_RIG_IMG;window.STAGE_IMG=STAGE_IMG;
 window.LANDSCAPE_IMG=LANDSCAPE_IMG;window.HELPER_IMG=HELPER_IMG;
 
 </script>
 <script>
-/* ONE_FILE_HOME_V158: home renders immediately; image packs load in background
+/* ONE_FILE_HOME_V159: home renders immediately; image packs load in background
    by priority with visible progress + per-pack retry. Never block on packs. */
 (function(){
- var V="158";
+ var V="159";
  var packs=[
   {name:"home",label:"صور الرئيسية",url:"images/home.b64.json?v="+V},
   {name:"fox",label:"صور فوكس",url:"images/fox.b64.json?v="+V},
@@ -3762,37 +3762,105 @@ function startStrengthen(i){
 
 /* ---- Phase 4: backup, stats, stories, weekly challenge ---- */
 
+/* SAVE_HARDEN_V159: never reject a whole save for one bad field.
+   Sanitize field-by-field, fill defaults, preserve all valid progress. */
 function migrateSave(raw){
  if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
  const isObj=v=>v&&typeof v==="object"&&!Array.isArray(v);
- // reject structurally corrupt fields instead of silently keeping them
- for(const k of ["stars","wordStats","shop","learnStreak","hearts","activityLog","missions","reminder","stageStrength","srs","degrees","ielts"])
-  if(raw[k]!==undefined&&!isObj(raw[k]))return null;
- if(raw.shop&&raw.shop.owned!==undefined&&!Array.isArray(raw.shop.owned))return null;
- if(raw.learnStreak&&(typeof raw.learnStreak.date!=="string"||typeof raw.learnStreak.count!=="number"))return null;
- if(raw.hearts&&typeof raw.hearts.count!=="number")return null;
+ const num=(v,d)=>{const n=Number(v);return Number.isFinite(n)?n:(d||0);};
+ const clampInt=(v,lo,hi,d)=>Math.max(lo,Math.min(hi,Math.floor(num(v,d))));
+ const dateStr=v=>(typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v))?v:undefined;
  const out={...raw};
- out.stars=isObj(out.stars)?out.stars:{};
- const safeStars={};
- STAGES.forEach((_,i)=>{const v=Number(out.stars[i]);
-  if(Number.isFinite(v)&&v>0)safeStars[i]=Math.max(1,Math.min(3,Math.floor(v)));});
+ // stars: keep only real stages, 1..3
+ const safeStars={};const rawStars=isObj(out.stars)?out.stars:{};
+ STAGES.forEach((_,i)=>{const v=num(rawStars[i]);if(v>0)safeStars[i]=clampInt(v,1,3);});
  out.stars=safeStars;
- out.xp=Math.max(0,Number(out.xp)||0);
- out.gems=Math.max(0,Number(out.gems)||0);
- if(out.hearts)out.hearts={count:Math.max(0,Math.min(CONFIG.MAX_HEARTS+1,Math.floor(out.hearts.count))),
-   lastRegen:Number(out.hearts.lastRegen)||Date.now()};
- // HEARTS_COMPLETE_V136 · HOME_EXACT_V137 fields: additive, old saves simply get safe defaults
- out.perfectLessons=Math.max(0,Math.min(2,Math.floor(Number(out.perfectLessons)||0)));
- out.heartStreak3RewardFor=Math.max(0,Math.floor(Number(out.heartStreak3RewardFor)||0));
- out.goldenFridayDate=(typeof out.goldenFridayDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(out.goldenFridayDate))?out.goldenFridayDate:undefined;
- if(out.learnStreak)out.learnStreak={date:out.learnStreak.date,
-   count:Math.max(0,Math.floor(out.learnStreak.count))};
- out.freezes=Math.max(0,Math.min(CONFIG.MAX_FREEZES,Math.floor(Number(out.freezes)||0)));
- if(out.daily&&typeof out.daily==="object")out.daily={...out.daily,score:Math.max(0,Math.min(5,Number(out.daily.score)||0)),streak:Math.max(0,Math.floor(Number(out.daily.streak)||0))};
- if(out.tierTests&&typeof out.tierTests==="object"){const tt={};for(const k in out.tierTests)tt[k]=Math.max(0,Math.min(10,Number(out.tierTests[k])||0));out.tierTests=tt;}
- out.dailyGoalNext=[10,30,60].includes(Number(out.dailyGoalNext))?Number(out.dailyGoalNext):undefined;
- out.schemaVersion=CONFIG.SCHEMA_VERSION;
- out.version=CONFIG.SCHEMA_VERSION;
+ out.xp=Math.max(0,num(out.xp));out.gems=Math.max(0,num(out.gems));
+ out.freezes=clampInt(out.freezes,0,CONFIG.MAX_FREEZES);
+ out.playDays=Math.max(0,Math.floor(num(out.playDays)));
+ out.muted=!!out.muted;out.freezeMsg=!!out.freezeMsg;
+ // hearts
+ const h=isObj(out.hearts)?out.hearts:{};
+ out.hearts={count:clampInt(h.count,0,CONFIG.MAX_HEARTS+1,CONFIG.MAX_HEARTS),
+   lastRegen:num(h.lastRegen)>0?num(h.lastRegen):Date.now()};
+ if(h.count===undefined)out.hearts.count=CONFIG.MAX_HEARTS;
+ out.perfectLessons=clampInt(out.perfectLessons,0,2);
+ out.heartStreak3RewardFor=Math.max(0,Math.floor(num(out.heartStreak3RewardFor)));
+ out.heartStreakRewardFor=Math.max(0,Math.floor(num(out.heartStreakRewardFor)));
+ out.goldenFridayDate=dateStr(out.goldenFridayDate);
+ out.heartMissionRewardDate=dateStr(out.heartMissionRewardDate);
+ out.heartTrainingRewardDate=dateStr(out.heartTrainingRewardDate);
+ out.lastGreetDay=dateStr(out.lastGreetDay);
+ // streak
+ const ls=isObj(out.learnStreak)?out.learnStreak:{};
+ out.learnStreak={date:dateStr(ls.date)||"",count:Math.max(0,Math.floor(num(ls.count)))};
+ // shop / scarves
+ const shop=isObj(out.shop)?out.shop:{};
+ out.shop={owned:Array.isArray(shop.owned)?shop.owned.filter(x=>typeof x==="string"):[],
+   equipped:typeof shop.equipped==="string"?shop.equipped:null};
+ out.scarf=typeof out.scarf==="string"?out.scarf:"green";
+ out.scarfOwned=Array.isArray(out.scarfOwned)?out.scarfOwned.filter(x=>typeof x==="string"):["green"];
+ if(!out.scarfOwned.includes(out.scarf))out.scarfOwned.push(out.scarf);
+ // word stats
+ const ws=isObj(out.wordStats)?out.wordStats:{};const safeWs={};
+ for(const k in ws){const e=ws[k];if(isObj(e))safeWs[k]={wrong:Math.max(0,Math.floor(num(e.wrong))),correct:Math.max(0,Math.floor(num(e.correct)))};}
+ out.wordStats=safeWs;
+ // srs
+ const srs=isObj(out.srs)?out.srs:{};const safeSrs={};
+ for(const k in srs){const e=srs[k];if(!isObj(e))continue;
+  safeSrs[k]={interval:clampInt(e.interval,0,60),ease:Math.max(1.3,Math.min(2.8,num(e.ease,2.5)||2.5)),
+   due:dateStr(e.due)||"",reps:Math.max(0,Math.floor(num(e.reps))),
+   mastery:clampInt(e.mastery,0,5),last:dateStr(e.last)||""};}
+ out.srs=safeSrs;
+ // degrees
+ const dg=isObj(out.degrees)?out.degrees:{};
+ out.degrees={certified:Array.isArray(dg.certified)?dg.certified.map(x=>Math.floor(num(x))).filter(x=>x>=1&&x<=DEGREES.length):[],
+   placementDegree:clampInt(dg.placementDegree,1,DEGREES.length,1)};
+ // reminder / goals
+ const rm=isObj(out.reminder)?out.reminder:{};
+ out.reminder={on:!!rm.on,hour:clampInt(rm.hour,0,23,19),lastNotified:dateStr(rm.lastNotified)};
+ out.dailyGoal=[10,30,60].includes(num(out.dailyGoal))?num(out.dailyGoal):0;
+ out.dailyGoalNext=[10,30,60].includes(num(out.dailyGoalNext))?num(out.dailyGoalNext):undefined;
+ const xt=isObj(out.xpToday)?out.xpToday:{};
+ out.xpToday={date:dateStr(xt.date)||"",xp:Math.max(0,num(xt.xp)),goalCelebrated:!!xt.goalCelebrated};
+ const xd=isObj(out.xpDaily)?out.xpDaily:{};const safeXd={};
+ for(const k in xd)if(dateStr(k))safeXd[k]=Math.max(0,num(xd[k]));
+ out.xpDaily=safeXd;
+ const xs=isObj(out.xpStages)?out.xpStages:{};const safeXs={};
+ for(const k in xs)safeXs[k]=Math.max(0,num(xs[k]));
+ out.xpStages=safeXs;
+ // missions / daily / tier tests
+ const ms=isObj(out.missions)?out.missions:{};
+ out.missions={date:dateStr(ms.date)||"",answers:Math.max(0,Math.floor(num(ms.answers))),
+   hard:Math.max(0,Math.floor(num(ms.hard))),activities:Math.max(0,Math.floor(num(ms.activities))),claimed:!!ms.claimed};
+ const dy=isObj(out.daily)?out.daily:{};
+ out.daily={date:dateStr(dy.date)||"",score:clampInt(dy.score,0,5),streak:Math.max(0,Math.floor(num(dy.streak)))};
+ const tt=isObj(out.tierTests)?out.tierTests:{};const safeTt={};
+ for(const k in tt)safeTt[k]=clampInt(tt[k],0,10);
+ out.tierTests=safeTt;
+ // activity log / stage strength / stories
+ const al=isObj(out.activityLog)?out.activityLog:{};const safeAl={};
+ for(const k in al){if(!dateStr(k))continue;const e=al[k];
+  safeAl[k]=typeof e==="number"?{xp:Math.max(0,num(e)),mistakes:0}
+   :isObj(e)?{xp:Math.max(0,num(e.xp)),mistakes:Math.max(0,Math.floor(num(e.mistakes)))}:{xp:0,mistakes:0};}
+ out.activityLog=safeAl;
+ const ss=isObj(out.stageStrength)?out.stageStrength:{};const safeSs={};
+ for(const k in ss){const e=ss[k];if(isObj(e)&&num(e.last)>0)safeSs[k]={last:num(e.last)};}
+ out.stageStrength=safeSs;
+ const sd=isObj(out.storyDone)?out.storyDone:{};const safeSd={};
+ for(const k in sd)safeSd[k]=dateStr(sd[k])||true;
+ out.storyDone=safeSd;
+ // placement / weekly / ielts / export markers
+ out.placement=["beginner","intermediate","advanced"].includes(out.placement)?out.placement:undefined;
+ const wr=isObj(out.weeklyReward)?out.weeklyReward:null;
+ out.weeklyReward=wr?{forWeek:dateStr(wr.forWeek)||"",rank:Math.max(0,Math.floor(num(wr.rank))),
+   xp:Math.max(0,num(wr.xp)),gems:Math.max(0,num(wr.gems))}:undefined;
+ const ie=isObj(out.ielts)?out.ielts:{};
+ out.ielts={...ie,target:Math.max(0,Math.min(9,num(ie.target,6)||6)),
+   examDate:dateStr(ie.examDate),results:isObj(ie.results)?ie.results:{}};
+ out.lastExport=num(out.lastExport)>0?num(out.lastExport):undefined;
+ out.lastExportPlayDays=Math.max(0,Math.floor(num(out.lastExportPlayDays)));
+ out.schemaVersion=CONFIG.SCHEMA_VERSION;out.version=CONFIG.SCHEMA_VERSION;
  return out;
 }
 function validateImport(data){
@@ -5971,7 +6039,22 @@ function waRefreshPackImages(){
 }
 document.addEventListener("wa-pack",waRefreshPackImages);
 
-showHome();waRefreshPackImages();
+/* SAVE_HARDEN_V159: init can never leave a blank screen */
+(function bootHome(){
+ try{showHome();}
+ catch(e1){
+  try{save=migrateSave(save)||migrateSave({stars:{}});persist();showHome();}
+  catch(e2){
+   try{save=migrateSave({stars:{}});showHome();}
+   catch(e3){
+    app.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div>'
+     +'<p style="font-weight:800;color:#24304d">حدث خلل أثناء بدء اللعبة، وتقدمك محفوظ. اضغط إعادة المحاولة.</p>'
+     +'<button onclick="location.replace(location.pathname+\'?v=159&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';
+   }
+  }
+ }
+})();
+waRefreshPackImages();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 
 window.FoxAnim={
@@ -6052,12 +6135,12 @@ window.FoxAnim={
 
 </script>
 <script>
-/* SELF_UPDATE_V158: force-update old service workers, reload once on takeover */
+/* SELF_UPDATE_V159: force-update old service workers, reload once on takeover */
 if ("serviceWorker" in navigator) {
   var reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",function(){
-    if(reloaded||sessionStorage.getItem("wa158reloaded"))return;
-    reloaded=true;try{sessionStorage.setItem("wa158reloaded","1");}catch(e){}
+    if(reloaded||sessionStorage.getItem("wa159reloaded"))return;
+    reloaded=true;try{sessionStorage.setItem("wa159reloaded","1");}catch(e){}
     location.reload();
   });
   window.addEventListener("load",function(){
