@@ -1,11 +1,8 @@
-/* SELF_UPDATE_V156: single current version; every old cache deleted on activate */
-const CACHE = "word-adventure-v156";
-const ASSETS = ["./", "./index.html", "./manifest.json?v=156", "./icon.svg?v=156",
-  "./style.css?v=156", "./data.js?v=156", "./game.js?v=156",
-  "./images/words.b64.json?v=156", "./images/fox.b64.json?v=156",
-  "./images/scarves.b64.json?v=156", "./images/map.b64.json?v=156",
-  "./images/home.b64.json?v=156", "./images/helpers.b64.json?v=156",
-  "./images/home-world.svg?v=156"];
+/* INSTANT_HOME_V157: single current version; every old cache deleted on activate */
+const CACHE = "word-adventure-v157";
+const ASSETS = ["./", "./index.html", "./manifest.json?v=157", "./icon.svg?v=157",
+  "./style.css?v=157", "./data.js?v=157", "./game.js?v=157",
+  "./images/home-world.svg?v=157"];
 self.addEventListener("message", e => {
   if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });

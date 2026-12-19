@@ -201,3 +201,7 @@ const FOX_RIG_IMG={};
 const STAGE_IMG={};
 const LANDSCAPE_IMG={};
 const HELPER_IMG={}; /* HELPER_RIG_V153 */
+/* INSTANT_HOME_V157: expose image stores so the pack loader fills the same objects the game reads */
+window.ASSETS=ASSETS;window.WORDIMG=WORDIMG;window.SCARF_ASSETS=SCARF_ASSETS;
+window.FOX_NEW_IMG=FOX_NEW_IMG;window.FOX_RIG_IMG=FOX_RIG_IMG;window.STAGE_IMG=STAGE_IMG;
+window.LANDSCAPE_IMG=LANDSCAPE_IMG;window.HELPER_IMG=HELPER_IMG;

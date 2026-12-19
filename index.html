@@ -9,49 +9,84 @@
 <meta name="theme-color" content="#f7f9ff">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="description" content="لعبة تعليمية بسيطة لتعلّم كلمات إنجليزية: استمع واختر، ابنِ الكلمة، وطابق البطاقات.">
-<link rel="stylesheet" href="style.css?v=156">
-<script src="data.js?v=156"></script>
+<link rel="stylesheet" href="style.css?v=157">
+<script src="data.js?v=157"></script>
 <script>
-/* SELF_UPDATE_V156 loader: one current version, visible retry, never silent-empty */
+/* INSTANT_HOME_V157: home renders immediately; image packs load in background
+   by priority with visible progress + per-pack retry. Never block on packs. */
 (function(){
- var V="156";
- var bundles=["images/words.b64.json?v="+V,"images/fox.b64.json?v="+V,"images/scarves.b64.json?v="+V,"images/map.b64.json?v="+V,"images/home.b64.json?v="+V,"images/helpers.b64.json?v="+V];
- function app(){return document.getElementById("app");}
- function showMsg(html){var a=app();if(a&&!a.dataset.ready)a.innerHTML=html;}
- function retryBtn(){return '<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">تعذّر تحميل اللعبة. تحقق من الإنترنت ثم أعد المحاولة.</p><button onclick="location.replace(location.pathname+\'?v=156\')" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';}
- function loading(){showMsg('<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">جارٍ تحميل المغامرة…</p></div>');}
- if(document.body)loading();else document.addEventListener("DOMContentLoaded",loading);
- // watchdog: if game never rendered, show retry instead of empty screen
- setTimeout(function(){var a=app();if(a&&!a.dataset.ready&&a.innerHTML.indexOf("إعادة")<0&&a.textContent.indexOf("جارٍ")>=0)showMsg(retryBtn());},15000);
+ var V="157";
+ var packs=[
+  {name:"home",label:"صور الرئيسية",url:"images/home.b64.json?v="+V},
+  {name:"fox",label:"صور فوكس",url:"images/fox.b64.json?v="+V},
+  {name:"map",label:"صور الخريطة",url:"images/map.b64.json?v="+V},
+  {name:"words",label:"صور الكلمات",url:"images/words.b64.json?v="+V},
+  {name:"helpers",label:"صور الشخصيات",url:"images/helpers.b64.json?v="+V},
+  {name:"scarves",label:"صور الأوشحة",url:"images/scarves.b64.json?v="+V}];
  ["ASSETS","WORDIMG","SCARF_ASSETS","FOX_NEW_IMG","FOX_RIG_IMG","STAGE_IMG","LANDSCAPE_IMG","HELPER_IMG"].forEach(function(n){if(typeof window[n]==="undefined")window[n]={};});
  var targets={ASSETS:window.ASSETS,WORDIMG:window.WORDIMG,SCARF_ASSETS:window.SCARF_ASSETS,FOX_NEW_IMG:window.FOX_NEW_IMG,FOX_RIG_IMG:window.FOX_RIG_IMG,STAGE_IMG:window.STAGE_IMG,LANDSCAPE_IMG:window.LANDSCAPE_IMG,HELPER_IMG:window.HELPER_IMG};
  function fill(target,flat){Object.keys(flat).forEach(function(key){var parts=key.split("-").slice(1),node=target;for(var i=0;i<parts.length-1;i++){if(!node[parts[i]])node[parts[i]]={};node=node[parts[i]];}node[parts[parts.length-1]]="data:"+flat[key].mime+";base64,"+flat[key].b64;});}
+ function applyHome(p){window.HOME137=window.HOME137||{};
+   Object.keys(p).forEach(function(k){var uri="data:"+p[k].mime+";base64,"+p[k].b64;window.HOME137[k]=uri;document.documentElement.style.setProperty("--home-"+k,'url("'+uri+'")');});
+   [["homeIconHeart","icon-heart"],["homeIconFire","icon-fire"],["homeIconXp","icon-xp"]].forEach(function(pair){var el=document.getElementById(pair[0]);if(el&&window.HOME137[pair[1]])el.setAttribute("href",window.HOME137[pair[1]]);});
+ }
+ var done=0,failed=[];
+ function pill(){
+   var el=document.getElementById("waPackPill");
+   if(!el){el=document.createElement("div");el.id="waPackPill";
+     el.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:9999;background:#24304d;color:#fff;border-radius:999px;padding:8px 16px;font:700 13px system-ui;box-shadow:0 4px 16px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;max-width:92vw";
+     document.body.appendChild(el);}
+   return el;
+ }
+ function showProgress(){
+   if(!document.body)return;
+   if(done>=packs.length&&!failed.length){var el=document.getElementById("waPackPill");if(el)el.remove();return;}
+   var el=pill();
+   if(failed.length&&done+failed.length>=packs.length){
+     el.innerHTML="<span>تعذّر تحميل بعض الصور</span>";
+     var b=document.createElement("button");b.textContent="إعادة المحاولة";
+     b.style.cssText="border:0;border-radius:999px;background:#58cc02;color:#fff;font:800 13px system-ui;padding:6px 14px;min-height:36px";
+     b.onclick=function(){var f=failed;failed=[];showProgress();chain(f);};
+     el.appendChild(b);
+   }else{
+     el.textContent="جارٍ تحميل الصور في الخلفية… "+done+"/"+packs.length;
+   }
+ }
  function getJSON(u,attempt){
    var url=attempt?u+"&r="+Date.now():u;
    var ctl=("AbortController" in window)?new AbortController():null;
-   var timer=ctl?setTimeout(function(){ctl.abort();},9000):null;
+   var timer=ctl?setTimeout(function(){ctl.abort();},12000):null;
    var req;
    if(window.fetch){req=fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
-   else{req=new Promise(function(res,rej){var x=new XMLHttpRequest();x.open("GET",url);x.timeout=9000;x.onload=function(){try{res(JSON.parse(x.responseText));}catch(e){rej(e);}};x.onerror=rej;x.ontimeout=rej;x.send();});}
+   else{req=new Promise(function(res,rej){var x=new XMLHttpRequest();x.open("GET",url);x.timeout=12000;x.onload=function(){try{res(JSON.parse(x.responseText));}catch(e){rej(e);}};x.onerror=rej;x.ontimeout=rej;x.send();});}
    return req.then(function(v){if(timer)clearTimeout(timer);return v;})
      .catch(function(e){if(timer)clearTimeout(timer);if(!attempt)return getJSON(u,1);throw e;});
  }
- Promise.allSettled(bundles.map(function(u){return getJSON(u,0);}))
- .then(function(results){
-   var ok=0;
-   results.forEach(function(r){if(r.status==="fulfilled"){ok++;Object.keys(r.value).forEach(function(name){if(targets[name])fill(targets[name],r.value[name]);});}});
-   results.forEach(function(r){if(r.status==="fulfilled"&&r.value.HOME137){var p=r.value.HOME137;window.HOME137={};
-     Object.keys(p).forEach(function(k){var uri="data:"+p[k].mime+";base64,"+p[k].b64;window.HOME137[k]=uri;document.documentElement.style.setProperty("--home-"+k,'url("'+uri+'")');});
-     [["homeIconHeart","icon-heart"],["homeIconFire","icon-fire"],["homeIconXp","icon-xp"]].forEach(function(pair){var el=document.getElementById(pair[0]);if(el)el.setAttribute("href",window.HOME137[pair[1]]);});
-   }});
-   if(!ok){showMsg(retryBtn());return;}
-   var tries=0;
-   function loadGame(){var sc=document.createElement("script");sc.src="game.js?v="+V+(tries?"&r="+Date.now():"");
-     sc.onerror=function(){tries++;if(tries<2)loadGame();else showMsg(retryBtn());};
-     sc.onload=function(){var a=app();if(a)a.dataset.ready="1";};
-     document.body.appendChild(sc);}
-   if(document.body)loadGame();else document.addEventListener("DOMContentLoaded",loadGame);
- }).catch(function(){showMsg(retryBtn());});
+ function loadPack(pack){
+   return getJSON(pack.url,0).then(function(data){
+     Object.keys(data).forEach(function(name){if(targets[name])fill(targets[name],data[name]);});
+     if(data.HOME137)applyHome(data.HOME137);
+     done++;showProgress();
+     try{document.dispatchEvent(new CustomEvent("wa-pack",{detail:{name:pack.name}}));}catch(e){}
+   }).catch(function(){failed.push(pack);showProgress();});
+ }
+ function chain(list){
+   var seq=Promise.resolve();
+   list.forEach(function(pack){seq=seq.then(function(){return loadPack(pack);});});
+   return seq;
+ }
+ // Start the game NOW; packs stream in behind it.
+ var tries=0;
+ function loadGame(){
+   var sc=document.createElement("script");sc.src="game.js?v="+V+(tries?"&r="+Date.now():"");
+   sc.onerror=function(){tries++;if(tries<2){loadGame();return;}
+     var a=document.getElementById("app");
+     if(a&&!a.dataset.ready)a.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">تعذّر تحميل اللعبة. تحقق من الإنترنت ثم أعد المحاولة.</p><button onclick="location.replace(location.pathname+\'?v=157\')" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';};
+   sc.onload=function(){var a=document.getElementById("app");if(a)a.dataset.ready="1";};
+   document.body.appendChild(sc);
+ }
+ function start(){showProgress();loadGame();chain(packs);}
+ if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
 })();
 </script>
 
@@ -124,12 +159,12 @@
 </nav>
 
 <script>
-/* SELF_UPDATE_V156: force-update old service workers, reload once on takeover */
+/* SELF_UPDATE_V157: force-update old service workers, reload once on takeover */
 if ("serviceWorker" in navigator) {
   var reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",function(){
-    if(reloaded||sessionStorage.getItem("wa156reloaded"))return;
-    reloaded=true;try{sessionStorage.setItem("wa156reloaded","1");}catch(e){}
+    if(reloaded||sessionStorage.getItem("wa157reloaded"))return;
+    reloaded=true;try{sessionStorage.setItem("wa157reloaded","1");}catch(e){}
     location.reload();
   });
   window.addEventListener("load",function(){

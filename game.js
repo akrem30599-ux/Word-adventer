@@ -446,9 +446,9 @@ let foxIdleTimer=null,foxEntered=false,foxLastMood="cheer",foxReactTimer=null;
    Central expression source; old ASSETS/SCARF_ASSETS kept as harmless fallback data.
    Scarf is baked orange in the art (recolor mixes with fur), so equipped scarf
    colors/purchases stay saved but do not recolor the new Fox yet. */
-function foxNewSrc(mood){return FOX_NEW_IMG[FOX_MOOD_MAP[mood]||"idle"]||FOX_NEW_IMG.idle;}
+function foxNewSrc(mood){return FOX_NEW_IMG[FOX_MOOD_MAP[mood]||"idle"]||FOX_NEW_IMG.idle||"";}
 /* FOX_RIG_V122: layered rig parts embedded (binary upload unsupported) */
-function foxRigHTML(){return '<span class="foxrig" aria-hidden="true"><img class="fr-tail" alt="" draggable="false" src="'+FOX_RIG_IMG.tail+'"><img class="fr-base" alt="" draggable="false" src="'+FOX_RIG_IMG.base+'"><span class="fr-head"><span class="fr-tilt"><img decoding="async" alt="" draggable="false" src="'+FOX_RIG_IMG.head+'"><img class="fr-blink" alt="" draggable="false" src="'+FOX_RIG_IMG.blink+'"></span></span></span>';}
+function foxRigHTML(){return '<span class="foxrig" aria-hidden="true"><img class="fr-tail" alt="" draggable="false" src="'+(FOX_RIG_IMG.tail||"")+'"><img class="fr-base" alt="" draggable="false" src="'+(FOX_RIG_IMG.base||"")+'"><span class="fr-head"><span class="fr-tilt"><img decoding="async" alt="" draggable="false" src="'+(FOX_RIG_IMG.head||"")+'"><img class="fr-blink" alt="" draggable="false" src="'+(FOX_RIG_IMG.blink||"")+'"></span></span></span>';}
 window.foxRigHTML=foxRigHTML;
 function foxReact(mood,backTo,ms){
  foxSetMood(mood);
@@ -2383,7 +2383,26 @@ document.getElementById("navShop").onclick=showShop;
 document.getElementById("navProfile").onclick=showProfile;
 window.addEventListener("resize",()=>{if(document.body.classList.contains("map-screen"))drawMapPath();},{passive:true});
 
-showHome();
+/* INSTANT_HOME_V157: packs arrive in background; patch visible images in place */
+function waRefreshPackImages(){
+ document.querySelectorAll("img.foxnew-img").forEach(img=>{
+  const cur=img.getAttribute("src");if(cur&&cur!=="undefined")return;
+  const m=(img.className.match(/fox-(\w+)/)||[])[1]||"idle";
+  const src=(m==="hero"&&window.HOME137&&window.HOME137["fox-hero"])||foxNewSrc(m);
+  if(src){img.src=src;img.style.visibility="visible";}
+ });
+ [[".fr-tail","tail"],[".fr-base","base"],[".fr-head img:not(.fr-blink)","head"],[".fr-blink","blink"]].forEach(([sel,key])=>{
+  document.querySelectorAll(sel).forEach(img=>{const c=img.getAttribute("src");if((!c||c==="undefined")&&FOX_RIG_IMG[key])img.src=FOX_RIG_IMG[key];});
+ });
+ const navArt=window.HOME137||{};
+ [["navBook","nav-book"],["navTrain","nav-train"],["navHome","nav-home"],["navShop","nav-shop"],["navProfile","nav-profile"]].forEach(([id,key])=>{
+  const el=document.getElementById(id);
+  if(el&&navArt[key])el.style.setProperty("background-image",'url("'+navArt[key]+'")',"important");
+ });
+}
+document.addEventListener("wa-pack",waRefreshPackImages);
+
+showHome();waRefreshPackImages();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 
 window.FoxAnim={
@@ -2392,7 +2411,7 @@ window.FoxAnim={
  pose(mood){return (FOX_ANIM_MAP[mood]||FOX_ANIM_MAP.idle).pose;},
  apply(img,mood){
   const cfg=FOX_ANIM_MAP[mood]||FOX_ANIM_MAP.idle;
-  img.src=FOX_NEW_IMG[cfg.pose]||FOX_NEW_IMG.idle;
+  img.src=FOX_NEW_IMG[cfg.pose]||FOX_NEW_IMG.idle||"";
   img.className="foximg foxnew-img fox-"+mood;
   img.dataset.foxAnim=cfg.anim;
   const w=img.closest(".foxwrap");
@@ -2445,7 +2464,7 @@ window.FoxAnim={
    var box=document.getElementById("foxNewHome");
    if(!box||box.dataset.foxnewReady)return;
    box.dataset.foxnewReady="1";
-   box.dataset.fixedFox="1";box.innerHTML='<img class="foxnew-img fox-hero" src="'+((window.HOME137&&window.HOME137["fox-hero"])||IMG.wave||IMG.idle)+'" alt="فوكس" draggable="false">';
+   box.dataset.fixedFox="1";box.innerHTML='<img class="foxnew-img fox-hero" src="'+((window.HOME137&&window.HOME137["fox-hero"])||IMG.wave||IMG.idle||"")+'" alt="فوكس" draggable="false">';
    clearTimeout(timer);
    timer=setTimeout(function(){setPose(box,"idle");},2000);
    if(!box.dataset.foxCycle){box.dataset.foxCycle="1";var flip=false;
