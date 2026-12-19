@@ -2376,8 +2376,8 @@ function winStage(){
  if(rt)rt.onclick=()=>startStage(stageIdx);
  document.getElementById("home").onclick=showHome;
 }
-document.getElementById("navHome").onclick=showAchievements;
-document.getElementById("navTrain").onclick=startSRSReview;
+document.getElementById("navHome").onclick=showHome; /* NAV_FIX_V154 */
+document.getElementById("navTrain").onclick=showTraining; /* NAV_FIX_V154 */
 document.getElementById("navBook").onclick=showNotebook;
 document.getElementById("navShop").onclick=showShop;
 document.getElementById("navProfile").onclick=showProfile;
