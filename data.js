@@ -125,7 +125,6 @@ const DEGREES=[
  {id:5,cefr:"B1.1",name:"الأفكار والمشاعر",icon:"💡",from:16,to:18,focus:"مشاعر وعلوم وبيئة: فهم في سياق"},
  {id:6,cefr:"B1.2",name:"الإتقان",icon:"🏆",from:19,to:21,focus:"عمل وتقنية وأفكار: إنتاج واثق"}];
 const LEVELS=[{xp:0,name:"🌱 مبتدئ"},{xp:100,name:"🧭 مستكشف الكلمات"},{xp:250,name:"⚡ متعلم نشيط"},{xp:500,name:"🏆 بطل المفردات"},{xp:900,name:"🎓 خبير الإنجليزية"},{xp:1500,name:"🦊 أسطورة فوكس"}];
-const FOX_LOTTIE={idle:"assets/fox/idle.json",happy:"assets/fox/happy.json",sad:"assets/fox/sad.json",celebrate:"assets/fox/celebrate.json",think:"assets/fox/think.json"};
 const SHOP=[
  {id:"cap",ic:"🧢",name:"قبعة رياضية",price:30},
  {id:"scarf",ic:"🧣",name:"وشاح المغامرات",price:35},
