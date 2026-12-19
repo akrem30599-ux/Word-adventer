@@ -9,12 +9,12 @@
 <meta name="theme-color" content="#f7f9ff">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="description" content="لعبة تعليمية بسيطة لتعلّم كلمات إنجليزية: استمع واختر، ابنِ الكلمة، وطابق البطاقات.">
-<link rel="stylesheet" href="style.css?v=154">
-<script src="data.js?v=154"></script>
+<link rel="stylesheet" href="style.css?v=155">
+<script src="data.js?v=155"></script>
 <script>
 /* REFACTOR_V137 loader: external image bundles (WebP base64) then game */
 (function(){
- var bundles=["images/words.b64.json?v=137","images/fox.b64.json?v=137","images/scarves.b64.json?v=137","images/map.b64.json?v=137","images/home137.b64.json?v=137","images/helpers.b64.json?v=154"];
+ var bundles=["images/words.b64.json?v=137","images/fox.b64.json?v=137","images/scarves.b64.json?v=137","images/map.b64.json?v=137","images/home137.b64.json?v=137","images/helpers.b64.json?v=155"];
  function fill(target,flat){
    Object.keys(flat).forEach(function(key){
      var parts=key.split("-").slice(1),node=target;
@@ -36,7 +36,7 @@
      [["homeIconHeart","icon-heart"],["homeIconFire","icon-fire"],["homeIconXp","icon-xp"]].forEach(function(pair){
        var el=document.getElementById(pair[0]); if(el)el.setAttribute("href",window.HOME137[pair[1]]); });
    }});
-   window.FOX_NEW_IMG=FOX_NEW_IMG; var loadGame=function(){var sc=document.createElement("script"); sc.src="game.js?v=154"; document.body.appendChild(sc);}; if(document.body)loadGame(); else document.addEventListener("DOMContentLoaded",loadGame);
+   window.FOX_NEW_IMG=FOX_NEW_IMG; var loadGame=function(){var sc=document.createElement("script"); sc.src="game.js?v=155"; document.body.appendChild(sc);}; if(document.body)loadGame(); else document.addEventListener("DOMContentLoaded",loadGame);
  });
 })();
 </script>
@@ -67,9 +67,6 @@
 <symbol id="icon-crown" viewBox="0 0 64 64"><path d="M7 47L11 19l15 13L32 12l6 20 15-13 4 28z" fill="url(#gGold)" stroke="#e0a800" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="38" r="5" fill="url(#gRed)"/><circle cx="17" cy="42" r="3.5" fill="url(#gBlue)"/><circle cx="47" cy="42" r="3.5" fill="url(#gGreen)"/><rect x="7" y="47" width="50" height="8" rx="4" fill="url(#gOrange)"/></symbol>
 <symbol id="icon-medal" viewBox="0 0 64 64"><path d="M21 5l11 21L43 5h13L41 35H23L8 5z" fill="url(#gRed)"/><circle cx="32" cy="45" r="16" fill="url(#gGold)" stroke="#e0a800" stroke-width="3"/><path d="M32 36l2.7 6 6.3.7-4.7 4.2 1.4 6.1L32 49.7 26.3 53l1.4-6.1L23 42.7l6.3-.7z" fill="#fff" opacity=".85"/></symbol>
 <symbol id="icon-flag" viewBox="0 0 64 64"><rect x="13" y="5" width="6" height="54" rx="3" fill="#24304d"/><path d="M19 7h34l-9 12 9 12H19z" fill="url(#gGreen)"/><path d="M19 7h34l-9 12H19z" fill="#fff" opacity=".25"/><circle cx="16" cy="5" r="4" fill="url(#gGold)"/></symbol>
-<symbol id="world-discovery" viewBox="0 0 360 600"><rect width="360" height="600" fill="#dff3ff"/><circle cx="305" cy="70" r="34" fill="#ffe58a"/><ellipse cx="70" cy="85" rx="58" ry="22" fill="#fff"/><ellipse cx="95" cy="72" rx="38" ry="18" fill="#fff"/><ellipse cx="250" cy="160" rx="62" ry="23" fill="#fff" opacity=".9"/><path d="M0 420 Q90 335 180 420 T360 420 V600 H0Z" fill="#bde8a8"/><path d="M0 505 Q90 430 180 505 T360 505 V600 H0Z" fill="#8fd672"/><circle cx="45" cy="470" r="22" fill="#58b368"/><rect x="42" y="485" width="6" height="18" fill="#a9713f"/><circle cx="320" cy="450" r="26" fill="#58b368"/><rect x="317" y="468" width="6" height="20" fill="#a9713f"/></symbol>
-<symbol id="world-middle" viewBox="0 0 360 600"><rect width="360" height="600" fill="#d8f4ef"/><circle cx="60" cy="75" r="36" fill="#ffe58a"/><ellipse cx="260" cy="95" rx="60" ry="22" fill="#fff"/><path d="M0 450 Q120 380 240 450 T360 440 V600 H0Z" fill="#7fd1b9"/><path d="M0 525 Q120 465 240 525 T360 520 V600 H0Z" fill="#4fbfa5"/><path d="M30 520q15-12 30 0M90 555q15-12 30 0M260 545q15-12 30 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/></symbol>
-<symbol id="world-advanced" viewBox="0 0 360 600"><rect width="360" height="600" fill="#2b3566"/><circle cx="50" cy="70" r="3" fill="#fff"/><circle cx="130" cy="45" r="2.5" fill="#fff"/><circle cx="220" cy="85" r="3" fill="#fff"/><circle cx="320" cy="160" r="2.5" fill="#fff"/><path d="M295 55a34 34 0 1 0 22 58 27 27 0 0 1-22-58z" fill="#fff3c4"/><path d="M0 600 L110 325 L195 480 L275 295 L360 600Z" fill="#46508a"/><path d="M110 325l30 50h-60zM275 295l32 54h-64z" fill="#eef2ff"/><path d="M0 600 L70 460 L150 600Z" fill="#39436f"/></symbol>
 </svg>
 <svg xmlns="http://www.w3.org/2000/svg" class="ui-icon-sprite" aria-hidden="true" focusable="false">
  <defs>
