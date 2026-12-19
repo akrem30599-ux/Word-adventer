@@ -1,6 +1,6 @@
 /* ONE_FILE_HOME_V158: index is self-contained; SW never blocks first paint */
-const CACHE="word-adventure-v159";
-const ASSETS=["./","./index.html","./manifest.json?v=159","./icon.svg?v=159","./images/home-world.svg?v=159"];
+const CACHE="word-adventure-v160";
+const ASSETS=["./","./index.html","./manifest.json?v=160","./icon.svg?v=160","./images/home-world.svg?v=160"];
 self.addEventListener("message",e=>{if(e.data&&e.data.type==="SKIP_WAITING")self.skipWaiting();});
 self.addEventListener("install",e=>{e.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.allSettled(ASSETS.map(async u=>{const r=await fetch(u,{cache:"reload"});if(r&&r.ok)await c.put(u,r.clone());}));await self.skipWaiting();})());});
 self.addEventListener("activate",e=>{e.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim();})());});
