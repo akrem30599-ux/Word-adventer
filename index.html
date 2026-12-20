@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl" translate="no">
 <head>
 <meta charset="utf-8">
-<script>/* DIAG_V164 SYNTAX_FIX_V162 NAV_WORLD_FIX_V163 HOME_STEP0_V164 */
+<script>/* DIAG_V165 SYNTAX_FIX_V162 NAV_WORLD_FIX_V163 HOME_STEP0_V164 ACHIEVEMENTS_V165 */
 window.__waErrors=[];
-window.addEventListener("error",function(e){try{window.__waErrors.push((e.message||"error")+" @"+(e.filename||"")+":"+(e.lineno||""));var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">حدث خلل أثناء بدء اللعبة، وتقدمك محفوظ.</p><p style="direction:ltr;font:12px monospace;color:#b91c1c;word-break:break-all">'+window.__waErrors.join("<br>")+'</p><button onclick="location.replace(location.pathname+\'?v=164&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';}}catch(_){}},true);
+window.addEventListener("error",function(e){try{window.__waErrors.push((e.message||"error")+" @"+(e.filename||"")+":"+(e.lineno||""));var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">حدث خلل أثناء بدء اللعبة، وتقدمك محفوظ.</p><p style="direction:ltr;font:12px monospace;color:#b91c1c;word-break:break-all">'+window.__waErrors.join("<br>")+'</p><button onclick="location.replace(location.pathname+\'?v=165&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';}}catch(_){}},true);
 window.addEventListener("unhandledrejection",function(e){try{window.__waErrors.push("promise: "+((e.reason&&e.reason.message)||e.reason));}catch(_){}});
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3100,7 +3100,7 @@ window.LANDSCAPE_IMG=LANDSCAPE_IMG;window.HELPER_IMG=HELPER_IMG;
 /* ONE_FILE_HOME_V159: home renders immediately; image packs load in background
    by priority with visible progress + per-pack retry. Never block on packs. */
 (function(){
- var V="164";
+ var V="165";
  var packs=[
   {name:"home",label:"صور الرئيسية",url:"images/home.b64.json?v="+V},
   {name:"fox",label:"صور فوكس",url:"images/fox.b64.json?v="+V},
@@ -3654,8 +3654,10 @@ function showProfile(){
  const {wk,board}=weeklyBoard();
  const myRank=board.findIndex(b=>b.me)+1;
  const exportDue=(save.playDays||0)-(save.lastExportPlayDays||0)>=CONFIG.EXPORT_REMIND_PLAY_DAYS;
+ const achList=achievements(); /* STEP1_ACHIEVEMENTS_ENTRY */
  app.innerHTML=`<div class="roundtag">👤 ملفي وإحصائياتي</div>
  ${buddyHTML(`أنت في المركز <b>${myRank}</b> في تحدي فوكس الأسبوعي 🦊 واصل لتتصدر!`,"proud")}
+ <button class="btn" id="achBtn" style="min-height:56px">🏅 الإنجازات · ${achList.filter(a=>a.done).length} من ${achList.length}</button>
  ${rewardMsg?`<div class="missions"><p>🎁 مكافأة الأسبوع الماضي: المركز ${rewardMsg.rank} — حصلت على 💎 ${rewardMsg.gems} جوهرة!</p></div>`:""}
  <div class="missions"><p>🏆 <b>تحدي فوكس الأسبوعي</b> (أسبوع ${wk})</p>
  <p>منافسون افتراضيون للتحفيز، وترتيبك حسب XP الذي تكسبه فعليًا هذا الأسبوع.</p>
@@ -3675,6 +3677,7 @@ function showProfile(){
  <input type="file" id="impFile" accept="application/json" hidden></p></div>
  <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
  document.getElementById("home").onclick=showHome;
+ document.getElementById("achBtn").onclick=showAchievements; /* STEP1_ACHIEVEMENTS_ENTRY */
  document.getElementById("expBtn").onclick=()=>{exportProgress();showProfile();};
  const impFile=document.getElementById("impFile");
  document.getElementById("impBtn").onclick=()=>impFile.click();
@@ -5716,7 +5719,7 @@ document.addEventListener("wa-pack",waRefreshPackImages);
    catch(e3){
     app.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div>'
      +'<p style="font-weight:800;color:#24304d">حدث خلل أثناء بدء اللعبة، وتقدمك محفوظ. اضغط إعادة المحاولة.</p>'
-     +'<button onclick="location.replace(location.pathname+\'?v=164&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';
+     +'<button onclick="location.replace(location.pathname+\'?v=165&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';
    }
   }
  }
@@ -5806,8 +5809,8 @@ window.FoxAnim={
 if ("serviceWorker" in navigator) {
   var reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",function(){
-    if(reloaded||sessionStorage.getItem("wa164reloaded"))return;
-    reloaded=true;try{sessionStorage.setItem("wa164reloaded","1");}catch(e){}
+    if(reloaded||sessionStorage.getItem("wa165reloaded"))return;
+    reloaded=true;try{sessionStorage.setItem("wa165reloaded","1");}catch(e){}
     location.reload();
   });
   window.addEventListener("load",function(){
@@ -5820,7 +5823,7 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 <script>
-setTimeout(function(){var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">تأخر بدء اللعبة. اضغط إعادة المحاولة.</p><button onclick="location.replace(location.pathname+\'?v=164&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';}},8000);
+setTimeout(function(){var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">تأخر بدء اللعبة. اضغط إعادة المحاولة.</p><button onclick="location.replace(location.pathname+\'?v=165&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';}},8000);
 </script>
 </body>
 </html>
