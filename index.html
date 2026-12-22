@@ -2057,6 +2057,71 @@ body:not(.in-stage):not(.home-screen):not(.map-screen) #app .btn{min-height:54px
  #app:has(.challenges) .chal{transition:none}
 }
 
+</style>
+
+<style id="listen-ui-v168">
+/* LISTEN_UI_V168: stage listen & choose — all 8 Jarvis/Gemini suggestions.
+   Scoped to .listen-screen only; logic/save/hearts untouched. */
+body.in-stage #app .listen-screen{display:flex;flex-direction:column;min-height:calc(100dvh - 64px)}
+/* 6 simplified readable top bar + green progress */
+body.in-stage #app .listen-screen .topbar{font-size:14px!important;padding:6px 8px 6px 14px!important;gap:8px!important;color:#24304d}
+body.in-stage #app .listen-screen .exit-round{min-height:44px;padding:8px 14px;font-size:14px;border:2px solid #d7e2f2;border-radius:999px}
+body.in-stage #app .listen-screen .bar{height:12px!important;margin:6px 2px 8px!important;background:#e2ebf5;border:0}
+body.in-stage #app .listen-screen .bar>i{background:linear-gradient(90deg,#58cc02,#2ea84f)}
+/* 5 Fox bigger, focus expression while listening */
+body.in-stage #app .listen-screen .buddy{gap:10px!important;margin:2px 0 8px!important}
+body.in-stage #app .listen-screen .buddy .foximg{width:76px!important;height:76px!important}
+body.in-stage #app .listen-screen .buddy .bubble{font-size:16px!important;line-height:1.4!important;padding:10px 14px!important;color:#24304d}
+/* 3 two clear steps */
+.listen-steps{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 6px}
+.lstep{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:7px 16px;border-radius:999px;background:#eef4fb;border:2px solid #d7e2f2;color:#52647d;font-size:16px;font-weight:900;transition:background .25s,color .25s,transform .25s}
+.lstep b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#c9d8ec;color:#24304d;font-size:14px}
+.lstep.is-active{background:#fff3cf;border-color:#f6b93b;color:#7a4d00;transform:scale(1.05);box-shadow:0 4px 0 #f0d48a}
+.lstep.is-active b{background:#f6b93b;color:#fff}
+.lstep-arrow{color:#8aa0ba;font-weight:900}
+.listen-meta{display:flex;flex-direction:column;align-items:center}
+body.in-stage #app .listen-screen .hearts{margin:2px 0 4px!important;font-size:22px!important}
+body.in-stage #app .listen-screen .hearttimer{font-size:13px!important}
+/* 2 gold hero speaker, close to the cards */
+body.in-stage #app .listen-screen .speaker{width:88px!important;height:88px!important;font-size:42px!important;margin:6px auto 2px!important;background:radial-gradient(circle at 35% 30%,#ffe08a,#ffb020 68%,#f28c13)!important;border-bottom:7px solid #c46a00!important;box-shadow:0 12px 26px rgba(242,140,19,.42),0 0 0 8px rgba(255,199,44,.18)!important;animation:speakerPulse 2s ease-in-out infinite}
+body.in-stage #app .listen-screen .speaker:focus-visible{outline:3px solid #173a6b;outline-offset:3px}
+@keyframes speakerPulse{0%,100%{box-shadow:0 12px 26px rgba(242,140,19,.42),0 0 0 6px rgba(255,199,44,.16)}50%{box-shadow:0 12px 26px rgba(242,140,19,.42),0 0 0 13px rgba(255,199,44,.30)}}
+.speaker-hint{animation:speakerHint .55s ease-in-out 2!important}
+@keyframes speakerHint{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+/* 7 rabbit/turtle pronunciation, 44px+ */
+body.in-stage #app .listen-screen .replay{gap:10px!important;margin:6px 0 10px!important}
+body.in-stage #app .listen-screen .replay button{min-height:48px;padding:10px 18px!important;font-size:15px!important;color:#24304d;border:2px solid #c9d8ec;background:#fff;touch-action:manipulation}
+body.in-stage #app .listen-screen .replay button:focus-visible{outline:3px solid #173a6b;outline-offset:2px}
+/* 1 + 8 big cards fill the bottom space, clear borders/contrast, Arabic name kept */
+body.in-stage #app .listen-screen .opts{flex:1;display:grid;grid-template-rows:1fr 1fr;gap:12px!important;align-content:stretch}
+body.in-stage #app .listen-screen .opt{min-height:clamp(122px,20dvh,176px)!important;height:auto!important;padding:12px 8px!important;font-size:20px!important;line-height:1.25!important;color:#1d2942;border-radius:20px!important;touch-action:manipulation;box-shadow:0 5px 0 #cfdef0,0 10px 20px rgba(36,48,77,.10)!important}
+body.in-stage #app .listen-screen .opt .wordimg{width:clamp(76px,19vw,102px)!important;height:clamp(76px,19vw,102px)!important;margin:0 auto 4px!important;object-fit:contain!important}
+body.in-stage #app .listen-screen .opt .emo{font-size:64px!important;line-height:1.1!important}
+body.in-stage #app .listen-screen .opt-name{display:block;font-weight:900}
+body.in-stage #app .listen-screen .opt:focus-visible{outline:3px solid #173a6b;outline-offset:2px}
+/* 4 instant feedback: green frame + pop / coral shake, icon + text (not colour only) */
+body.in-stage #app .listen-screen .opt.good{box-shadow:0 0 0 4px #58cc02,0 8px 20px rgba(88,204,2,.35)!important}
+body.in-stage #app .listen-screen .opt.bad{box-shadow:0 0 0 4px #ff7a66,0 8px 20px rgba(255,107,107,.30)!important;opacity:.82}
+.opt-pop{animation:optPop .55s ease}
+@keyframes optPop{0%{transform:scale(1)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
+.opt-shake{animation:optShake .45s ease}
+@keyframes optShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}90%{transform:translateX(3px)}}
+body.in-stage #app .listen-screen .feedback{min-height:52px;font-size:16px!important;line-height:1.45!important;margin:10px 0 2px!important;padding:10px 12px!important;color:#24304d}
+body.in-stage #app .listen-screen .feedback.good{color:#2c7a00;border-color:#a8e063;background:#f2ffe8}
+body.in-stage #app .listen-screen .feedback.bad{color:#a12b1e;border-color:#ffb4a2;background:#fff3ef}
+@media(max-height:720px){
+ body.in-stage #app .listen-screen{min-height:calc(100dvh - 48px)}
+ body.in-stage #app .listen-screen .buddy .foximg{width:58px!important;height:58px!important}
+ body.in-stage #app .listen-screen .speaker{width:70px!important;height:70px!important;font-size:34px!important}
+ body.in-stage #app .listen-screen .opt{min-height:clamp(104px,19dvh,150px)!important;font-size:18px!important}
+ body.in-stage #app .listen-screen .opt .wordimg{width:clamp(62px,16vw,86px)!important;height:clamp(62px,16vw,86px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.in-stage #app .listen-screen .speaker,.opt-pop,.opt-shake,.speaker-hint{animation:none!important}
+ .lstep{transition:none}
+}
+</style>
+<style id="gameplay-adventure-v184">
 /* GAMEPLAY_ADVENTURE_REDESIGN_V184 — visual-only layer; gameplay logic and save data unchanged */
 body.in-stage #app .listen-screen{
  position:relative;isolation:isolate;overflow:hidden;
@@ -2174,69 +2239,7 @@ body.in-stage #app .listen-screen .feedback{background:rgba(255,255,255,.9)!impo
  body.in-stage #app .listen-screen .opt{transition:none!important}
 }
 
-</style>
 
-<style id="listen-ui-v168">
-/* LISTEN_UI_V168: stage listen & choose — all 8 Jarvis/Gemini suggestions.
-   Scoped to .listen-screen only; logic/save/hearts untouched. */
-body.in-stage #app .listen-screen{display:flex;flex-direction:column;min-height:calc(100dvh - 64px)}
-/* 6 simplified readable top bar + green progress */
-body.in-stage #app .listen-screen .topbar{font-size:14px!important;padding:6px 8px 6px 14px!important;gap:8px!important;color:#24304d}
-body.in-stage #app .listen-screen .exit-round{min-height:44px;padding:8px 14px;font-size:14px;border:2px solid #d7e2f2;border-radius:999px}
-body.in-stage #app .listen-screen .bar{height:12px!important;margin:6px 2px 8px!important;background:#e2ebf5;border:0}
-body.in-stage #app .listen-screen .bar>i{background:linear-gradient(90deg,#58cc02,#2ea84f)}
-/* 5 Fox bigger, focus expression while listening */
-body.in-stage #app .listen-screen .buddy{gap:10px!important;margin:2px 0 8px!important}
-body.in-stage #app .listen-screen .buddy .foximg{width:76px!important;height:76px!important}
-body.in-stage #app .listen-screen .buddy .bubble{font-size:16px!important;line-height:1.4!important;padding:10px 14px!important;color:#24304d}
-/* 3 two clear steps */
-.listen-steps{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 6px}
-.lstep{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:7px 16px;border-radius:999px;background:#eef4fb;border:2px solid #d7e2f2;color:#52647d;font-size:16px;font-weight:900;transition:background .25s,color .25s,transform .25s}
-.lstep b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#c9d8ec;color:#24304d;font-size:14px}
-.lstep.is-active{background:#fff3cf;border-color:#f6b93b;color:#7a4d00;transform:scale(1.05);box-shadow:0 4px 0 #f0d48a}
-.lstep.is-active b{background:#f6b93b;color:#fff}
-.lstep-arrow{color:#8aa0ba;font-weight:900}
-.listen-meta{display:flex;flex-direction:column;align-items:center}
-body.in-stage #app .listen-screen .hearts{margin:2px 0 4px!important;font-size:22px!important}
-body.in-stage #app .listen-screen .hearttimer{font-size:13px!important}
-/* 2 gold hero speaker, close to the cards */
-body.in-stage #app .listen-screen .speaker{width:88px!important;height:88px!important;font-size:42px!important;margin:6px auto 2px!important;background:radial-gradient(circle at 35% 30%,#ffe08a,#ffb020 68%,#f28c13)!important;border-bottom:7px solid #c46a00!important;box-shadow:0 12px 26px rgba(242,140,19,.42),0 0 0 8px rgba(255,199,44,.18)!important;animation:speakerPulse 2s ease-in-out infinite}
-body.in-stage #app .listen-screen .speaker:focus-visible{outline:3px solid #173a6b;outline-offset:3px}
-@keyframes speakerPulse{0%,100%{box-shadow:0 12px 26px rgba(242,140,19,.42),0 0 0 6px rgba(255,199,44,.16)}50%{box-shadow:0 12px 26px rgba(242,140,19,.42),0 0 0 13px rgba(255,199,44,.30)}}
-.speaker-hint{animation:speakerHint .55s ease-in-out 2!important}
-@keyframes speakerHint{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
-/* 7 rabbit/turtle pronunciation, 44px+ */
-body.in-stage #app .listen-screen .replay{gap:10px!important;margin:6px 0 10px!important}
-body.in-stage #app .listen-screen .replay button{min-height:48px;padding:10px 18px!important;font-size:15px!important;color:#24304d;border:2px solid #c9d8ec;background:#fff;touch-action:manipulation}
-body.in-stage #app .listen-screen .replay button:focus-visible{outline:3px solid #173a6b;outline-offset:2px}
-/* 1 + 8 big cards fill the bottom space, clear borders/contrast, Arabic name kept */
-body.in-stage #app .listen-screen .opts{flex:1;display:grid;grid-template-rows:1fr 1fr;gap:12px!important;align-content:stretch}
-body.in-stage #app .listen-screen .opt{min-height:clamp(122px,20dvh,176px)!important;height:auto!important;padding:12px 8px!important;font-size:20px!important;line-height:1.25!important;color:#1d2942;border-radius:20px!important;touch-action:manipulation;box-shadow:0 5px 0 #cfdef0,0 10px 20px rgba(36,48,77,.10)!important}
-body.in-stage #app .listen-screen .opt .wordimg{width:clamp(76px,19vw,102px)!important;height:clamp(76px,19vw,102px)!important;margin:0 auto 4px!important;object-fit:contain!important}
-body.in-stage #app .listen-screen .opt .emo{font-size:64px!important;line-height:1.1!important}
-body.in-stage #app .listen-screen .opt-name{display:block;font-weight:900}
-body.in-stage #app .listen-screen .opt:focus-visible{outline:3px solid #173a6b;outline-offset:2px}
-/* 4 instant feedback: green frame + pop / coral shake, icon + text (not colour only) */
-body.in-stage #app .listen-screen .opt.good{box-shadow:0 0 0 4px #58cc02,0 8px 20px rgba(88,204,2,.35)!important}
-body.in-stage #app .listen-screen .opt.bad{box-shadow:0 0 0 4px #ff7a66,0 8px 20px rgba(255,107,107,.30)!important;opacity:.82}
-.opt-pop{animation:optPop .55s ease}
-@keyframes optPop{0%{transform:scale(1)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
-.opt-shake{animation:optShake .45s ease}
-@keyframes optShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}90%{transform:translateX(3px)}}
-body.in-stage #app .listen-screen .feedback{min-height:52px;font-size:16px!important;line-height:1.45!important;margin:10px 0 2px!important;padding:10px 12px!important;color:#24304d}
-body.in-stage #app .listen-screen .feedback.good{color:#2c7a00;border-color:#a8e063;background:#f2ffe8}
-body.in-stage #app .listen-screen .feedback.bad{color:#a12b1e;border-color:#ffb4a2;background:#fff3ef}
-@media(max-height:720px){
- body.in-stage #app .listen-screen{min-height:calc(100dvh - 48px)}
- body.in-stage #app .listen-screen .buddy .foximg{width:58px!important;height:58px!important}
- body.in-stage #app .listen-screen .speaker{width:70px!important;height:70px!important;font-size:34px!important}
- body.in-stage #app .listen-screen .opt{min-height:clamp(104px,19dvh,150px)!important;font-size:18px!important}
- body.in-stage #app .listen-screen .opt .wordimg{width:clamp(62px,16vw,86px)!important;height:clamp(62px,16vw,86px)!important}
-}
-@media(prefers-reduced-motion:reduce){
- body.in-stage #app .listen-screen .speaker,.opt-pop,.opt-shake,.speaker-hint{animation:none!important}
- .lstep{transition:none}
-}
 </style>
 </head>
 <body>
