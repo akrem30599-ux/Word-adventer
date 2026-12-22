@@ -2,17 +2,17 @@
 <html lang="ar" dir="rtl" translate="no">
 <head>
 <meta charset="utf-8">
-<script>/* DIAG_V165 SYNTAX_FIX_V162 NAV_WORLD_FIX_V163 HOME_STEP0_V164 ACHIEVEMENTS_V165 · HOME_REBUILD_V166 · DOCK_ALL_SCREENS_V167 · HOME_REF_ART_V178 · V183 */
+<script>/* DIAG_V165 SYNTAX_FIX_V162 NAV_WORLD_FIX_V163 HOME_STEP0_V164 ACHIEVEMENTS_V165 · HOME_REBUILD_V166 · DOCK_ALL_SCREENS_V167 · PUBLISHED_V168 · HOME_REF_ART_V178 · V183 */
 window.__waErrors=[];
-window.addEventListener("error",function(e){try{window.__waErrors.push((e.message||"error")+" @"+(e.filename||"")+":"+(e.lineno||""));var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">حدث خلل أثناء بدء اللعبة، وتقدمك محفوظ.</p><p style="direction:ltr;font:12px monospace;color:#b91c1c;word-break:break-all">'+window.__waErrors.join("<br>")+'</p><button onclick="location.replace(location.pathname+\'?v=167&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';}}catch(_){}},true);
+window.addEventListener("error",function(e){try{window.__waErrors.push((e.message||"error")+" @"+(e.filename||"")+":"+(e.lineno||""));var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">حدث خلل أثناء بدء اللعبة، وتقدمك محفوظ.</p><p style="direction:ltr;font:12px monospace;color:#b91c1c;word-break:break-all">'+window.__waErrors.join("<br>")+'</p><button onclick="location.replace(location.pathname+\'?v=168&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';}}catch(_){}},true);
 window.addEventListener("unhandledrejection",function(e){try{window.__waErrors.push("promise: "+((e.reason&&e.reason.message)||e.reason));}catch(_){}});
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google" content="notranslate">
 <title>مغامرة الكلمات | Word Adventure</title>
 <meta name="theme-color" content="#f7f9ff">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json?v=168">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22110%22%20fill%3D%22%23101735%22/%3E%3Ctext%20x%3D%22256%22%20y%3D%22350%22%20font-size%3D%22300%22%20text-anchor%3D%22middle%22%3E%F0%9F%A6%8A%3C/text%3E%3C/svg%3E%0A">
 <meta name="description" content="لعبة تعليمية بسيطة لتعلّم كلمات إنجليزية: استمع واختر، ابنِ الكلمة، وطابق البطاقات.">
 <style>:root{--map-step:116px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1451,7 +1451,7 @@ window.LANDSCAPE_IMG=LANDSCAPE_IMG;window.HELPER_IMG=HELPER_IMG;
 /* ONE_FILE_HOME_V159: home renders immediately; image packs load in background
    by priority with visible progress + per-pack retry. Never block on packs. */
 (function(){
- var V="167";
+ var V="168";
  var packs=[
   {name:"home",label:"صور الرئيسية",url:"images/home.b64.json?v="+V},
   {name:"fox",label:"صور فوكس",url:"images/fox.b64.json?v="+V},
@@ -2008,6 +2008,118 @@ body.home-screen:has(#app>.adventure-home){padding-bottom:0!important}
 body.in-stage .home-dock{display:none!important}
 .home-dock .dk,.home-dock .dk.active,.home-dock .dk:active,.home-dock .dk:focus,.home-dock .dk:focus-visible{background:transparent!important;box-shadow:none!important;outline:none!important;-webkit-tap-highlight-color:transparent}
 </style>
+<style>
+/* PUBLISHED_V168: permanent training entry (existing home button, dock unchanged) */
+html body.home-screen.home-screen:has(#app>.adventure-home) .hl-train{display:grid!important;width:40px;height:40px}
+.wa-update-banner{position:fixed;left:12px;right:12px;bottom:calc(var(--dock-h,90px) + 12px);z-index:120;max-width:520px;margin:0 auto;background:#17306b;color:#fff;border:3px solid #f6b93b;border-radius:18px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:900;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.wa-update-banner button{border:0;border-radius:12px;padding:10px 16px;background:#58cc02;color:#fff;font:inherit;font-weight:900;cursor:pointer;white-space:nowrap}
+/* TRAIN_UNIFY_V168: training matches home interface */
+.train-group{grid-column:1/-1;background:linear-gradient(180deg,#b06a2c,#8a4f1d);color:#fff;font-weight:900;font-size:17px;text-align:center;padding:9px;border-radius:16px;border:3px solid #6e3d14;box-shadow:0 4px 0 #6e3d14;margin-top:8px}
+.challenges .chal{color:#fff;border:3px solid rgba(0,0,0,.18);border-bottom:6px solid rgba(0,0,0,.25);border-radius:20px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.challenges .chal small{color:#fff;opacity:.92}
+.challenges .chal:nth-of-type(6n+1){background:linear-gradient(180deg,#ffb03a,#f28c13)}
+.challenges .chal:nth-of-type(6n+2){background:linear-gradient(180deg,#37c978,#1da35a)}
+.challenges .chal:nth-of-type(6n+3){background:linear-gradient(180deg,#3aa7e8,#1b7fc4)}
+.challenges .chal:nth-of-type(6n+4){background:linear-gradient(180deg,#f06bb0,#d63f8c)}
+.challenges .chal:nth-of-type(6n+5){background:linear-gradient(180deg,#9a6be8,#7443c9)}
+.challenges .chal:nth-of-type(6n+6){background:linear-gradient(180deg,#f2705c,#d94f3d)}
+.challenges .chal:disabled{filter:grayscale(.55);opacity:.65}
+</style>
+
+<style id="games-ui-v168">
+/* Games UI polish (audit): bigger type, 44px+ targets, Fox identity kept.
+   Scoped to training hub + training game screens; dock/home/stage untouched. */
+#app:has(.challenges) .challenges{gap:12px;margin-top:14px}
+#app:has(.challenges) .train-group{position:relative;font-size:18px;line-height:1.35;min-height:50px;display:flex;align-items:center;justify-content:center;padding:11px 14px;margin-top:16px;border-radius:18px}
+#app:has(.challenges) .train-group:first-child{margin-top:2px}
+#app:has(.challenges) .chal{min-height:88px;padding:14px 10px 12px;font-size:17px;line-height:1.35;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;touch-action:manipulation}
+#app:has(.challenges) .chal small{font-size:14px;line-height:1.4;font-weight:700;margin:0;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.24);width:fit-content;max-width:100%}
+#app:has(.challenges) .chal:focus-visible,#app .opt:focus-visible,#app .mcard:focus-visible,#app .tile:focus-visible{outline:3px solid #173a6b;outline-offset:2px}
+#app:has(.challenges) .chal:disabled{filter:grayscale(.45);opacity:.62}
+#app:has(.challenges) .buddy .bubble{font-size:15px!important;line-height:1.5!important;padding:10px 13px!important}
+#app:has(.challenges) .buddy .foximg{width:64px!important;height:64px!important}
+#app:has(.challenges) .degree-card p,#app:has(.challenges) .degree-card .degree-focus,#app:has(.challenges) .degree-card .degree-next{font-size:15px;line-height:1.55}
+#app:has(.challenges) .degree-stats small{font-size:13px}
+#app:has(.challenges)>.btn.ghost{min-height:54px;font-size:16px}
+body:not(.in-stage):not(.home-screen):not(.map-screen) #app .opt{min-height:64px;font-size:17px;line-height:1.35;padding:12px 10px;touch-action:manipulation}
+body:not(.in-stage):not(.home-screen):not(.map-screen) #app .mcard{min-height:88px;font-size:20px;touch-action:manipulation}
+body:not(.in-stage):not(.home-screen):not(.map-screen) #app .tile{width:46px;height:52px;min-height:52px;font-size:23px;touch-action:manipulation}
+body:not(.in-stage):not(.home-screen):not(.map-screen) #app .feedback{font-size:15px;line-height:1.5}
+body:not(.in-stage):not(.home-screen):not(.map-screen) #app .hintline{font-size:14px;line-height:1.45}
+body:not(.in-stage):not(.home-screen):not(.map-screen) #app .replay button{min-height:48px;font-size:15px;padding:10px 16px;touch-action:manipulation}
+body:not(.in-stage):not(.home-screen):not(.map-screen) #app .btn{min-height:54px}
+@media (max-width:360px){
+ #app:has(.challenges) .chal{font-size:16px;min-height:84px;padding:12px 7px 10px}
+ #app:has(.challenges) .chal small{font-size:13px;padding:3px 7px}
+ #app:has(.challenges) .train-group{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){
+ #app:has(.challenges) .chal{transition:none}
+}
+</style>
+
+<style id="listen-ui-v168">
+/* LISTEN_UI_V168: stage listen & choose — all 8 Jarvis/Gemini suggestions.
+   Scoped to .listen-screen only; logic/save/hearts untouched. */
+body.in-stage #app .listen-screen{display:flex;flex-direction:column;min-height:calc(100dvh - 64px)}
+/* 6 simplified readable top bar + green progress */
+body.in-stage #app .listen-screen .topbar{font-size:14px!important;padding:6px 8px 6px 14px!important;gap:8px!important;color:#24304d}
+body.in-stage #app .listen-screen .exit-round{min-height:44px;padding:8px 14px;font-size:14px;border:2px solid #d7e2f2;border-radius:999px}
+body.in-stage #app .listen-screen .bar{height:12px!important;margin:6px 2px 8px!important;background:#e2ebf5;border:0}
+body.in-stage #app .listen-screen .bar>i{background:linear-gradient(90deg,#58cc02,#2ea84f)}
+/* 5 Fox bigger, focus expression while listening */
+body.in-stage #app .listen-screen .buddy{gap:10px!important;margin:2px 0 8px!important}
+body.in-stage #app .listen-screen .buddy .foximg{width:76px!important;height:76px!important}
+body.in-stage #app .listen-screen .buddy .bubble{font-size:16px!important;line-height:1.4!important;padding:10px 14px!important;color:#24304d}
+/* 3 two clear steps */
+.listen-steps{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 6px}
+.lstep{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:7px 16px;border-radius:999px;background:#eef4fb;border:2px solid #d7e2f2;color:#52647d;font-size:16px;font-weight:900;transition:background .25s,color .25s,transform .25s}
+.lstep b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#c9d8ec;color:#24304d;font-size:14px}
+.lstep.is-active{background:#fff3cf;border-color:#f6b93b;color:#7a4d00;transform:scale(1.05);box-shadow:0 4px 0 #f0d48a}
+.lstep.is-active b{background:#f6b93b;color:#fff}
+.lstep-arrow{color:#8aa0ba;font-weight:900}
+.listen-meta{display:flex;flex-direction:column;align-items:center}
+body.in-stage #app .listen-screen .hearts{margin:2px 0 4px!important;font-size:22px!important}
+body.in-stage #app .listen-screen .hearttimer{font-size:13px!important}
+/* 2 gold hero speaker, close to the cards */
+body.in-stage #app .listen-screen .speaker{width:88px!important;height:88px!important;font-size:42px!important;margin:6px auto 2px!important;background:radial-gradient(circle at 35% 30%,#ffe08a,#ffb020 68%,#f28c13)!important;border-bottom:7px solid #c46a00!important;box-shadow:0 12px 26px rgba(242,140,19,.42),0 0 0 8px rgba(255,199,44,.18)!important;animation:speakerPulse 2s ease-in-out infinite}
+body.in-stage #app .listen-screen .speaker:focus-visible{outline:3px solid #173a6b;outline-offset:3px}
+@keyframes speakerPulse{0%,100%{box-shadow:0 12px 26px rgba(242,140,19,.42),0 0 0 6px rgba(255,199,44,.16)}50%{box-shadow:0 12px 26px rgba(242,140,19,.42),0 0 0 13px rgba(255,199,44,.30)}}
+.speaker-hint{animation:speakerHint .55s ease-in-out 2!important}
+@keyframes speakerHint{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+/* 7 rabbit/turtle pronunciation, 44px+ */
+body.in-stage #app .listen-screen .replay{gap:10px!important;margin:6px 0 10px!important}
+body.in-stage #app .listen-screen .replay button{min-height:48px;padding:10px 18px!important;font-size:15px!important;color:#24304d;border:2px solid #c9d8ec;background:#fff;touch-action:manipulation}
+body.in-stage #app .listen-screen .replay button:focus-visible{outline:3px solid #173a6b;outline-offset:2px}
+/* 1 + 8 big cards fill the bottom space, clear borders/contrast, Arabic name kept */
+body.in-stage #app .listen-screen .opts{flex:1;display:grid;grid-template-rows:1fr 1fr;gap:12px!important;align-content:stretch}
+body.in-stage #app .listen-screen .opt{min-height:clamp(122px,20dvh,176px)!important;height:auto!important;padding:12px 8px!important;font-size:20px!important;line-height:1.25!important;color:#1d2942;border-radius:20px!important;touch-action:manipulation;box-shadow:0 5px 0 #cfdef0,0 10px 20px rgba(36,48,77,.10)!important}
+body.in-stage #app .listen-screen .opt .wordimg{width:clamp(76px,19vw,102px)!important;height:clamp(76px,19vw,102px)!important;margin:0 auto 4px!important;object-fit:contain!important}
+body.in-stage #app .listen-screen .opt .emo{font-size:64px!important;line-height:1.1!important}
+body.in-stage #app .listen-screen .opt-name{display:block;font-weight:900}
+body.in-stage #app .listen-screen .opt:focus-visible{outline:3px solid #173a6b;outline-offset:2px}
+/* 4 instant feedback: green frame + pop / coral shake, icon + text (not colour only) */
+body.in-stage #app .listen-screen .opt.good{box-shadow:0 0 0 4px #58cc02,0 8px 20px rgba(88,204,2,.35)!important}
+body.in-stage #app .listen-screen .opt.bad{box-shadow:0 0 0 4px #ff7a66,0 8px 20px rgba(255,107,107,.30)!important;opacity:.82}
+.opt-pop{animation:optPop .55s ease}
+@keyframes optPop{0%{transform:scale(1)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
+.opt-shake{animation:optShake .45s ease}
+@keyframes optShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}90%{transform:translateX(3px)}}
+body.in-stage #app .listen-screen .feedback{min-height:52px;font-size:16px!important;line-height:1.45!important;margin:10px 0 2px!important;padding:10px 12px!important;color:#24304d}
+body.in-stage #app .listen-screen .feedback.good{color:#2c7a00;border-color:#a8e063;background:#f2ffe8}
+body.in-stage #app .listen-screen .feedback.bad{color:#a12b1e;border-color:#ffb4a2;background:#fff3ef}
+@media(max-height:720px){
+ body.in-stage #app .listen-screen{min-height:calc(100dvh - 48px)}
+ body.in-stage #app .listen-screen .buddy .foximg{width:58px!important;height:58px!important}
+ body.in-stage #app .listen-screen .speaker{width:70px!important;height:70px!important;font-size:34px!important}
+ body.in-stage #app .listen-screen .opt{min-height:clamp(104px,19dvh,150px)!important;font-size:18px!important}
+ body.in-stage #app .listen-screen .opt .wordimg{width:clamp(62px,16vw,86px)!important;height:clamp(62px,16vw,86px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.in-stage #app .listen-screen .speaker,.opt-pop,.opt-shake,.speaker-hint{animation:none!important}
+ .lstep{transition:none}
+}
+</style>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -2082,7 +2194,12 @@ app.addEventListener("click",event=>{
  if(sp){speak(sp.dataset.speak,parseFloat(sp.dataset.rate));return;}
  if(event.target.closest("#exitRound")){
   try{if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}
-  showHome();
+  if(document.body.classList.contains("in-stage")){
+   showConfirm("الخروج من المرحلة؟ تقدّمك محفوظ، ولن تُحسب إجابة خاطئة، ويمكنك الاستئناف من الخريطة.").then(ok=>{
+    if(!ok)return;
+    persist();inStage=false;document.body.classList.remove("in-stage");showMap();
+   });
+  }else showHome();
  }
 });
 let save={unlocked:1,stars:{}},saveRecovered=false,saveCorrupt=false;
@@ -2107,10 +2224,12 @@ let save={unlocked:1,stars:{}},saveRecovered=false,saveCorrupt=false;
 })();
 let saveWarned=false;
 function persist(){
+ if(saveCorrupt)return; // never overwrite corrupt keys before import/restore
  save.schemaVersion=CONFIG.SCHEMA_VERSION;save.version=CONFIG.SCHEMA_VERSION;
  try{
   const prev=localStorage.getItem("wordAdventure");
-  if(prev)localStorage.setItem("wordAdventureBackup",prev);
+  if(prev){let prevOk=false;try{prevOk=!!migrateSave(JSON.parse(prev));}catch(e){}
+   if(prevOk)localStorage.setItem("wordAdventureBackup",prev);}
   localStorage.setItem("wordAdventure",JSON.stringify(save));
  }catch(e){
   if(!saveWarned){saveWarned=true;
@@ -2140,6 +2259,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function wordPic(w,cls){const src=WORDIMG[w.en];return src?`<img loading="lazy" decoding="async" class="${cls||"wordimg"}" src="${src}" alt="">`:`<span class="emo">${w.emo}</span>`;}
 let stageIdx=0,round=0,qIdx=0,mistakes=0,totalSteps=0,doneSteps=0,mistakeWords=new Set(),reviewQueue=[];
+let listenOrder=[0,1,2,3,4],buildOrder=[0,1,2,3,4],sentWords=[]; /* TEACH_LOGIC_V168 */
 let activePronunciationRecognition=null;
 function stopPronunciationRecognition(){
  const rec=activePronunciationRecognition;
@@ -2153,7 +2273,7 @@ function later(fn,ms){const g=screenGen;setTimeout(()=>{if(g===screenGen)fn();},
 
 function progressHTML(label){
  const pct=totalSteps?Math.round(doneSteps/totalSteps*100):0;
- return `<div class="topbar"><span>${esc(label)}</span><span>⭐ ${Object.values(save.stars).reduce((a,b)=>a+b,0)}</span><button class="exit-round" id="exitRound" type="button">الخريطة</button></div>
+ return `<div class="topbar"><span>${esc(label)}</span><span>⭐ ${Object.values(save.stars).reduce((a,b)=>a+b,0)}</span><button class="exit-round" id="exitRound" type="button">⏸ خروج</button></div>
  <div class="bar"><i style="width:${pct}%"></i></div>`;
 }
 
@@ -2327,9 +2447,9 @@ function migrateSave(raw){
  out.dailyGoalNext=[10,30,60].includes(num(out.dailyGoalNext))?num(out.dailyGoalNext):undefined;
  const xt=isObj(out.xpToday)?out.xpToday:{};
  out.xpToday={date:dateStr(xt.date)||"",xp:Math.max(0,num(xt.xp)),goalCelebrated:!!xt.goalCelebrated};
- const xd=isObj(out.xpDaily)?out.xpDaily:{};const safeXd={};
- for(const k in xd)if(dateStr(k))safeXd[k]=Math.max(0,num(xd[k]));
- out.xpDaily=safeXd;
+ const xd=isObj(out.xpDaily)?out.xpDaily:{};const safeCounts={};
+ if(isObj(xd.counts))for(const k in xd.counts)safeCounts[k]=Math.max(0,Math.floor(num(xd.counts[k])));
+ out.xpDaily={date:dateStr(xd.date)||"",counts:safeCounts};
  const xs=isObj(out.xpStages)?out.xpStages:{};const safeXs={};
  for(const k in xs)safeXs[k]=Math.max(0,num(xs[k]));
  out.xpStages=safeXs;
@@ -2420,18 +2540,22 @@ function importProgress(file){
   if(!await showConfirm(`استيراد هذا التقدم؟
 ${summary}
 سيستبدل تقدمك الحالي.`))return;
-  const prevSave=save,prevRaw=localStorage.getItem("wordAdventure");
+  const prevSave=save,prevRaw=localStorage.getItem("wordAdventure"),prevBackupRaw=localStorage.getItem("wordAdventureBackup");
   try{
-   localStorage.setItem("wordAdventureBackup",JSON.stringify(prevSave));
-   save=imp;persist();
+   const backupRaw=JSON.stringify(prevSave);
+   localStorage.setItem("wordAdventureBackup",backupRaw);
+   const backupCheck=migrateSave(JSON.parse(localStorage.getItem("wordAdventureBackup")));
+   if(!backupCheck||backupCheck.xp!==prevSave.xp||backupCheck.gems!==prevSave.gems)throw new Error("backup-verify");
+   save=imp;saveCorrupt=false;persist();
    // verify what was written parses back identically
    const check=migrateSave(JSON.parse(localStorage.getItem("wordAdventure")));
    if(!check||check.xp!==imp.xp||check.gems!==imp.gems)throw new Error("verify");
    saveCorrupt=false;showHome();
    await showDialog("تم استيراد تقدمك بنجاح 🎉");
   }catch(e){
-   save=prevSave;
-   try{if(prevRaw!==null)localStorage.setItem("wordAdventure",prevRaw);}catch(e2){}
+   save=prevSave;saveCorrupt=prevRaw!==null&&(()=>{try{return !migrateSave(JSON.parse(prevRaw));}catch(e){return true;}})();
+   try{if(prevRaw!==null)localStorage.setItem("wordAdventure",prevRaw);
+       if(prevBackupRaw!==null)localStorage.setItem("wordAdventureBackup",prevBackupRaw);}catch(e2){}
    await showDialog("فشلت الاستعادة، وتمت إعادة بياناتك السابقة كما كانت.");
   }
  };
@@ -2566,7 +2690,9 @@ function storyQuestion(){
   document.getElementById("home").onclick=showHome;
   return;
  }
- const q=st.questions[storyQ];
+ const q0=st.questions[storyQ];
+ const qOpts=shuffle(q0.opts.map((o,i)=>({o,ok:i===q0.a})));
+ const q={q:q0.q,opts:qOpts.map(x=>x.o),a:qOpts.findIndex(x=>x.ok)};
  app.innerHTML=`<div class="roundtag">❓ سؤال ${storyQ+1} من ${st.questions.length}</div>
  ${helperBuddyHTML("cat","فكّر جيدًا في أحداث القصة! 🐱")}
  <p class="story-q">${esc(q.q)}</p>
@@ -3112,6 +3238,7 @@ function startStage(i){ document.body.classList.remove('home-screen','map-screen
  if(!consumeHeartForLesson(i)){inStage=false;document.body.classList.remove('in-stage');showHome();setTimeout(()=>showHeartsEmpty(i),50);return;}
  persist();
  stageIdx=i;round=0;qIdx=0;sentRoundIdx=0;mistakes=0;doneSteps=0;mistakeWords=new Set();
+ listenOrder=shuffle([0,1,2,3,4]);buildOrder=shuffle([0,1,2,3,4]);sentWords=shuffle(words()).slice(0,2);
  totalSteps=5+5+5+2; // listen + build + connect + 2 sentences
  nextRound();
 }
@@ -3127,7 +3254,7 @@ function isUnlocked(i){
  if(i===TIERS[t].from)return true;
  return (save.stars[i-1]||0)>=2;
 }
-function replayHTML(en){return `<div class="replay"><button data-speak="${esc(en)}" data-rate="0.6">🐢 نطق بطيء</button><button data-speak="${esc(en)}" data-rate="1">🔊 نطق طبيعي</button></div>`;}
+function replayHTML(en){return `<div class="replay"><button data-speak="${esc(en)}" data-rate="0.6" aria-label="نطق بطيء">🐢 نطق بطيء</button><button data-speak="${esc(en)}" data-rate="1" aria-label="نطق طبيعي">🐰 نطق طبيعي</button></div>`;}
 
 /* EDU_SRS_V123: spaced repetition (Leitner/SM-2 simplified) */
 function srsState(en){save.srs=save.srs||{};return save.srs[en]||null;}
@@ -3139,10 +3266,14 @@ function srsDueWords(){const today=todayStr();const done=new Set(Object.keys(sav
    return da<db?-1:da>db?1:weakness(b.en)-weakness(a.en);});}
 function srsUpdate(en,ok){save.srs=save.srs||{};const today=todayStr();
  let r=save.srs[en]||{interval:0,ease:2.5,due:today,reps:0,mastery:0,last:""};
- if(ok){if(r.last===today&&r.reps>0){save.srs[en]=r;return r;}
+ if(r.last===today){ /* TEACH_LOGIC_V168: one independent grade per word per day */
+  if(ok&&r.interval===0){r.interval=1;const d=new Date();d.setDate(d.getDate()+1);
+   r.due=d.toLocaleDateString("en-CA");save.srs[en]=r;}
+  return r;}
+ if(ok){
   r.reps++;r.mastery=Math.min(5,r.mastery+1);r.ease=Math.min(2.8,(r.ease||2.5)+0.05);
   r.interval=r.reps===1?1:r.reps===2?3:Math.min(60,Math.max(4,Math.round((r.interval||3)*r.ease)));
- }else{r.reps=Math.max(0,r.reps-1);r.mastery=Math.max(0,r.mastery-1);
+ }else{r.reps=0;r.mastery=Math.max(0,r.mastery-1);
   r.ease=Math.max(1.3,(r.ease||2.5)-0.2);r.interval=0;}
  const d=new Date();d.setDate(d.getDate()+r.interval);
  r.due=d.toLocaleDateString("en-CA");r.last=today;save.srs[en]=r;return r;}
@@ -3234,8 +3365,8 @@ function srsQ(){if(srsIdx>=srsQueue.length){confetti();completeActivity(10,'srs'
   `<button class="btn" id="home">عودة إلى الخريطة 🗺️</button>`;
   document.getElementById("home").onclick=showHome;return;}
  const w=srsQueue[srsIdx],type=degreeQuestionMode(w);
- const pool=STAGES.flatMap(x=>x.words).filter(x=>x.en!==w.en);
- const opts=shuffle([w,...shuffle(pool).slice(0,3)]);
+ const pool=completedWords();
+ const opts=shuffle([w,...pickDistractors(w,pool,3)]);
  const prompt=type===0?`🔊 استمع واختر الصورة الصحيحة`:type===1?`ما معنى <b>${esc(w.en)}</b>؟`:type===2?`كيف نقول «${esc(w.ar)}» بالإنجليزية؟`:`✍️ اكتب بالإنجليزية: «${esc(w.ar)}»`;
  app.innerHTML=`<div class="topbar"><span>🧠 مراجعة متباعدة</span><span>${srsIdx+1} من ${srsQueue.length}</span></div>`+
   buddyHTML("استرجع من ذاكرتك قبل أن تنظر 🦊 هكذا تثبت الكلمة","think")+
@@ -3267,6 +3398,14 @@ function srsQ(){if(srsIdx>=srsQueue.length){confetti();completeActivity(10,'srs'
   fb.textContent=ok?`أحسنت! ${w.en} = ${w.ar} 🎉 ستعود بعد ${srsState(w.en)?.interval||1} يوم`:`تذكّر: ${w.en} تعني ${w.ar} — ستعود إليك قريبًا`;
   srsIdx++;later(srsQ,1400);});}
 
+function pickDistractors(w,pool,n){ /* TEACH_LOGIC_V168: same-category first */
+ const stage=STAGES.find(st=>st.words.some(x=>x.en===w.en));
+ const same=stage?shuffle(stage.words.filter(x=>x.en!==w.en)):[];
+ const rest=shuffle((pool||[]).filter(x=>x.en!==w.en&&!same.some(y=>y.en===x.en)));
+ return [...same,...rest].slice(0,n);}
+function checkMissionReward(){const m=missionsToday();
+ if(missionDone()&&!m.claimed){m.claimed=true;save.gems=(save.gems||0)+10;persist();
+  heartToast("🎯 أكملت مهمة اليوم! +10 💎");}}
 function recordWord(en,ok){ foxReact(ok?"happy":"sad",ok?"cheer":"cheer",ok?900:1600);
  resultSound(ok);
  if(!ok){activityEntry(todayStr()).mistakes++;}
@@ -3278,7 +3417,7 @@ function recordWord(en,ok){ foxReact(ok?"happy":"sad",ok?"cheer":"cheer",ok?900:
  srsUpdate(en,ok);
  const m=missionsToday();m.answers++;
  if(ok&&wasWeak&&inReview)m.hard++;
- touchLearnDay();persist();
+ touchLearnDay();persist();checkMissionReward();
 }
 function weakness(en){const st=(save.wordStats||{})[en];return st?st.wrong*2-st.correct:0;}
 function levelInfo(){
@@ -3367,7 +3506,7 @@ function completeActivity(xp,kind){
    refreshHearts();
   }
  }
- persist();
+ persist();checkMissionReward();
  if(award)addXP(award);
  return award;
 }
@@ -3423,35 +3562,43 @@ function nextRound(){
 /* ---- Round 1: listen & choose ---- */
 function listenQ(){
  if(qIdx>=5){round=1;nextRound();return;}
- const w=words()[qIdx];
+ const w=words()[listenOrder[qIdx]];
  const opts=shuffle([w,...shuffle(words().filter(x=>x!==w)).slice(0,3)]);
- app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · السؤال ${qIdx+1} من 5`)+
+ let graded=false;
+ const chooseWhat=degreeOfStage(stageIdx).id>=3?"اختر الكلمة":"اختر الصورة";
+ app.innerHTML=`<div class="listen-screen">`+progressHTML(`مرحلة ${STAGES[stageIdx].name} · السؤال ${qIdx+1} من 5`)+
  buddyHTML("ركّز يا بطل، أنا معك! 🦊","think")+`
- <div class="roundtag">${degreeOfStage(stageIdx).id>=3?"🔊 الجولة 1: استمع واختر الكلمة الإنجليزية":"🔊 الجولة 1: استمع واختر الصورة الصحيحة"}</div>${heartsHTML()}${comboHTML()}
- <button class="speaker" id="spk" aria-label="استمع إلى الكلمة">🔊</button>
- <p class="hintline">اضغط مكبر الصوت واستمع، ثم اختر الصورة</p>${replayHTML(w.en)}
- <div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}" data-ar="${esc(o.ar)}">${degreeOfStage(stageIdx).id>=3?esc(o.en):wordPic(o)+esc(o.ar)}</button>`).join("")}</div>
- <div class="feedback" id="fb"></div>`;
- document.getElementById("spk").onclick=()=>{foxReact("think","cheer",1200);speak(w.en);};
- later(()=>speak(w.en),350);
+ <div class="listen-steps" aria-label="الجولة 1: استمع ثم ${chooseWhat}"><span class="lstep is-active" id="stepListen"><b>1</b> 🔊 استمع</span><span class="lstep-arrow" aria-hidden="true">←</span><span class="lstep" id="stepChoose"><b>2</b> 👆 ${chooseWhat}</span></div>
+ <div class="listen-meta">${heartsHTML()}${comboHTML()}</div>
+ <button class="speaker" id="spk" aria-label="استمع إلى الكلمة">🔊</button>${replayHTML(w.en)}
+ <div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}" data-ar="${esc(o.ar)}" aria-label="${esc(o.ar)}">${degreeOfStage(stageIdx).id>=3?esc(o.en):wordPic(o)+`<span class="opt-name">${esc(o.ar)}</span>`}</button>`).join("")}</div>
+ <div class="feedback" id="fb" aria-live="polite"></div></div>`;
+ const setStep=choose=>{const a=document.getElementById("stepListen"),b=document.getElementById("stepChoose");if(a)a.classList.toggle("is-active",!choose);if(b)b.classList.toggle("is-active",!!choose);};
+ document.getElementById("spk").onclick=()=>{foxReact("think","think",1200);speak(w.en);later(()=>setStep(true),500);};
+ later(()=>{speak(w.en);setStep(true);},350);
  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
    const fb=document.getElementById("fb");
    if(b.dataset.en===w.en){
-     b.classList.add("good");app.querySelectorAll(".opt").forEach(x=>x.disabled=true);fb.className="feedback good";
-     fb.textContent=`أحسنت! ${w.ar} = ${w.en} 🎉`;speak(w.en);recordWord(w.en,true);
+     b.classList.add("good","opt-pop");app.querySelectorAll(".opt").forEach(x=>x.disabled=true);fb.className="feedback good";
+     fb.textContent=`✅ أحسنت! ${w.ar} = ${w.en} 🎉`;foxReact("cheer","think",1100);resultSound(true);speak(w.en);if(!graded)recordWord(w.en,true);
      doneSteps++;qIdx++;later(listenQ,1100);
    }else{
-     b.classList.add("bad");b.disabled=true;mistakes++;mistakeWords.add(w.en);recordWord(w.en,false);loseHeart();
-     fb.className="feedback bad";fb.textContent=`سمعتَ «${w.en}» وتعني ${w.ar} ${w.emo}، أما التي اخترتها فهي ${b.dataset.ar}. استمع مجددًا وحاول 💪`;
+     b.classList.remove("opt-shake");void b.offsetWidth;b.classList.add("bad","opt-shake");b.disabled=true;mistakeWords.add(w.en);
+     if(!graded){graded=true;mistakes++;recordWord(w.en,false);}loseHeart();
+     foxReact("think","think",1200);resultSound(false);setStep(false);
+     const spk=document.getElementById("spk");if(spk){spk.classList.remove("speaker-hint");void spk.offsetWidth;spk.classList.add("speaker-hint");}
+     fb.className="feedback bad";fb.textContent=`❌ سمعتَ «${w.en}» وتعني ${w.ar} ${w.emo}، أما التي اخترتها فهي ${b.dataset.ar}. اضغط 🔊 واستمع مجددًا 💪`;
    }
  });
 }
 /* ---- Round 2: build the word ---- */
 function buildQ(){
  if(qIdx>=5){round=2;nextRound();return;}
- const w=words()[qIdx];
+ const w=words()[buildOrder[qIdx]];
  const letters=w.en.toUpperCase().split("");
- let tiles=shuffle(letters.map((ch,i)=>({ch,i})));
+ let graded=false;
+ const extra=stageIdx>=16?shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(c=>!letters.includes(c))).slice(0,2):[];
+ let tiles=shuffle([...letters,...extra].map((ch,i)=>({ch,i})));
  if(tiles.map(t=>t.ch).join("")===letters.join("")&&letters.length>1)tiles=tiles.reverse();
  let pos=0;
  app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · الكلمة ${qIdx+1} من 5`)+
@@ -3471,11 +3618,12 @@ function buildQ(){
      b.classList.add("used");b.disabled=true;pos++;
      if(pos===letters.length){
        app.querySelectorAll(".tile").forEach(x=>x.disabled=true);
-       fb.className="feedback good";fb.textContent=`رائع! ${w.en} 🎉`;speak(w.en);recordWord(w.en,true);
+       fb.className="feedback good";fb.textContent=`رائع! ${w.en} 🎉`;speak(w.en);if(!graded)recordWord(w.en,true);
        doneSteps++;qIdx++;later(buildQ,1100);
      }
    }else{
-     b.classList.add("bad");mistakes++;mistakeWords.add(w.en);recordWord(w.en,false);loseHeart();
+     b.classList.add("bad");mistakeWords.add(w.en);
+     if(!graded){graded=true;mistakes++;recordWord(w.en,false);}loseHeart();
      fb.className="feedback bad";fb.textContent=`الحرف رقم ${pos+1} في كلمة ${w.ar} ليس «${b.dataset.ch}». اسمع النطق وحاول مجددًا 💪`;
      later(()=>b.classList.remove("bad"),400);
    }
@@ -3486,7 +3634,7 @@ function memoryRound(){
  const ws=words();
  const arList=shuffle(ws.map((w,i)=>({w,i})));
  const enList=shuffle(ws.map((w,i)=>({w,i})));
- let selected=null,matched=0;
+ let selected=null,matched=0;const connectGraded=new Set(),wrongPairs=new Set();
  app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · صِل 5 أزواج`)+
  buddyHTML("ابحث عن الكلمة المطابقة! 🦊","think")+`
  <div class="roundtag">🔗 الجولة 3: صِل الكلمة العربية بالإنجليزية بسهم</div>${heartsHTML()}${comboHTML()}
@@ -3518,14 +3666,17 @@ function memoryRound(){
    drawLine(a,b,"#58cc02");
    [a,b].forEach(el=>{el.classList.add("done");el.disabled=true;el.classList.remove("sel");});
    const w=ws[+a.dataset.pair];
-   speak(w.en);recordWord(w.en,true);matched++;doneSteps++;
+   speak(w.en);if(!connectGraded.has(w.en)){connectGraded.add(w.en);recordWord(w.en,true);}matched++;doneSteps++;
    fb.className="feedback good";fb.textContent=`أحسنت! ${w.ar} = ${w.en} 🎉 (${matched} من 5)`;
    if(matched===5){round=3;later(nextRound,1100);}
   }else{
    const line=drawLine(a,b,"#ff4b4b",true);
    [a,b].forEach(el=>el.classList.add("bad"));
-   mistakes++;mistakeWords.add(ws[+a.dataset.pair].en);mistakeWords.add(ws[+b.dataset.pair].en);
-   recordWord(ws[+a.dataset.pair].en,false);loseHeart();
+   const pairKey=[a.dataset.pair,b.dataset.pair].sort().join("-");
+   if(!wrongPairs.has(pairKey)){wrongPairs.add(pairKey);mistakes++;}
+   [ws[+a.dataset.pair],ws[+b.dataset.pair]].forEach(x=>{mistakeWords.add(x.en);
+    if(!connectGraded.has(x.en)){connectGraded.add(x.en);recordWord(x.en,false);}});
+   loseHeart();
    fb.className="feedback bad";fb.textContent="ليس هذا المعنى الصحيح، حاول مجددًا 💪";
    later(()=>{line.remove();[a,b].forEach(el=>el.classList.remove("bad","sel"));},800);
   }
@@ -3589,21 +3740,26 @@ function sentenceFramesForWord(w,stageIndex){
    {ar:`هذا اللون هو ${colorAr}`,en:["This","color","is",word]}
   ];
  }
+ if(stageIndex===17||stageIndex===21)return [
+  {ar:`أحب ${w.ar}`,en:["I","like",word]},
+  {ar:`أعرف عن ${w.ar}`,en:["I","know","about",word]},
+  {ar:`أدرس ${w.ar}`,en:["I","study",word]}
+ ];
  return [
   {ar:`أحب ${w.ar}`,en:["I","like","the",word]},
   {ar:`أعرف ${w.ar}`,en:["I","know","the",word]},
-  {ar:`أحتاج إلى ${w.ar}`,en:["I","need","the",word]}
+  {ar:`أرى ${w.ar}`,en:["I","see","the",word]}
  ];
 }
 function sentenceRoundQ(){
  if(sentRoundIdx>=2){round=4;nextRound();return;}
  const ws=words();
- const w=ws[(stageIdx+sentRoundIdx*2)%ws.length];
+ const w=sentWords[sentRoundIdx]||ws[sentRoundIdx%ws.length];
  const templates=sentenceFramesForWord(w,stageIdx);
- const tpl=templates[sentRoundIdx%templates.length];
- const distractors=shuffle(["happy","big","now","very"].filter(d=>!tpl.en.includes(d))).slice(0,2);
+ const tpl=templates[Math.floor(Math.random()*templates.length)];
+ const distractors=shuffle(ws.filter(x=>x.en!==w.en)).slice(0,2).map(x=>x.en.toLowerCase());
  const tiles=shuffle([...tpl.en,...distractors]);
- let chosen=[];
+ let chosen=[],graded=false;
  app.innerHTML=progressHTML(`مرحلة ${STAGES[stageIdx].name} · جملة ${sentRoundIdx+1} من 2`)+`
  <div class="roundtag">🧩 الجولة 4: رتّب الكلمات لتكوين الجملة</div>${heartsHTML()}${comboHTML()}
  ${buddyHTML(`ترجم إلى الإنجليزية: <b>${esc(tpl.ar)}</b>`,"think")}
@@ -3623,11 +3779,12 @@ function sentenceRoundQ(){
   const ok=chosen.map(c=>c.t).join(" ")===tpl.en.join(" ");
   if(ok){
    fb.className="feedback good";fb.textContent=`جملة صحيحة! ${tpl.en.join(" ")} 🎉`;
-   speak(tpl.en.join(" "));recordWord(w.en,true);doneSteps++;
+   speak(tpl.en.join(" "));if(!graded)recordWord(w.en,true);doneSteps++;
    sentRoundIdx++;later(sentenceRoundQ,1400);
   }else{
    fb.className="feedback bad";fb.textContent="الترتيب غير صحيح، حاول مجددًا 💪";
-   mistakes++;mistakeWords.add(w.en);recordWord(w.en,false);loseHeart();
+   mistakeWords.add(w.en);
+   if(!graded){graded=true;mistakes++;recordWord(w.en,false);}loseHeart();
    later(()=>{chosen.forEach(c=>c.btn.disabled=false);chosen=[];renderSlots();},900);
   }
  });
@@ -3642,13 +3799,14 @@ function reviewQ(){
  if(!reviewQueue.length){winStage();return;}
  const en=reviewQueue[0];
  const w=words().find(x=>x.en===en)||STAGES.flatMap(s=>s.words).find(x=>x.en===en);
- const opts=shuffle([w,...shuffle(words().filter(x=>x!==w)).slice(0,2)]);
+ const opts=shuffle([w,...shuffle(words().filter(x=>x!==w)).slice(0,3)]);
+ let graded=false;
  app.innerHTML=progressHTML(`مراجعة · بقي ${reviewQueue.length} ${reviewQueue.length===1?"كلمة":"كلمات"}`)+
- helperBuddyHTML("owl",`لا بأس بالخطأ! 🦉 لنرسّخ هذه الكلمة معًا: <b>${esc(w.en)}</b> تعني <b>${esc(w.ar)}</b> ${w.emo}`)+`
+ helperBuddyHTML("owl",`لا بأس بالخطأ! 🦉 تذكّر من ذاكرتك: ما معنى <b>${esc(w.en)}</b>؟`)+`
  <div class="roundtag">📚 مراجعة: ما معنى ${esc(w.en)}؟</div>
  <button class="speaker" id="spk" aria-label="استمع إلى النطق مرة أخرى">🔊</button>
  <p class="hintline">اضغط لإعادة الاستماع إلى النطق</p>${replayHTML(w.en)}
- <div class="opts" style="grid-template-columns:1fr 1fr 1fr">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}">${wordPic(o)}${esc(o.ar)}</button>`).join("")}</div>
+ <div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}">${wordPic(o)}${esc(o.ar)}</button>`).join("")}</div>
  <div class="feedback" id="fb"></div>`;
  document.getElementById("spk").onclick=()=>speak(w.en);
  later(()=>speak(w.en),300);
@@ -3656,10 +3814,10 @@ function reviewQ(){
    const fb=document.getElementById("fb");
    if(b.dataset.en===w.en){
      b.classList.add("good");app.querySelectorAll(".opt").forEach(x=>x.disabled=true);fb.className="feedback good";
-     fb.textContent=`أحسنت! ${w.en} = ${w.ar} 🎉`;speak(w.en);recordWord(w.en,true);
+     fb.textContent=`أحسنت! ${w.en} = ${w.ar} 🎉`;speak(w.en);if(!graded)recordWord(w.en,true);
      reviewQueue.shift();later(reviewQ,1100);
    }else{
-     b.classList.add("bad");b.disabled=true;recordWord(w.en,false);
+     b.classList.add("bad");b.disabled=true;if(!graded){graded=true;recordWord(w.en,false);}
      fb.className="feedback bad";fb.textContent=`تذكّر: ${w.en} تعني ${w.ar} ${w.emo} — حاول مجددًا`;
    }
  });
@@ -3709,21 +3867,23 @@ function mixedQ(){
  if(mixedIdx>=mixedQs.length){mixedEnd();return;}
  const w=mixedQs[mixedIdx];
  const pool=(testPool||completedWords()).filter(x=>x.en!==w.en);
- const opts=shuffle([w,...shuffle(pool).slice(0,3)]);
+ const opts=shuffle([w,...pickDistractors(w,pool,3)]);
+ const qtype=mixedIdx%3; /* TEACH_LOGIC_V168: listen / read en / recall en */
  app.innerHTML=`<div class="topbar"><span>${testTitle} · السؤال ${mixedIdx+1} من ${mixedQs.length}</span><span>دون إظهار الإجابة 🤫</span><button class="exit-round" id="exitRound" type="button">الخريطة</button></div>
  <div class="bar"><i style="width:${Math.round(mixedIdx/mixedQs.length*100)}%"></i></div>`+
  buddyHTML(`ركّز يا بطل! 🦊 لن أخبرك إن كانت إجابتك صحيحة حتى نهاية الاختبار.`)+`
- <div class="roundtag">🔊 استمع واختر الصورة الصحيحة</div>
- <button class="speaker" id="spk" aria-label="استمع إلى الكلمة مرة أخرى">🔊</button>
- <p class="hintline">اضغط لإعادة الاستماع</p>${replayHTML(w.en)}
- <div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}">${wordPic(o)}${esc(o.ar)}</button>`).join("")}</div>`;
- document.getElementById("spk").onclick=()=>speak(w.en);
- later(()=>speak(w.en),300);
+ <div class="roundtag">${qtype===0?"🔊 استمع واختر الصورة الصحيحة":qtype===1?`📖 ما معنى <b>${esc(w.en)}</b>؟`:`🧠 كيف نقول «${esc(w.ar)}» بالإنجليزية؟`}</div>
+ ${qtype===2?"":`<button class="speaker" id="spk" aria-label="استمع إلى الكلمة مرة أخرى">🔊</button>
+ <p class="hintline">اضغط لإعادة الاستماع</p>${replayHTML(w.en)}`}
+ <div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}">${qtype===2?esc(o.en):wordPic(o)+esc(o.ar)}</button>`).join("")}</div>`;
+ const spkEl=document.getElementById("spk");
+ if(spkEl){spkEl.onclick=()=>speak(w.en);later(()=>speak(w.en),300);}
  let answered=false;
  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
    if(answered)return;answered=true;
    app.querySelectorAll(".opt").forEach(x=>x.disabled=true);
-   recordWord(w.en,b.dataset.en===w.en);if(b.dataset.en!==w.en)mixedWrong.push(w);
+   if(!testTitle.includes("تحديد"))recordWord(w.en,b.dataset.en===w.en);
+   if(b.dataset.en!==w.en)mixedWrong.push(w);
    mixedIdx++;mixedQ();
  });
 }
@@ -3870,7 +4030,7 @@ function sentQ(){
  const wordStage=STAGES.findIndex(st=>st.words.some(x=>x.en===w.en));
  const tpl=sentenceFramesForWord(w,wordStage)[sentIdx%3];
  const phrase=tpl.en.join(" ");
- const opts=shuffle([w,...shuffle(completedWords().filter(x=>x.en!==w.en)).slice(0,2)]);
+ const opts=shuffle([w,...pickDistractors(w,completedWords(),2)]);
  app.innerHTML=`<div class="topbar"><span>🧩 أكمل الجملة · ${sentIdx+1} من ${sentQs.length}</span><button class="exit-round" id="exitRound" type="button">الخريطة</button></div>
  ${buddyHTML("أكمل الجملة واختر الكلمة المناسبة! 🦊","think")}
  <div class="bar"><i style="width:${Math.round(sentIdx/sentQs.length*100)}%"></i></div>
@@ -3972,7 +4132,7 @@ function showShop(){
  });
 
 }
-let speedScore=0,speedEnd=0,speedTimer=null;
+let speedScore=0,speedEnd=0,speedTimer=null,speedLastEn="";
 function startSpeed(){
  stopPronunciationRecognition();screenGen++;inReview=false;speedScore=0;speedEnd=Date.now()+30000;
  speedQ();
@@ -3981,8 +4141,10 @@ function speedQ(){
  const left=Math.max(0,speedEnd-Date.now());
  if(left<=0){speedDone();return;}
  const pool=completedWords();
- const w=pool[Math.floor(Math.random()*pool.length)];
- const opts=shuffle([w,...shuffle(pool.filter(x=>x.en!==w.en)).slice(0,3)]);
+ let w=pool[Math.floor(Math.random()*pool.length)];
+ if(pool.length>1&&w.en===speedLastEn)w=pool[(pool.indexOf(w)+1)%pool.length];
+ speedLastEn=w.en;
+ const opts=shuffle([w,...pickDistractors(w,pool,3)]);
  app.innerHTML=`<div class="topbar"><span>⚡ تحدي السرعة · النقاط: ${speedScore}</span><span>⏱️ ${Math.ceil(left/1000)} ث</span></div>
  ${buddyHTML("هيا! اختر بسرعة، أنا أشجعك! 🦊","cheer")}
  <div class="timerbar"><i style="width:${Math.round(left/300)}%"></i></div>
@@ -4137,25 +4299,27 @@ function eduAnswer(w,ok,fb){recordWord(w.en,ok);if(ok)eduRight++;
 function eduQ(){if(eduIdx>=eduQueue.length){eduEnd();return;}
  const w=eduQueue[eduIdx];
  const stageIdx=STAGES.findIndex(st=>st.words.some(x=>x.en===w.en));
- const pool=STAGES.flatMap(x=>x.words).filter(x=>x.en!==w.en);
- let prompt="",opts=[],speakText="";
+ const pool=completedWords();
+ let prompt="",opts=[],speakText="",answerEn=w.en;
  if(eduKind==="tpr"){const cmds=[`Touch the ${w.en}!`,`Point to the ${w.en}!`,`Find the ${w.en}!`];
-  speakText=cmds[eduIdx%3];prompt=`🏃 نفّذ الأمر: <b>${esc(speakText)}</b>`;
-  opts=shuffle([w,...shuffle(pool).slice(0,3)]);}
- else if(eduKind==="odd"){const same=shuffle(STAGES[stageIdx].words.filter(x=>x.en!==w.en)).slice(0,3);
+  speakText=cmds[eduIdx%3];prompt=`🏃 اسمع الأمر ونفّذه: اضغط الصورة الصحيحة!`;
+  opts=shuffle([w,...pickDistractors(w,pool,3)]);}
+ else if(eduKind==="odd"){const same=shuffle(STAGES[stageIdx].words.filter(x=>x.en!==w.en)).slice(0,2);
+  const others=STAGES.flatMap((st,i)=>i===stageIdx?[]:st.words);
+  const odd=shuffle(others)[0];answerEn=odd.en;
   prompt=`🧩 ثلاث كلمات من «${esc(STAGES[stageIdx].name)}» وواحدة مختلفة. اضغط المختلفة!`;
-  opts=shuffle([w,...same]);}
+  opts=shuffle([w,...same,odd]);}
  else if(eduKind==="cloze"){const fr=sentenceFramesForWord(w,stageIdx)[eduIdx%3];
   const sent=fr.en.map(t=>t.toLowerCase()===w.en.toLowerCase()?"_____":t).join(" ");
   prompt=`📖 أكمل الجملة: <b dir="ltr">${esc(sent)}</b><br><small>${esc(fr.ar)}</small>`;
-  opts=shuffle([w,...shuffle(pool).slice(0,3)]);}
- else{speakText=w.en;prompt=`🗣️ اسمع روبو وكرّر بصوتك: <b>${esc(w.en)}</b> = ${esc(w.ar)}`;
-  opts=shuffle([w,...shuffle(pool).slice(0,3)]);}
+  opts=shuffle([w,...pickDistractors(w,pool,3)]);}
+ else{speakText=w.en;prompt=`🗣️ اسمع روبو وكرّر بصوتك، ثم اختر الكلمة التي سمعتها!`;
+  opts=shuffle([w,...pickDistractors(w,pool,3)]);}
  app.innerHTML=`<div class="topbar"><span>${EDU_TITLES[eduKind]}</span><span>${eduIdx+1} من ${eduQueue.length}</span></div>`+
   helperBuddyHTML(EDU_HELPER[eduKind],EDU_HELPER_MSG[eduKind])+
   `<div class="roundtag">${prompt}</div>`+
   (speakText?`<button class="speaker" id="spk">🔊</button>`:"")+
-  `<div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}">${eduKind==="cloze"?esc(o.en):wordPic(o)+esc(o.ar)}</button>`).join("")}</div>
+  `<div class="opts">${opts.map(o=>`<button class="opt" data-en="${esc(o.en)}">${(eduKind==="cloze"||eduKind==="shadow")?esc(o.en):wordPic(o)+esc(o.ar)}</button>`).join("")}</div>
    <div class="feedback" id="fb"></div>
    <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
  document.getElementById("home").onclick=showHome;
@@ -4163,7 +4327,7 @@ function eduQ(){if(eduIdx>=eduQueue.length){eduEnd();return;}
  if(spk){spk.onclick=()=>speak(speakText);later(()=>speak(speakText),300);}
  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
   app.querySelectorAll(".opt").forEach(x=>x.disabled=true);
-  const ok=b.dataset.en===w.en;b.classList.add(ok?"good":"bad");
+  const ok=b.dataset.en===answerEn;b.classList.add(ok?"good":"bad");
   eduAnswer(w,ok,document.getElementById("fb"));});}
 
 /* IELTS_TRACK_V127: original practice content, estimated band only (not official) */
@@ -4376,25 +4540,31 @@ function showTraining(){
  document.body.classList.remove("home-screen");
  stopPronunciationRecognition();screenGen++;inReview=false;inStage=false;document.body.classList.remove('in-stage');
  const anyDone=Object.keys(save.stars).length>0;
- app.innerHTML=`<div class="roundtag">🏋️ مركز التدريب</div>`+degreeCardHTML()+ieltsHubHTML()+
+ app.innerHTML=`<div class="roundtag">🏋️ مركز التدريب</div>`+degreeCardHTML()+
  buddyHTML(anyDone?"اختر تدريبك اليوم 🦊 كل تدريب يقوّي كلماتك الضعيفة أولًا 🧠":"أنهِ أول مرحلة على الخريطة لتفتح التدريبات 🦊","cheer")+
  `<div class="challenges">
+  <div class="train-group">🌅 ابدأ يومك</div>
+  <button class="chal" id="tDaily" ${anyDone?"":"disabled"}>📅 التحدي اليومي<small>${dailyLabel()}</small></button>
   <button class="chal" id="tSRS" ${anyDone?"":"disabled"}>🧠 مراجعة متباعدة<small>${srsDueWords().length} كلمة مستحقة اليوم</small></button>
+  <div class="train-group">👂 استمع</div>
   <button class="chal" id="tTPR" ${anyDone?"":"disabled"}>🏃 اسمع ونفّذ<small>أوامر حركية TPR</small></button>
-  <button class="chal" id="tOdd" ${anyDone?"":"disabled"}>🧩 الكلمة المختلفة<small>تجميع دلالي</small></button>
-  <button class="chal" id="tCloze" ${anyDone?"":"disabled"}>📖 أكمل القصة<small>كلمة في سياق جملة</small></button>
-  <button class="chal" id="tShadow" ${anyDone?"":"disabled"}>🗣️ صدى فوكس<small>اسمع وكرّر بصوتك</small></button>
-  <button class="chal" id="tIELTS">🎓 مسار IELTS<small>امتحان مصغر للمهارات الأربع</small></button>
-   <button class="chal" id="tMixed" ${anyDone?"":"disabled"}>🏆 اختبار مختلط<small>10 أسئلة ذكية</small></button>
-  <button class="chal" id="tReview" ${anyDone?"":"disabled"}>🃏 مراجعة كلماتي<small>مطابقة البطاقات</small></button>
   <button class="chal" id="tWrite" ${anyDone?"":"disabled"}>✍️ اسمع واكتب<small>اكتب الكلمة بنفسك</small></button>
+  <button class="chal" id="tShadow" ${anyDone?"":"disabled"}>🗣️ صدى فوكس<small>اسمع وكرّر بصوتك</small></button>
+  <div class="train-group">👀 تعرّف</div>
+  <button class="chal" id="tOdd" ${anyDone?"":"disabled"}>🧩 الكلمة المختلفة<small>تجميع دلالي</small></button>
+  <button class="chal" id="tReview" ${anyDone?"":"disabled"}>🃏 مراجعة كلماتي<small>مطابقة البطاقات</small></button>
+  <button class="chal" id="tCloze" ${anyDone?"":"disabled"}>📖 أكمل القصة<small>كلمة في سياق جملة</small></button>
+  <div class="train-group">🧠 استدعِ وأنتج</div>
   <button class="chal" id="tSentence" ${anyDone?"":"disabled"}>🧩 أكمل الجملة<small>استعمل الكلمة في جملة</small></button>
+  ${(window.SpeechRecognition||window.webkitSpeechRecognition)?`<button class="chal" id="tPron" ${anyDone?"":"disabled"}>🎤 تدريب النطق<small>قل الكلمة بصوتك</small></button>`:""}
+  <button class="chal" id="tMixed" ${anyDone?"":"disabled"}>🏆 اختبار مختلط<small>10 أسئلة ذكية</small></button>
+  <div class="train-group">🎉 متعة وتحدّي</div>
   <button class="chal" id="tSpeed" ${anyDone?"":"disabled"}>⚡ تحدي السرعة<small>30 ثانية</small></button>
   <button class="chal" id="tStories">📖 قصص قصيرة<small>اقرأ وأجب</small></button>
-  <button class="chal" id="tDaily" ${anyDone?"":"disabled"}>📅 التحدي اليومي<small>${dailyLabel()}</small></button>
-  ${(window.SpeechRecognition||window.webkitSpeechRecognition)?`<button class="chal" id="tPron" ${anyDone?"":"disabled"}>🎤 تدريب النطق<small>قل الكلمة بصوتك</small></button>`:""}
+  <div class="train-group">🎓 مسار جانبي</div>
+  <button class="chal" id="tIELTS">🎓 مسار IELTS<small>امتحان مصغر للمهارات الأربع</small></button>
  </div>
- <button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
+ `+ieltsHubHTML()+`<button class="btn ghost" id="home">عودة إلى الخريطة 🗺️</button>`;
  document.getElementById("home").onclick=showHome;
  const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn;};
  bindIELTSHub();bind("tIELTS",showIELTS);bind("tSRS",startSRSReview);bind("tTPR",()=>startEduGame("tpr"));bind("tOdd",()=>startEduGame("odd"));bind("tCloze",()=>startEduGame("cloze"));bind("tShadow",()=>startEduGame("shadow"));bind("tMixed",startMixed);bind("tReview",startReviewMatch);bind("tWrite",startListenWrite);
@@ -4459,6 +4629,7 @@ function startReviewMatch(){
    lock=true;const[a,b]=open;open=[];
    if(a.c.pair===b.c.pair){
      later(()=>{a.el.classList.add("done");b.el.classList.add("done");speak(a.c.en);matched++;lock=false;
+       recordWord(a.c.en,true);
        const fb=document.getElementById("fb");fb.className="feedback good";
        fb.textContent=matched===5?"أنهيت المراجعة! ذاكرتك قوية 🎉 +10 XP":`تطابق! ${a.c.en} (${matched} من 5)`;
        if(matched===5){confetti();completeActivity(10,'review');}
@@ -4561,13 +4732,15 @@ document.addEventListener("wa-pack",waRefreshPackImages);
    catch(e3){
     app.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div>'
      +'<p style="font-weight:800;color:#24304d">حدث خلل أثناء بدء اللعبة، وتقدمك محفوظ. اضغط إعادة المحاولة.</p>'
-     +'<button onclick="location.replace(location.pathname+\'?v=167&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';
+     +'<button onclick="location.replace(location.pathname+\'?v=168&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';
    }
   }
  }
 })();
 waRefreshPackImages();
-if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});}
+if(saveRecovered)setTimeout(()=>showDialog("تمت استعادة تقدّمك من النسخة الاحتياطية بنجاح ✅"),600);
+else if(saveCorrupt)setTimeout(()=>showDialog("تعذّرت قراءة الحفظ والنسخة الاحتياطية. لم نمسح شيئًا؛ استورد ملف تقدّمك من ملفك الشخصي إن وجد."),600);
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});}
 
 window.FoxAnim={
  map:FOX_ANIM_MAP,
@@ -4647,25 +4820,38 @@ window.FoxAnim={
 
 </script>
 <script>
-/* SELF_UPDATE_V159: force-update old service workers, reload once on takeover */
-if ("serviceWorker" in navigator) {
-  var reloaded=false;
+/* PUBLISHED_V168: update-available banner; activation only on user tap, never mid-stage */
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  var reloaded=false,waitingWorker=null;
+  function showUpdateBanner(){
+    if(document.getElementById("waUpdateBanner"))return;
+    var d=document.createElement("div");d.id="waUpdateBanner";d.className="wa-update-banner";d.setAttribute("role","status");
+    d.innerHTML='<span>تحديث جديد متاح 🎉</span><button type="button" id="waUpdateBtn">حدّث الآن</button>';
+    document.body.appendChild(d);
+    d.querySelector("#waUpdateBtn").onclick=function(){
+      if(document.body.classList.contains("in-stage")){d.querySelector("span").textContent="أنهِ المرحلة أولًا ثم حدّث ⏸";return;}
+      if(waitingWorker)waitingWorker.postMessage({type:"SKIP_WAITING"});
+      d.querySelector("span").textContent="جارٍ التحديث…";
+    };
+  }
   navigator.serviceWorker.addEventListener("controllerchange",function(){
-    if(reloaded||sessionStorage.getItem("wa166reloaded"))return;
-    reloaded=true;try{sessionStorage.setItem("wa166reloaded","1");}catch(e){}
+    if(reloaded||sessionStorage.getItem("wa168reloaded"))return;
+    reloaded=true;try{sessionStorage.setItem("wa168reloaded","1");}catch(e){}
     location.reload();
   });
   window.addEventListener("load",function(){
     navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(function(r){
-      if(r.waiting)r.waiting.postMessage({type:"SKIP_WAITING"});
-      r.addEventListener("updatefound",function(){var w=r.installing;if(w)w.addEventListener("statechange",function(){if(w.state==="installed"&&navigator.serviceWorker.controller)w.postMessage({type:"SKIP_WAITING"});});});
+      if(r.waiting){waitingWorker=r.waiting;showUpdateBanner();}
+      r.addEventListener("updatefound",function(){var w=r.installing;if(w)w.addEventListener("statechange",function(){
+        if(w.state==="installed"&&navigator.serviceWorker.controller){waitingWorker=w;showUpdateBanner();}
+      });});
       return r.update();
     }).catch(function(e){console.warn("PWA update unavailable:",e);});
   });
 }
 </script>
 <script>
-setTimeout(function(){var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">تأخر بدء اللعبة. اضغط إعادة المحاولة.</p><button onclick="location.replace(location.pathname+\'?v=167&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';}},8000);
+setTimeout(function(){var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">تأخر بدء اللعبة. اضغط إعادة المحاولة.</p><button onclick="location.replace(location.pathname+\'?v=168&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';}},8000);
 </script>
 </body>
 </html>

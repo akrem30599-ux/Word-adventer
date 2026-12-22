@@ -1,8 +1,8 @@
 /* ONE_FILE_HOME_V158: index is self-contained; SW never blocks first paint */
-const CACHE="word-adventure-v167";
-const ASSETS=["./","./index.html","./manifest.json?v=166","./icon.svg?v=166","./images/home-world.svg?v=166"];
+const CACHE="word-adventure-v168";
+const ASSETS=["./","./index.html","./manifest.json?v=168","./icon.svg?v=168","./images/home-world.svg?v=168"];
 self.addEventListener("message",e=>{if(e.data&&e.data.type==="SKIP_WAITING")self.skipWaiting();});
-self.addEventListener("install",e=>{e.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.allSettled(ASSETS.map(async u=>{const r=await fetch(u,{cache:"reload"});if(r&&r.ok)await c.put(u,r.clone());}));await self.skipWaiting();})());});
+self.addEventListener("install",e=>{e.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.allSettled(ASSETS.map(async u=>{const r=await fetch(u,{cache:"reload"});if(r&&r.ok)await c.put(u,r.clone());}));/* PUBLISHED_V168: wait for user tap (SKIP_WAITING message) */})());});
 self.addEventListener("activate",e=>{e.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim();})());});
 self.addEventListener("fetch",e=>{
  if(e.request.method!=="GET")return;
