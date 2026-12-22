@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <script>/* DIAG_V165 SYNTAX_FIX_V162 NAV_WORLD_FIX_V163 HOME_STEP0_V164 ACHIEVEMENTS_V165 · HOME_REBUILD_V166 · DOCK_ALL_SCREENS_V167 · PUBLISHED_V168 · HOME_REF_ART_V178 · V183 */
 window.__waErrors=[];
-window.addEventListener("error",function(e){try{window.__waErrors.push((e.message||"error")+" @"+(e.filename||"")+":"+(e.lineno||""));var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">حدث خلل أثناء بدء اللعبة، وتقدمك محفوظ.</p><p style="direction:ltr;font:12px monospace;color:#b91c1c;word-break:break-all">'+window.__waErrors.join("<br>")+'</p><button onclick="location.replace(location.pathname+\'?v=168&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';}}catch(_){}},true);
+window.addEventListener("error",function(e){try{window.__waErrors.push((e.message||"error")+" @"+(e.filename||"")+":"+(e.lineno||""));var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">حدث خلل أثناء بدء اللعبة، وتقدمك محفوظ.</p><p style="direction:ltr;font:12px monospace;color:#b91c1c;word-break:break-all">'+window.__waErrors.join("<br>")+'</p><button onclick="location.replace(location.pathname+\'?v=184&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';}}catch(_){}},true);
 window.addEventListener("unhandledrejection",function(e){try{window.__waErrors.push("promise: "+((e.reason&&e.reason.message)||e.reason));}catch(_){}});
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google" content="notranslate">
 <title>مغامرة الكلمات | Word Adventure</title>
 <meta name="theme-color" content="#f7f9ff">
-<link rel="manifest" href="manifest.json?v=168">
+<link rel="manifest" href="manifest.json?v=184">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22110%22%20fill%3D%22%23101735%22/%3E%3Ctext%20x%3D%22256%22%20y%3D%22350%22%20font-size%3D%22300%22%20text-anchor%3D%22middle%22%3E%F0%9F%A6%8A%3C/text%3E%3C/svg%3E%0A">
 <meta name="description" content="لعبة تعليمية بسيطة لتعلّم كلمات إنجليزية: استمع واختر، ابنِ الكلمة، وطابق البطاقات.">
 <style>:root{--map-step:116px}
@@ -2056,6 +2056,7 @@ body:not(.in-stage):not(.home-screen):not(.map-screen) #app .btn{min-height:54px
 @media (prefers-reduced-motion:reduce){
  #app:has(.challenges) .chal{transition:none}
 }
+
 </style>
 
 <style id="listen-ui-v168">
@@ -2119,6 +2120,126 @@ body.in-stage #app .listen-screen .feedback.bad{color:#a12b1e;border-color:#ffb4
  body.in-stage #app .listen-screen .speaker,.opt-pop,.opt-shake,.speaker-hint{animation:none!important}
  .lstep{transition:none}
 }
+</style>
+<style id="gameplay-adventure-v184">
+/* GAMEPLAY_ADVENTURE_REDESIGN_V184 — visual-only layer; gameplay logic and save data unchanged */
+body.in-stage #app .listen-screen{
+ position:relative;isolation:isolate;overflow:hidden;
+ min-height:calc(100dvh - 24px);
+ padding:clamp(9px,2.2vw,16px);
+ border:2px solid rgba(255,255,255,.92);
+ border-radius:26px;
+ background:linear-gradient(180deg,#63c5ff 0%,#c8efff 25%,#dff7ff 31%,#c7ed91 31.5%,#e9f7b7 49%,#fff0ce 100%);
+ box-shadow:0 8px 0 rgba(62,139,173,.16),0 16px 30px rgba(36,48,77,.12);
+}
+body.in-stage #app .listen-screen:before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(ellipse at 8% 12%,rgba(255,255,255,.82) 0 5%,transparent 5.8%),
+  radial-gradient(ellipse at 16% 10%,rgba(255,255,255,.72) 0 4%,transparent 4.8%),
+  radial-gradient(ellipse at 88% 17%,rgba(255,255,255,.72) 0 5%,transparent 5.8%),
+  radial-gradient(ellipse at 96% 14%,rgba(255,255,255,.62) 0 3.5%,transparent 4.3%),
+  radial-gradient(ellipse at 0% 52%,#78c95c 0 13%,transparent 13.8%),
+  radial-gradient(ellipse at 100% 54%,#78c95c 0 15%,transparent 15.8%);
+}
+body.in-stage #app .listen-screen:after{
+ content:"";position:absolute;z-index:-1;pointer-events:none;left:-18%;right:-18%;bottom:-23%;height:42%;
+ border-radius:50% 50% 0 0/28% 28% 0 0;
+ background:linear-gradient(180deg,#e9c17a 0%,#d7a45d 65%,#bd8548 100%);
+ box-shadow:inset 0 8px 0 rgba(255,255,255,.38);
+}
+body.in-stage #app .listen-screen>.topbar{
+ background:linear-gradient(180deg,#fff,#fff7e8)!important;border:2px solid #f5d79a!important;
+ border-radius:999px!important;box-shadow:0 4px 0 rgba(143,102,48,.14)!important;
+}
+body.in-stage #app .listen-screen>.bar{background:rgba(255,255,255,.72)!important;border:1px solid rgba(255,255,255,.85)!important}
+body.in-stage #app .listen-screen>.bar>i{background:linear-gradient(90deg,#8bd83f,#39ae4b)!important}
+body.in-stage #app .listen-screen .buddy{
+ flex-direction:row-reverse!important;align-items:center!important;gap:12px!important;
+ margin:clamp(7px,1.6vh,14px) 0 10px!important;
+}
+body.in-stage #app .listen-screen .buddy>div:first-child{flex:0 0 auto}
+body.in-stage #app .listen-screen .buddy .foximg{
+ width:clamp(86px,23vw,116px)!important;height:clamp(86px,23vw,116px)!important;
+ object-fit:contain!important;border-radius:0!important;padding:0!important;background:transparent!important;
+ box-shadow:none!important;filter:drop-shadow(0 7px 5px rgba(74,53,26,.22));
+}
+body.in-stage #app .listen-screen .buddy .bubble{
+ position:relative;flex:1;min-width:0;background:linear-gradient(180deg,#fffdf6,#fff0d5)!important;
+ border:2px solid #f3b54b!important;border-radius:22px!important;
+ box-shadow:0 5px 0 rgba(180,119,37,.18)!important;color:#26334f!important;
+ font-size:clamp(15px,3.9vw,18px)!important;font-weight:900!important;line-height:1.5!important;
+ padding:12px 14px!important;
+}
+body.in-stage #app .listen-screen .buddy .bubble:after{
+ content:"";position:absolute;right:-8px;top:50%;width:14px;height:14px;
+ background:#fff2d9;border-top:2px solid #f3b54b;border-right:2px solid #f3b54b;transform:translateY(-50%) rotate(45deg);
+}
+body.in-stage #app .listen-screen .listen-steps{gap:7px!important;margin:6px 0 8px!important}
+body.in-stage #app .listen-screen .lstep{min-height:48px;padding:7px 12px!important;font-size:clamp(14px,3.6vw,17px)!important;border-radius:17px!important;box-shadow:0 3px 0 rgba(65,93,130,.12)}
+body.in-stage #app .listen-screen .lstep.is-active{background:linear-gradient(180deg,#ffe783,#ffbd35)!important;border-color:#e9a52a!important;color:#704500!important;box-shadow:0 4px 0 #e3a832!important}
+body.in-stage #app .listen-screen .lstep-arrow{font-size:22px}
+body.in-stage #app .listen-screen .listen-meta{margin:0 0 2px}
+body.in-stage #app .listen-screen .hearts{font-size:clamp(20px,5.2vw,26px)!important;letter-spacing:1px!important;text-shadow:0 2px 0 rgba(145,75,60,.12)}
+body.in-stage #app .listen-screen .hearttimer{display:inline-block;background:rgba(255,255,255,.76);border-radius:999px;padding:5px 12px;font-weight:900}
+body.in-stage #app .listen-screen .speaker{
+ width:clamp(72px,19vw,92px)!important;height:clamp(72px,19vw,92px)!important;
+ margin:8px auto 3px!important;border:3px solid #ffe7a0!important;border-bottom:7px solid #b86c12!important;
+ background:radial-gradient(circle at 34% 25%,#fff2a9 0%,#ffc13d 52%,#ef9418 100%)!important;
+ color:#17436a!important;font-size:clamp(34px,9vw,46px)!important;
+ box-shadow:0 9px 0 rgba(154,92,20,.18),0 0 0 8px rgba(255,219,111,.24)!important;
+}
+body.in-stage #app .listen-screen .replay{gap:10px!important;margin:6px 0 10px!important}
+body.in-stage #app .listen-screen .replay button{
+ flex:1;max-width:220px;min-height:50px!important;border:2px solid #d5e1ed!important;
+ border-radius:999px!important;background:linear-gradient(180deg,#fff,#f4f8ff)!important;
+ box-shadow:0 4px 0 rgba(90,117,150,.13)!important;font-size:clamp(14px,3.8vw,17px)!important;font-weight:900!important;
+}
+body.in-stage #app .listen-screen .opts{
+ flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-template-rows:repeat(2,minmax(112px,1fr))!important;gap:10px!important;align-content:stretch;
+}
+body.in-stage #app .listen-screen .opt{
+ min-width:0;min-height:112px!important;height:100%!important;overflow:hidden!important;
+ display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+ gap:4px!important;padding:8px 6px!important;border:3px solid #d5e0ef!important;
+ border-radius:23px!important;background:linear-gradient(155deg,#fffdf8,#fff1dc)!important;
+ color:#24304d!important;font-size:clamp(16px,4.3vw,21px)!important;font-weight:900!important;
+ box-shadow:0 5px 0 rgba(80,103,138,.18),0 10px 18px rgba(36,48,77,.09)!important;
+}
+body.in-stage #app .listen-screen .opt:nth-child(1){border-color:#9bd65b!important;background:linear-gradient(155deg,#fffef8,#edffd9)!important}
+body.in-stage #app .listen-screen .opt:nth-child(2){border-color:#77b8ef!important;background:linear-gradient(155deg,#fff,#e8f5ff)!important}
+body.in-stage #app .listen-screen .opt:nth-child(3){border-color:#c39bea!important;background:linear-gradient(155deg,#fff,#f4eaff)!important}
+body.in-stage #app .listen-screen .opt:nth-child(4){border-color:#f2b35b!important;background:linear-gradient(155deg,#fff,#fff0d9)!important}
+body.in-stage #app .listen-screen .opt .wordimg{width:clamp(62px,17vw,94px)!important;height:clamp(62px,17vw,94px)!important;max-width:100%;margin:0 auto!important;object-fit:contain!important;filter:drop-shadow(0 3px 2px rgba(36,48,77,.10))}
+body.in-stage #app .listen-screen .opt-name{display:block;max-width:100%;font-size:clamp(16px,4.4vw,21px)!important;line-height:1.2;white-space:normal}
+body.in-stage #app .listen-screen .opt.good{background:linear-gradient(160deg,#f5ffe9,#d9ffc1)!important;border-color:#58b82a!important;box-shadow:0 0 0 3px #58cc02,0 7px 18px rgba(88,204,2,.25)!important}
+body.in-stage #app .listen-screen .opt.bad{background:linear-gradient(160deg,#fff5f2,#ffdeda)!important;border-color:#f27669!important;box-shadow:0 0 0 3px #ff7a66,0 7px 18px rgba(255,107,107,.22)!important}
+body.in-stage #app .listen-screen .feedback{background:rgba(255,255,255,.9)!important;border-radius:16px!important;border:2px solid rgba(255,255,255,.9)!important;box-shadow:0 3px 0 rgba(90,117,150,.10)!important}
+@media(max-width:380px){
+ body.in-stage #app .listen-screen{padding:8px!important;border-radius:20px!important}
+ body.in-stage #app .listen-screen .buddy .foximg{width:76px!important;height:76px!important}
+ body.in-stage #app .listen-screen .buddy .bubble{font-size:14px!important;padding:9px 11px!important}
+ body.in-stage #app .listen-screen .lstep{padding:6px 9px!important;font-size:13px!important}
+ body.in-stage #app .listen-screen .opts{gap:7px!important;grid-template-rows:repeat(2,minmax(100px,1fr))!important}
+ body.in-stage #app .listen-screen .opt{min-height:100px!important;border-radius:18px!important}
+ body.in-stage #app .listen-screen .opt .wordimg{width:clamp(56px,16vw,72px)!important;height:clamp(56px,16vw,72px)!important}
+}
+@media(max-height:720px){
+ body.in-stage #app .listen-screen{overflow-y:auto;min-height:calc(100dvh - 22px)}
+ body.in-stage #app .listen-screen .buddy{margin:4px 0!important}
+ body.in-stage #app .listen-screen .buddy .foximg{width:64px!important;height:64px!important}
+ body.in-stage #app .listen-screen .speaker{width:64px!important;height:64px!important;margin:4px auto 1px!important}
+ body.in-stage #app .listen-screen .opts{grid-template-rows:repeat(2,minmax(92px,1fr))!important}
+ body.in-stage #app .listen-screen .opt{min-height:92px!important}
+ body.in-stage #app .listen-screen .opt .wordimg{width:clamp(48px,13vw,66px)!important;height:clamp(48px,13vw,66px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.in-stage #app .listen-screen .speaker{animation:none!important}
+ body.in-stage #app .listen-screen .opt{transition:none!important}
+}
+
+
 </style>
 </head>
 <body>
@@ -4732,7 +4853,7 @@ document.addEventListener("wa-pack",waRefreshPackImages);
    catch(e3){
     app.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div>'
      +'<p style="font-weight:800;color:#24304d">حدث خلل أثناء بدء اللعبة، وتقدمك محفوظ. اضغط إعادة المحاولة.</p>'
-     +'<button onclick="location.replace(location.pathname+\'?v=168&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';
+     +'<button onclick="location.replace(location.pathname+\'?v=184&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';
    }
   }
  }
@@ -4835,8 +4956,8 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     };
   }
   navigator.serviceWorker.addEventListener("controllerchange",function(){
-    if(reloaded||sessionStorage.getItem("wa168reloaded"))return;
-    reloaded=true;try{sessionStorage.setItem("wa168reloaded","1");}catch(e){}
+    if(reloaded||sessionStorage.getItem("wa184reloaded"))return;
+    reloaded=true;try{sessionStorage.setItem("wa184reloaded","1");}catch(e){}
     location.reload();
   });
   window.addEventListener("load",function(){
@@ -4851,7 +4972,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 </script>
 <script>
-setTimeout(function(){var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">تأخر بدء اللعبة. اضغط إعادة المحاولة.</p><button onclick="location.replace(location.pathname+\'?v=168&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';}},8000);
+setTimeout(function(){var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="text-align:center;padding:28px 16px"><div style="font-size:44px">🦊</div><p style="font-weight:800;color:#24304d">تأخر بدء اللعبة. اضغط إعادة المحاولة.</p><button onclick="location.replace(location.pathname+\'?v=184&r=\'+Date.now())" style="min-height:52px;padding:10px 28px;border:0;border-radius:16px;background:#58cc02;color:#fff;font-size:18px;font-weight:900">إعادة المحاولة</button></div>';}},8000);
 </script>
 </body>
 </html>
